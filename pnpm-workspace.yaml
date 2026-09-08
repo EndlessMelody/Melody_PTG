@@ -1,0 +1,8 @@
+allowBuilds:
+  '@astryxdesign/cli': true
+  '@astryxdesign/core': true
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@astryxdesign/core@0.5.4'
+  - '@astryxdesign/theme-neutral@0.5.4'
+  - '@astryxdesign/cli@0.5.4'

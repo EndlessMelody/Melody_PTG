@@ -1,0 +1,81 @@
+---
+import { site } from '../content/site';
+
+type Props = { logoPath?: string };
+const { logoPath } = Astro.props;
+---
+
+<header class="site-header" data-open="false" data-scrolled="false">
+  <a class="brand-lockup" href="#top" aria-label="Melody — về đầu trang">
+    {
+      logoPath ? (
+        <span class="brand-logo-frame">
+          <img
+            class="brand-logo"
+            src={logoPath}
+            alt="Melody Visual Work"
+            width="2172"
+            height="724"
+          />
+        </span>
+      ) : (
+        <span class="brand-wordmark">
+          Melody<span>VISUAL WORK</span>
+        </span>
+      )
+    }
+  </a>
+
+  <nav class="desktop-nav" aria-label="Điều hướng chính">
+    {
+      site.nav.map((item, index) => (
+        <a href={item.href}>
+          <span>0{index + 1}</span>
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="header-cta">
+    <a class="button button--primary" href={site.bookingHref}>
+      Đặt lịch chụp
+      <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+        <path
+          d="M3 10h13M11 4l6 6-6 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"></path>
+      </svg>
+    </a>
+  </div>
+
+  <button
+    class="menu-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+    aria-label="Mở menu"
+  >
+    <span></span><span></span>
+  </button>
+
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert>
+    <div class="mobile-menu-status technical-copy">
+      <span>Khám phá Melody</span><span>Visual work</span>
+    </div>
+    <nav aria-label="Điều hướng mobile">
+      {
+        site.nav.map((item, index) => (
+          <a href={item.href} tabindex="-1">
+            <span>0{index + 1}</span>
+            {item.label}
+          </a>
+        ))
+      }
+      <a href="#contact" tabindex="-1"><span>05</span>Đặt lịch chụp</a>
+    </nav>
+  </div>
+</header>

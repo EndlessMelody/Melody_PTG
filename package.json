@@ -1,0 +1,53 @@
+{
+  "name": "melody-photography",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "pnpm theme:build && pnpm photos:check",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:e2e": "pnpm test:visual && pnpm test:motion && pnpm test:gallery",
+    "test:visual": "node scripts/verify-visual.mjs",
+    "test:motion": "node scripts/verify-motion.mjs",
+    "test:gallery": "node scripts/verify-gallery.mjs",
+    "test:production": "node scripts/verify-production.mjs",
+    "theme:build": "astryx theme build ./src/themes/melody.ts",
+    "photos:check": "node ./scripts/check-photos.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@astrojs/react": "6.0.5",
+    "@astryxdesign/core": "0.5.4",
+    "@astryxdesign/theme-neutral": "0.5.4",
+    "@fontsource/barlow-condensed": "5.3.0",
+    "@fontsource/be-vietnam-pro": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@stylexjs/stylex": "0.19.0",
+    "astro": "7.3.1",
+    "motion": "13.2.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "sharp": "0.35.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "latest",
+    "@astryxdesign/cli": "0.5.4",
+    "@playwright/test": "latest",
+    "@testing-library/jest-dom": "latest",
+    "@testing-library/react": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "jsdom": "latest",
+    "prettier": "latest",
+    "prettier-plugin-astro": "latest",
+    "typescript": "6.0.3",
+    "vitest": "latest"
+  }
+}

@@ -1,0 +1,161 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { photoCategories, photoDetails } from '../content/photos';
+import { site } from '../content/site';
+import GalleryLightbox from './GalleryLightbox.astro';
+
+const modules = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/photos/{featured,fes,studio,outdoor}/*.{jpg,jpeg,png,webp,avif}',
+  { eager: true },
+);
+const photos = Object.entries(modules)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .slice(0, 18)
+  .map(([path, module], index) => {
+    const details = photoDetails[path.split('/').at(-1) ?? path];
+    return {
+      image: module.default,
+      alt: details?.alt ?? `Ảnh portfolio ${index + 1} của Melody`,
+      title: details?.title ?? `Khung hình ${String(index + 1).padStart(2, '0')}`,
+      id: `MEL-${String(index + 1).padStart(3, '0')}`,
+      category:
+        details?.category ??
+        (path.includes('/studio/')
+          ? 'Studio'
+          : path.includes('/fes/')
+            ? 'FES'
+            : path.includes('/outdoor/')
+              ? 'Outdoor'
+              : 'Cosplay'),
+      objectPosition: details?.objectPosition ?? '50% 50%',
+    };
+  });
+const categories = photoCategories.filter((category) =>
+  photos.some((photo) => photo.category === category),
+);
+---
+
+{
+  photos.length > 0 ? (
+    <div class="portfolio-collection" data-reveal>
+      {categories.length > 1 && (
+        <div class="gallery-toolbar" hidden>
+          <div class="gallery-filters" role="group" aria-label="Lọc ảnh theo thể loại">
+            <button type="button" data-filter="all" aria-pressed="true">
+              Tất cả
+            </button>
+            {categories.map((category) => (
+              <button type="button" data-filter={category} aria-pressed="false">
+                {category}
+              </button>
+            ))}
+          </div>
+          <span class="gallery-count technical-copy" aria-live="polite">
+            {photos.length} khung hình
+          </span>
+        </div>
+      )}
+      <div
+        class="gallery-grid"
+        role="region"
+        aria-label="Ảnh portfolio — cuộn ngang để xem thêm"
+        tabindex="0"
+      >
+        {photos.map((photo, index) => (
+          <button
+            type="button"
+            class:list={['gallery-card', { 'is-featured': index === 0 }]}
+            data-gallery-index={index}
+            data-category={photo.category}
+            data-gallery-caption={`${photo.title} / ${photo.category}`}
+            data-protected-media
+            data-reveal
+            data-reveal-delay={(index % 3) * 45}
+            aria-label={`Mở ${photo.alt}`}
+          >
+            <Picture
+              src={photo.image}
+              alt={photo.alt}
+              widths={[420, 680, 960]}
+              sizes="(max-width: 700px) 84vw, 30vw"
+              formats={['avif', 'webp']}
+              loading="lazy"
+              quality={84}
+              style={{ objectPosition: photo.objectPosition }}
+            />
+            <span class="media-watermark" aria-hidden="true">
+              MELODY / PREVIEW
+            </span>
+            <span class="gallery-overlay">
+              <span class="technical-copy">
+                {photo.id} / {photo.category}
+              </span>
+              <strong>{photo.title}</strong>
+              <span class="gallery-open" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <p class="gallery-hint technical-copy">Chọn một khung hình để xem lớn</p>
+    </div>
+  ) : (
+    <div class="portfolio-preview" data-reveal>
+      <div class="portfolio-empty">
+        <div class="portfolio-tile">
+          <>
+            <span class="technical-copy">01 / In character</span>
+            <span class="portfolio-glyph" aria-hidden="true">
+              C.
+            </span>
+            <div>
+              <>
+                <h3>Cosplay</h3>
+                <p>Mang thế giới của nhân vật đến gần hơn.</p>
+              </>
+            </div>
+          </>
+        </div>
+        <div class="portfolio-tile">
+          <>
+            <span class="technical-copy">02 / In your element</span>
+            <span class="portfolio-glyph" aria-hidden="true">
+              P.
+            </span>
+            <div>
+              <>
+                <h3>Portrait</h3>
+                <p>Một góc nhìn, một dấu ấn riêng.</p>
+              </>
+            </div>
+          </>
+        </div>
+        <div class="portfolio-tile">
+          <>
+            <span class="technical-copy">03 / Into the open</span>
+            <span class="portfolio-glyph" aria-hidden="true">
+              O.
+            </span>
+            <div>
+              <>
+                <h3>Outdoor</h3>
+                <p>Ánh sáng tự nhiên. Câu chuyện tự do.</p>
+              </>
+            </div>
+          </>
+        </div>
+      </div>
+      <div class="portfolio-notice">
+        <>
+          <p>Tuyển tập ảnh đang được chuẩn bị cho không gian này.</p>
+          <a href={site.socials[0].href} target="_blank" rel="noopener noreferrer">
+            Trong lúc chờ, xem ảnh trên Facebook ↗
+          </a>
+        </>
+      </div>
+    </div>
+  )
+}
+{photos.length > 0 && <GalleryLightbox />}

@@ -1,0 +1,63 @@
+---
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '../themes/melody.css';
+import '../styles/global.css';
+import '../styles/cinematic.css';
+
+type Props = {
+  title: string;
+  description: string;
+};
+
+const { title, description } = Astro.props;
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "connect-src 'self'" + (import.meta.env.DEV ? ' ws: wss:' : ''),
+  "font-src 'self' data:",
+  "form-action 'none'",
+  "img-src 'self' data: blob:",
+  "media-src 'self'",
+  "object-src 'none'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "worker-src 'none'",
+].join('; ');
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070a" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta http-equiv="Content-Security-Policy" content={contentSecurityPolicy} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="vi_VN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
+    <p class="content-protection-status" role="status" aria-live="polite"></p>
+    <slot />
+    <script>
+      import '../scripts/motion';
+      import '../scripts/content-protection';
+      import '../scripts/header';
+      import '../scripts/gallery-filter';
+      import '../scripts/gallery-lightbox';
+    </script>
+  </body>
+</html>

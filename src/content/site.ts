@@ -1,14 +1,14 @@
 export const site = {
   url: '', // Leave empty until the public domain is confirmed. Include https:// when set.
   name: 'Melody',
-  title: 'Melody — Bảng giá & hướng dẫn đặt lịch chụp',
+  title: 'Melody | Visual Work',
   description:
-    'Bảng giá chụp Cosplay & Portrait cùng Melody. Tìm hiểu gói FES, Studio, Outdoor, cách chuẩn bị, quy định đặt lịch và thời gian nhận ảnh.',
+    'Bảng giá chụp Cosplay & Portrait cùng Melody. Tìm hiểu gói Booth, Studio, Outdoor, cách chuẩn bị, quy định đặt lịch và thời gian nhận ảnh.',
   tagline: 'Không ghi lại những khoảnh khắc. Mình kể lại câu chuyện phía sau chúng.',
   location: 'TP. Hồ Chí Minh',
   logoPath: '/brand/melody-logo.png',
   bookingHref: '#contact',
-  owner: 'Melody Visual Work',
+  owner: 'Melody | Visual Work',
   techStack: ['Astro', 'React', 'TypeScript', 'OGL / WebGL'],
 
   nav: [

@@ -1,0 +1,100 @@
+---
+import SectionShell from '../SectionShell.astro';
+import SectionHeader from '../SectionHeader.astro';
+import { RulesAccordion } from '../RulesAccordion';
+import PreparationChecklist from '../PreparationChecklist.astro';
+import PolicyIndex from '../PolicyIndex.astro';
+---
+
+<SectionShell class="protocol" id="protocol" aria-labelledby="protocol-title">
+  <SectionHeader
+    id="protocol-title"
+    code="SEC_02"
+    eyebrow="02 / Quy định & chuẩn bị"
+    title="Rõ ràng từ đầu. Thoải mái về sau."
+    description="Từ giữ lịch đến nhận ảnh. Những điều mình cần thống nhất trước buổi chụp."
+  />
+  <div class="protocol-layout">
+    <aside class="essentials sticky-panel" data-sticky-panel data-reveal>
+      <details class="essentials-details" data-compact-details open>
+        <summary>Checklist trước buổi chụp <span aria-hidden="true">+</span></summary>
+        <p class="eyebrow">Đọc nhanh trước khi đặt lịch</p><h3>
+          5 điều nhỏ.<br />Để mình cùng sẵn sàng.
+        </h3>
+        <PolicyIndex />
+        <div class="policy-highlights" role="group" aria-label="Những mốc cần nhớ">
+          <a href="#rule-booking"
+            ><span class="technical-copy">Đổi lịch</span><strong
+              >03 ngày<small> báo trước ít nhất</small></strong
+            ><span>Hỗ trợ đổi tối đa 01 lần <b aria-hidden="true">↗</b></span></a
+          >
+          <a href="#rule-retouch"
+            ><span class="technical-copy">Chỉnh sửa</span><strong
+              >02 lần<small> tối đa</small></strong
+            ><span>Trong phạm vi đã thống nhất <b aria-hidden="true">↗</b></span></a
+          >
+          <a href="#rule-delivery"
+            ><span class="technical-copy">Chọn ảnh retouch</span><strong
+              >03 ngày<small> sau khi nhận JPG</small></strong
+            ><span>Gửi danh sách ảnh bạn thích <b aria-hidden="true">↗</b></span></a
+          >
+          <a href="#rule-delivery"
+            ><span class="technical-copy">Lưu trữ trên Drive</span><strong
+              >01 tháng<small> từ ngày gửi link</small></strong
+            ><span>Nhớ tải về và sao lưu <b aria-hidden="true">↗</b></span></a
+          >
+        </div>
+        <details class="checklist-notes">
+          <summary>5 điều cần chuẩn bị <span aria-hidden="true">+</span></summary
+          ><PreparationChecklist />
+        </details>
+        <a class="text-link essentials-link" href="#contact"
+          >Có điều cần trao đổi? <span aria-hidden="true">↗</span></a
+        >
+      </details>
+    </aside><div class="rules-content" data-reveal>
+      <div class="rules-tools" data-rules-tools hidden>
+        <label class="rules-search-label" for="rules-search">Bạn đang tìm thông tin gì?</label>
+        <div class="rules-search-wrap">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+            ><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg
+          ><input
+            id="rules-search"
+            type="search"
+            placeholder="Tìm về cọc, đổi lịch, retouch…"
+            autocomplete="off"
+            aria-controls="rules-list"
+          /><button type="button" data-clear-rules hidden>Xóa</button>
+        </div>
+        <div class="rules-toolbar">
+          <p data-rules-status role="status" aria-live="polite">
+            05 chủ đề · Chọn mục bạn muốn tìm hiểu
+          </p><button
+            type="button"
+            data-expand-rules
+            aria-controls="rules-list"
+            aria-expanded="false">Mở tất cả +</button
+          >
+        </div>
+      </div>
+      <RulesAccordion />
+      <div class="rules-empty" data-rules-empty hidden>
+        <h3>Chưa tìm thấy nội dung phù hợp.</h3><p>
+          Thử từ ngắn hơn như “cọc”, “đổi lịch” hoặc “ảnh”. Bạn có thể tìm không dấu.
+        </p><a class="text-link" href="#contact"
+          >Nhắn Melody để được giải đáp <span aria-hidden="true">↗</span></a
+        >
+      </div>
+      <p class="rules-reading-note">
+        Các mốc phía trên là bản tóm tắt. Chi tiết và điều kiện áp dụng nằm trong từng mục.
+      </p>
+    </div>
+  </div>
+</SectionShell>

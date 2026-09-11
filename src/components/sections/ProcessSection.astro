@@ -1,0 +1,72 @@
+---
+import SectionShell from '../SectionShell.astro';
+import SectionHeader from '../SectionHeader.astro';
+import { workflow, workflowResponsibilities } from '../../content/site';
+---
+
+<SectionShell class="workflow" id="process" aria-labelledby="workflow-title">
+  <SectionHeader
+    id="workflow-title"
+    code="SEC_03"
+    eyebrow="From a thought to a frame"
+    title="Mình cùng làm nên bộ ảnh."
+    description="Từ ý tưởng đến bộ ảnh: 5 bước cùng Melody."
+  />
+  <ol class="workflow-list">
+    {
+      workflow.map((step, index) => (
+        <li class="workflow-item" data-reveal>
+          <>
+            <div class="workflow-step">
+              <>
+                <span class="workflow-number">{step.id}</span>
+                <span class="workflow-dot" aria-hidden="true" />
+              </>
+            </div>
+            <details class="workflow-details" data-compact-details open>
+              <summary>
+                <>
+                  <h3>{step.title}</h3>
+                  <span aria-hidden="true">+</span>
+                </>
+              </summary>
+
+              <>
+                <dl class="workflow-responsibilities">
+                  <>
+                    <div>
+                      <>
+                        <dt>Bạn</dt>
+                        <dd>{workflowResponsibilities[index]?.client}</dd>
+                      </>
+                    </div>
+                    <div>
+                      <>
+                        <dt>Melody</dt>
+                        <dd>{workflowResponsibilities[index]?.photographer}</dd>
+                      </>
+                    </div>
+                  </>
+                </dl>
+                <details class="workflow-notes">
+                  <>
+                    <summary>
+                      Xem chi ti&#7871;t <span aria-hidden="true">+</span>
+                    </summary>
+                    <p>{step.body}</p>
+                  </>
+                </details>
+              </>
+            </details>
+          </>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="delivery-strip" data-reveal>
+    <span class="eyebrow">Sau buổi chụp</span><p>JPG gốc <strong>01–02 ngày</strong></p><p>
+      Retouch <strong>03–45 ngày</strong><small>từ khi nhận lựa chọn cuối cùng</small>
+    </p><a class="text-link" href="#protocol">Chi tiết bàn giao <span aria-hidden="true">↗</span></a
+    >
+  </div>
+</SectionShell>

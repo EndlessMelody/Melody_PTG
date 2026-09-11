@@ -1,0 +1,15 @@
+---
+import { ruleGroups } from '../content/rules';
+const labels = ['Giữ lịch', 'Chuẩn bị', 'Buổi chụp', 'Retouch', 'Bàn giao'];
+---
+
+<nav class="policy-index" aria-label="Mục lục quy định">
+  {
+    ruleGroups.map((group, index) => (
+      <a href={`#rule-${group.id}`}>
+        <span aria-hidden="true">0{index + 1}</span>
+        {labels[index]}
+      </a>
+    ))
+  }
+</nav>

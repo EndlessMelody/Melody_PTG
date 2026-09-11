@@ -1,10 +1,10 @@
 // Progressive enhancement: content remains visible when motion or JavaScript is unavailable.
+import { motionPreference as reduced } from './motion-preference';
 const root = document.documentElement;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
 const sections = document.querySelectorAll<HTMLElement>('main > section');
 const header = document.querySelector<HTMLElement>('.site-header');
-const navLinks = document.querySelectorAll<HTMLAnchorElement>('.desktop-nav a');
+const navLinks = document.querySelectorAll<HTMLAnchorElement>('.desktop-nav a, .mobile-menu nav a');
 const progressBar = document.querySelector<HTMLElement>('.scroll-progress span');
 const workflow = document.querySelector<HTMLElement>('.workflow-list');
 const workflowSection = document.querySelector<HTMLElement>('#process');
@@ -16,6 +16,7 @@ let frame = 0;
 let pointerX = 0;
 let pointerY = 0;
 let headerScrolled = false;
+let currentSection = '';
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
 function updateFrame() {
@@ -28,6 +29,22 @@ function updateFrame() {
   if (header && nextHeaderScrolled !== headerScrolled) {
     headerScrolled = nextHeaderScrolled;
     header.dataset.scrolled = String(headerScrolled);
+  }
+  // Use a viewport-height reading line. IntersectionObserver percentage margins
+  // are based on width, which selected the wrong chapter on wide screens.
+  let chapter = sections[0];
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top <= window.innerHeight * 0.3) chapter = section;
+    else break;
+  }
+  if (chapter && chapter.id !== currentSection) {
+    currentSection = chapter.id;
+    const label = document.querySelector('[data-current-section]');
+    if (label) label.textContent = chapter.dataset.sectionLabel ?? 'Melody';
+    navLinks.forEach((link) => {
+      if (link.hash === `#${currentSection}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
   }
   if (workflow && workflowSection && steps) {
     const rect = workflowSection.getBoundingClientRect();
@@ -79,19 +96,8 @@ const activeObserver = new IntersectionObserver(
 );
 sections.forEach((section) => activeObserver.observe(section));
 
-const navObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      navLinks.forEach((link) => {
-        if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    });
-  },
-  { rootMargin: '-15% 0px -60% 0px', threshold: 0 },
-);
-sections.forEach((section) => navObserver.observe(section));
+const chapterResizeObserver = new ResizeObserver(requestFrame);
+sections.forEach((section) => chapterResizeObserver.observe(section));
 
 const revealObserver = new IntersectionObserver(
   (entries) => {
@@ -137,20 +143,25 @@ hero?.addEventListener('pointerleave', () => {
 window.addEventListener('scroll', requestFrame, { passive: true });
 window.addEventListener('resize', requestFrame);
 document.addEventListener('visibilitychange', syncPreferences);
-reduced.addEventListener('change', syncPreferences);
+reduced.subscribe(syncPreferences);
 finePointer.addEventListener('change', syncPreferences);
 syncPreferences();
 
 const stickyPanels = document.querySelectorAll<HTMLElement>('[data-sticky-panel]');
 function updateStickyPanels() {
-  const headerHeight =
-    document.querySelector<HTMLElement>('.site-header')?.getBoundingClientRect().height ?? 0;
+  const headerHeight = Math.max(68, header?.getBoundingClientRect().bottom ?? 0);
   const edgeGap = 24;
   const availableHeight = window.innerHeight - headerHeight - edgeGap * 2;
   stickyPanels.forEach((panel) => {
     const panelHeight = panel.getBoundingClientRect().height;
     const canStick = window.innerWidth >= 1024 && panelHeight <= availableHeight;
     panel.classList.toggle('can-stick', canStick);
+    // A tall expanded column needs the panel to start at the top of its
+    // track; sticky then keeps it centered in the available viewport.
+    panel.classList.toggle(
+      'has-long-track',
+      (panel.parentElement?.getBoundingClientRect().height ?? 0) > availableHeight,
+    );
     panel.style.setProperty(
       '--sticky-top',
       `${Math.round(headerHeight + Math.max(edgeGap, (window.innerHeight - headerHeight - panelHeight) / 2))}px`,
@@ -160,22 +171,51 @@ function updateStickyPanels() {
 
 const stickyResizeObserver = new ResizeObserver(updateStickyPanels);
 stickyPanels.forEach((panel) => stickyResizeObserver.observe(panel));
+document
+  .querySelectorAll('.protocol-layout, .faq-layout')
+  .forEach((panel) => stickyResizeObserver.observe(panel));
 window.addEventListener('resize', updateStickyPanels);
 document.fonts.ready.then(updateStickyPanels);
 updateStickyPanels();
 
 const accordionAnimations = new WeakMap<HTMLElement, Animation>();
 const accordionTargets = new WeakMap<HTMLDetailsElement, boolean>();
-function setAccordionOpen(details: HTMLDetailsElement, open: boolean, animate = true) {
+let anchorFrame = 0;
+function keepSummaryInPlace(summary: HTMLElement, top: number) {
+  cancelAnimationFrame(anchorFrame);
+  document.documentElement.classList.add('accordion-interacting');
+  const started = performance.now();
+  const anchorTop = Math.max(84, Math.min(top, innerHeight - 64));
+  const stabilize = () => {
+    const delta = summary.getBoundingClientRect().top - anchorTop;
+    if (Math.abs(delta) > 0.5) window.scrollBy({ top: delta, behavior: 'instant' });
+    if (!reduced.matches && performance.now() - started < 240) {
+      anchorFrame = requestAnimationFrame(stabilize);
+    } else {
+      anchorFrame = 0;
+      document.documentElement.classList.remove('accordion-interacting');
+    }
+  };
+  anchorFrame = requestAnimationFrame(stabilize);
+}
+function cancelAnchor() {
+  cancelAnimationFrame(anchorFrame);
+  anchorFrame = 0;
+  document.documentElement.classList.remove('accordion-interacting');
+}
+window.addEventListener('wheel', cancelAnchor, { passive: true });
+window.addEventListener('touchstart', cancelAnchor, { passive: true });
+export function setAccordionOpen(details: HTMLDetailsElement, open: boolean, animate = true) {
   const body = details.querySelector<HTMLElement>('.accordion-body');
   if (!body) {
     details.open = open;
     return;
   }
 
-  accordionAnimations.get(body)?.cancel();
   const startHeight = details.open ? body.getBoundingClientRect().height : 0;
   const startOpacity = details.open ? Number.parseFloat(getComputedStyle(body).opacity) : 0;
+  accordionAnimations.get(body)?.cancel();
+  accordionAnimations.delete(body);
   accordionTargets.set(details, open);
   if (open) details.open = true;
 
@@ -216,8 +256,10 @@ document.querySelectorAll<HTMLElement>('.rules-accordion, .faq-accordion').forEa
     details.removeAttribute('name');
     summary.addEventListener('click', (event) => {
       event.preventDefault();
+      const top = summary.getBoundingClientRect().top;
+      document.documentElement.classList.add('accordion-interacting');
       const shouldOpen = !(accordionTargets.get(details) ?? details.open);
-      if (shouldOpen) {
+      if (shouldOpen && accordion.dataset.multiple !== 'true') {
         items.forEach((item) => {
           if (item !== details && (accordionTargets.get(item) ?? item.open)) {
             setAccordionOpen(item, false);
@@ -225,6 +267,7 @@ document.querySelectorAll<HTMLElement>('.rules-accordion, .faq-accordion').forEa
         });
       }
       setAccordionOpen(details, shouldOpen);
+      keepSummaryInPlace(summary, top);
     });
   });
 });

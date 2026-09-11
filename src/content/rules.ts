@@ -5,11 +5,19 @@ export const essentials = [
   'Sau khi nhận JPG, bạn giúp mình gửi danh sách ảnh retouch trong vòng 03 ngày để lịch chỉnh ảnh không bị trôi quá xa.',
   'Ảnh sẽ được lưu trên Drive trong 01 tháng kể từ ngày mình gửi link. Bạn nhớ tải và backup lại giúp mình nhé.',
 ] as const;
+export const preparationTasks = [
+  'Chọn gói, trao đổi lịch, địa điểm và mức cọc cùng Melody.',
+  'Gửi nhân vật, concept, ảnh reference và một vài pose bạn thích.',
+  'Kiểm tra costume, wig, makeup và các đạo cụ cần mang theo.',
+  'Thống nhất chi phí studio, địa điểm, di chuyển và các khoản ngoài gói.',
+  'Trao đổi trước về chỉnh sửa đặc biệt hoặc mong muốn giữ ảnh riêng tư.',
+] as const;
 export const ruleGroups = [
   {
     id: 'booking',
     code: 'P-01',
     title: 'Trước khi book',
+    summary: 'Cọc giữ lịch · đổi / hủy lịch · chi phí ngoài gói',
     items: [
       'Bạn nên xem trước portfolio và những bộ ảnh gần đây của mình để chắc rằng màu sắc, cách xử lý ánh sáng và phong cách retouch hợp với điều bạn đang tìm kiếm.',
       'Trước khi chốt lịch, tụi mình sẽ thống nhất sơ bộ về nhân vật, concept, địa điểm, thời lượng chụp, số lượng ảnh retouch và những hạng mục đặc biệt nếu có.',
@@ -26,6 +34,7 @@ export const ruleGroups = [
     id: 'prepare',
     code: 'P-02',
     title: 'Chuẩn bị trước buổi chụp',
+    summary: 'Concept · trang phục & đạo cụ · phương án thời tiết',
     items: [
       'Bạn gửi cho mình reference về nhân vật, outfit và mood mong muốn trước buổi chụp. Reference không cần quá nhiều, chỉ cần đủ để tụi mình hiểu cùng một hướng hình ảnh.',
       'Nếu có những pose, biểu cảm hoặc frame nhất định mà bạn rất muốn có, bạn cứ lưu trước và gửi mình. Tụi mình có thể dùng chúng làm điểm bắt đầu rồi biến tấu thêm trong lúc chụp.',
@@ -43,6 +52,7 @@ export const ruleGroups = [
     id: 'capture',
     code: 'P-03',
     title: 'Trong lúc chụp',
+    summary: 'Hỗ trợ tạo dáng · xem ảnh trực tiếp · thời lượng',
     items: [
       'Mỗi pose thường sẽ được thử qua một vài góc máy, tiêu cự hoặc cách đánh sáng khác nhau để tụi mình có nhiều lựa chọn hơn khi xem lại ảnh.',
       'Trong lúc chụp, mình sẽ ưu tiên bắt đúng cảm xúc và khí chất của nhân vật thay vì chỉ cố tạo thật nhiều pose khác nhau.',
@@ -60,6 +70,7 @@ export const ruleGroups = [
     id: 'retouch',
     code: 'P-04',
     title: 'Chọn và retouch ảnh',
+    summary: 'Phạm vi retouch · yêu cầu đặc biệt · tối đa 02 lần chỉnh',
     items: [
       'Sau buổi chụp, mình sẽ gửi JPG preview để bạn chọn những frame mình thích nhất cho phần retouch.',
       'Retouch cơ bản bao gồm cân màu, ánh sáng, da, tóc con, khuyết điểm nhỏ, chỉnh ngũ quan nhẹ và tinh chỉnh body ở mức tự nhiên.',
@@ -77,6 +88,7 @@ export const ruleGroups = [
     id: 'delivery',
     code: 'P-05',
     title: 'Trả và sử dụng ảnh',
+    summary: 'Thời gian bàn giao · lưu trữ · quyền riêng tư & sử dụng',
     items: [
       'JPG preview thường được gửi trong khoảng 01–02 ngày sau buổi chụp để bạn xem lại và bắt đầu chọn ảnh.',
       'Bạn giúp mình gửi danh sách ảnh retouch trong vòng 03 ngày kể từ khi nhận JPG để timeline chỉnh ảnh được giữ đúng tiến độ.',

@@ -1,0 +1,184 @@
+---
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '../styles/guide.css';
+import PageHead from '../components/PageHead.astro';
+import { site, workflow, workflowResponsibilities } from '../content/site';
+import { pricing } from '../content/pricing';
+import { preparationTasks, essentials, ruleGroups } from '../content/rules';
+import { faqs } from '../content/faq';
+import { profile } from '../content/profile';
+const policyDate = profile.policyEffectiveDate
+  ? new Date(`${profile.policyEffectiveDate}T00:00:00`).toLocaleDateString('vi-VN')
+  : undefined;
+---
+
+<!doctype html>
+<html lang="vi">
+  <head
+    ><PageHead
+      title="Hướng dẫn buổi chụp — Melody"
+      description="Bảng giá, checklist, quy trình và toàn bộ quy định buổi chụp cùng Melody. Bản đọc và in."
+    /></head
+  >
+  <body class="guide-page">
+    <a class="guide-skip" href="#guide-content">Đến nội dung</a>
+    <header class="guide-header">
+      <a href="/" aria-label="Về trang Melody"
+        ><img src="/favicon.svg" alt="" width="36" height="36" /><strong>Melody</strong><span
+          >Session guide</span
+        ></a
+      ><button type="button" data-print-guide hidden>In / Lưu PDF ↗</button>
+    </header>
+    <main id="guide-content">
+      <div class="guide-cover">
+        <p class="guide-eyebrow">Cosplay & Portrait · {site.location}</p><h1>
+          Chuẩn bị cho<br />buổi chụp của bạn.
+        </h1><p>Giá, quy trình và những điều cần thống nhất cùng Melody.</p>{
+          policyDate && <p>Quy định có hiệu lực từ {policyDate}.</p>
+        }<p class="guide-source">
+          {site.owner} · <a href={site.socials[0].href}>{site.socials[0].href}</a>
+        </p>
+      </div>
+      <nav class="guide-index" aria-label="Mục lục hướng dẫn">
+        <a href="#packages">01 · Bảng giá</a><a href="#preparation">02 · Checklist</a><a
+          href="#journey">03 · Quy trình</a
+        ><a href="#terms">04 · Quy định</a><a href="#questions">05 · Hỏi đáp</a>
+      </nav>
+      <section id="packages">
+        <p class="guide-eyebrow">01 / Gói chụp</p><h2>Chọn không gian của bạn.</h2><p>
+          Đơn vị: VNĐ · 250K = 250.000đ. Giá chưa gồm studio, địa điểm, makeup, di chuyển và các
+          khoản phát sinh ngoài gói.
+        </p>{
+          Object.entries(pricing).map(([mode, group]) => (
+            <article class="guide-package">
+              <>
+                <h3>{group.label}</h3>
+                <p>{group.intro}</p>
+                <table>
+                  <>
+                    <thead>
+                      <tr>
+                        <>
+                          <th scope="col">Gói</th>
+                          <th scope="col">Giá</th>
+                          <th scope="col">Bao gồm</th>
+                        </>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.packages.map((item) => (
+                        <tr>
+                          <th scope="row">
+                            {item.name}
+                            <small>{item.meta}</small>
+                          </th>
+                          <td>{item.price}</td>
+                          <td>{item.description}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </>
+                </table>
+                <ul>
+                  {group.notes.map((note) => (
+                    <li>{note}</li>
+                  ))}
+                </ul>
+                <a class="guide-book" href={`/#shoot-${mode}`}>
+                  Chọn {group.label} trên website ↗
+                </a>
+              </>
+            </article>
+          ))
+        }
+      </section>
+      <section id="preparation">
+        <p class="guide-eyebrow">02 / Chuẩn bị</p><h2>Một checklist nhỏ.</h2><ul
+          class="print-checklist"
+        >
+          {
+            preparationTasks.map((item) => (
+              <li>
+                <span aria-hidden="true">□</span>
+                {item}
+              </li>
+            ))
+          }
+        </ul><h3>Những mốc cần nhớ</h3><ul>{essentials.map((item) => <li>{item}</li>)}</ul>
+      </section>
+      <section id="journey">
+        <p class="guide-eyebrow">03 / Quy trình</p><h2>Từ ý tưởng đến bộ ảnh.</h2>{
+          workflow.map((step, index) => (
+            <article class="guide-step">
+              <>
+                <h3>
+                  {step.id} / {step.title}
+                </h3>
+                <p>{step.body}</p>
+                <dl>
+                  <>
+                    <div>
+                      <>
+                        <dt>Bạn</dt>
+                        <dd>{workflowResponsibilities[index]?.client}</dd>
+                      </>
+                    </div>
+                    <div>
+                      <>
+                        <dt>Melody</dt>
+                        <dd>{workflowResponsibilities[index]?.photographer}</dd>
+                      </>
+                    </div>
+                  </>
+                </dl>
+              </>
+            </article>
+          ))
+        }
+      </section>
+      <section id="terms">
+        <p class="guide-eyebrow">04 / Quy định đầy đủ</p><h2>Thống nhất trước buổi chụp.</h2>{
+          ruleGroups.map((group) => (
+            <article id={`rule-${group.id}`} class="guide-rule">
+              <>
+                <h3>
+                  {group.code} / {group.title}
+                </h3>
+                <ul>
+                  {group.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </>
+            </article>
+          ))
+        }
+      </section>
+      <section id="questions">
+        <p class="guide-eyebrow">05 / Hỏi & đáp</p><h2>Trước khi mình bắt đầu.</h2>{
+          faqs.map((item) => (
+            <article class="guide-question">
+              <>
+                <h3>{item.question}</h3>
+                <p>{item.answer}</p>
+              </>
+            </article>
+          ))
+        }
+      </section>
+      <footer class="guide-footer">
+        <strong>{site.owner}</strong><p>{site.location} · Cosplay & Portrait</p><a href="/#contact"
+          >Chuẩn bị tin nhắn đặt lịch ↗</a
+        ><p>
+          Bản hướng dẫn tóm lược thông tin trên website. Các điều kiện áp dụng được trình bày đầy đủ
+          ở phần Quy định.
+        </p>
+      </footer>
+    </main>
+    <script>
+      document.querySelector<HTMLButtonElement>('[data-print-guide]')!.hidden = false;
+      document.querySelector('[data-print-guide]')?.addEventListener('click', () => window.print());
+    </script>
+  </body>
+</html>

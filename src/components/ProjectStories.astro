@@ -1,0 +1,71 @@
+---
+import { Picture } from 'astro:assets';
+import { projectStories } from '../content/profile';
+import { portfolioPhotos } from '../lib/media';
+const stories = projectStories.map((story) => ({
+  ...story,
+  images: story.photos
+    .map((file) => portfolioPhotos.find((photo) => photo.file === file))
+    .filter((photo) => photo !== undefined),
+}));
+---
+
+{
+  stories
+    .filter((story) => story.images.length > 0)
+    .map((story) => (
+      <details class="project-story editorial-details">
+        <summary>
+          <>
+            <span>
+              <small>Behind the frame</small>
+              {story.title}
+            </span>
+            <span aria-hidden="true">+</span>
+          </>
+        </summary>
+        <div class="story-content">
+          <dl>
+            <>
+              <div>
+                <>
+                  <dt>Ý tưởng</dt>
+                  <dd>{story.brief}</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Cách thực hiện</dt>
+                  <dd>{story.approach}</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Bộ ảnh hoàn thiện</dt>
+                  <dd>{story.outcome}</dd>
+                </>
+              </div>
+            </>
+          </dl>
+          <div class="story-images">
+            {story.images.map((photo) => (
+              <figure>
+                <Picture
+                  src={photo.image}
+                  alt={photo.alt}
+                  widths={[420, 800]}
+                  sizes="(max-width: 700px) 90vw, 40vw"
+                  formats={['avif', 'webp']}
+                  loading="lazy"
+                />
+                <figcaption>
+                  {photo.title}
+                  {photo.credit && ` · ${photo.credit}`}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </details>
+    ))
+}

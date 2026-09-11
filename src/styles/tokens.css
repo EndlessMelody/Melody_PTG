@@ -1,0 +1,19 @@
+/* Shared design decisions for new and existing components. */
+:root {
+  --surface-glass: linear-gradient(135deg, #20283ee8, #141b2bea);
+  --surface-raised: #1f2a3d;
+  --border-soft: #a1b7d42b;
+  --border-strong: #b8caff65;
+  --text-primary: #f0f1f7;
+  --text-secondary: #bdc5d5;
+  --accent: #c4d2ff;
+  --radius-card: 12px;
+  --radius-control: 6px;
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 20px;
+  --space-lg: 32px;
+  --duration-fast: 160ms;
+  --duration-reveal: 420ms;
+  --focus-ring: 0 0 0 3px #adc4ff40;
+}

@@ -1,0 +1,23 @@
+---
+import SectionShell from '../SectionShell.astro';
+import SectionHeader from '../SectionHeader.astro';
+import Gallery from '../Gallery.astro';
+import ProjectStories from '../ProjectStories.astro';
+---
+
+<SectionShell class="work" id="work" aria-labelledby="work-title">
+  <SectionHeader
+    id="work-title"
+    code="SEC_04"
+    eyebrow="The selected collection"
+    title="Những câu chuyện bằng hình."
+    description="Ánh mắt, chuyển động và khoảnh khắc đúng chất nhân vật."
+  />
+  <Gallery />
+  <ProjectStories />
+  <div class="gallery-cta" data-reveal>
+    <p>Bắt đầu từ một nhân vật bạn yêu thích.</p><a class="text-link" href="#contact"
+      >Cùng bàn về concept <span aria-hidden="true">↗</span></a
+    >
+  </div>
+</SectionShell>

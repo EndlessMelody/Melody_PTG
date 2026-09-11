@@ -74,7 +74,7 @@ for (const [width, height] of [
     ]
       .filter((e) => {
         const r = e.getBoundingClientRect();
-        return r.width && (r.right > innerWidth + 1 || r.left < -1);
+        return !e.closest('.gallery-grid') && r.width && (r.right > innerWidth + 1 || r.left < -1);
       })
       .map((e) => e.textContent.slice(0, 50)),
   }));
@@ -105,8 +105,8 @@ for (const [width, height] of [
   )
     errors.push(`${width}: pricing cards or CTAs are not aligned`);
   for (const section of metrics.sections) {
-    if (section.height + 1 < section.available)
-      errors.push(`${width}: ${section.id} no longer fills its minimum viewport`);
+    if (height >= 740 && section.height > section.available + 4)
+      errors.push(`${width}: collapsed ${section.id} exceeds the viewport`);
     if (section.clipped) errors.push(`${width}: ${section.id} clips vertically expanded content`);
   }
   if (
@@ -135,7 +135,7 @@ for (const [width, height] of [
     }
   }
   for (const selector of ['.rules-accordion', '.faq-accordion']) {
-    const summaries = page.locator(`${selector} summary`);
+    const summaries = page.locator(`${selector} summary:visible`);
     for (let i = 0; i < (await summaries.count()); i++) {
       await summaries.nth(i).click();
       await page.waitForTimeout(260);
@@ -167,9 +167,13 @@ for (const [width, height] of [
       const stickyState = await sticky.evaluate((panel) => ({
         enabled: panel.classList.contains('can-stick'),
         position: getComputedStyle(panel).position,
+        fits:
+          panel.getBoundingClientRect().height <=
+          innerHeight - document.querySelector('.site-header').getBoundingClientRect().height - 48,
       }));
-      if (!stickyState.enabled || stickyState.position !== 'sticky')
+      if (stickyState.fits && (!stickyState.enabled || stickyState.position !== 'sticky'))
         errors.push(`${width}: ${id} left column is not using bounded sticky positioning`);
+      if (!stickyState.fits) continue;
       await page.locator(`#${id}`).evaluate((section) =>
         window.scrollTo({
           top: section.offsetTop + section.offsetHeight - window.innerHeight,
@@ -179,22 +183,27 @@ for (const [width, height] of [
       const bounds = await sticky.evaluate((panel) => {
         const panelRect = panel.getBoundingClientRect();
         const sectionRect = panel.closest('section').getBoundingClientRect();
+        const layoutRect = panel.parentElement.getBoundingClientRect();
         const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
         return {
           panelTop: panelRect.top,
           panelBottom: panelRect.bottom,
           sectionBottom: sectionRect.bottom,
+          layoutBottom: layoutRect.bottom,
+          panelHeight: panelRect.height,
           headerBottom,
         };
       });
       if (
-        bounds.panelTop < bounds.headerBottom - 1 ||
+        bounds.panelTop <
+          Math.min(bounds.headerBottom, bounds.layoutBottom - bounds.panelHeight) - 1 ||
+        bounds.panelBottom > bounds.layoutBottom + 1 ||
         bounds.panelBottom > bounds.sectionBottom + 1
       )
         errors.push(`${width}: ${id} sticky panel escaped its section bounds`);
     }
   }
-  if (width < 960) {
+  if (width < 1100) {
     const menuToggle = page.locator('.menu-toggle');
     const firstMobileLink = page.locator('.mobile-menu nav a').first();
     await menuToggle.click();

@@ -1,18 +1,23 @@
 export const site = {
+  url: '', // Leave empty until the public domain is confirmed. Include https:// when set.
   name: 'Melody',
-  title: 'Melody — Cosplay & Portrait Photographer',
+  title: 'Melody — Bảng giá & hướng dẫn đặt lịch chụp',
   description:
-    'Những câu chuyện được kể bằng ánh sáng, màu sắc và khoảnh khắc. Cosplay & Portrait photography tại Fes, Studio và Outdoor.',
+    'Bảng giá chụp Cosplay & Portrait cùng Melody. Tìm hiểu gói FES, Studio, Outdoor, cách chuẩn bị, quy định đặt lịch và thời gian nhận ảnh.',
   tagline: 'Không ghi lại những khoảnh khắc. Mình kể lại câu chuyện phía sau chúng.',
-  location: 'Vietnam',
+  location: 'TP. Hồ Chí Minh',
   logoPath: '/brand/melody-logo.png',
   bookingHref: '#contact',
+  owner: 'Melody Visual Work',
+  techStack: ['Astro', 'React', 'TypeScript', 'OGL / WebGL'],
 
   nav: [
     { label: 'Bảng giá', href: '#fees' },
-    { label: 'Những câu chuyện', href: '#work' },
-    { label: 'Hành trình', href: '#process' },
-    { label: 'Trước buổi chụp', href: '#protocol' },
+    { label: 'Quy định', href: '#protocol' },
+    { label: 'Quy trình', href: '#process' },
+    { label: 'Portfolio', href: '#work' },
+    { label: 'Behind the lens', href: '#about' },
+    { label: 'Hỏi & đáp', href: '#faq' },
   ],
 
   socials: [
@@ -48,4 +53,21 @@ export const workflow = [
     title: 'Lưu giữ lại câu chuyện',
     body: 'Sau buổi chụp, bạn nhận ảnh JPG để chọn những phân đoạn mà mình yêu thích nhất. Những frame ấy sẽ được retouch và hoàn thiện thành câu chuyện cuối cùng của bộ ảnh.',
   },
+] as const;
+
+export const workflowResponsibilities = [
+  { client: 'Gửi nhân vật và ảnh tham khảo.', photographer: 'Trao đổi hướng chụp phù hợp.' },
+  {
+    client: 'Chọn gói, xem quy định và đặt cọc.',
+    photographer: 'Xác nhận lịch và phạm vi buổi chụp.',
+  },
+  {
+    client: 'Chuẩn bị costume, makeup và đạo cụ.',
+    photographer: 'Thống nhất các khung hình cần chụp.',
+  },
+  {
+    client: 'Nhập vai và trao đổi khi xem ảnh.',
+    photographer: 'Hướng dẫn pose, góc chụp và ánh sáng.',
+  },
+  { client: 'Chọn ảnh, tải về và sao lưu.', photographer: 'Retouch và bàn giao theo thỏa thuận.' },
 ] as const;

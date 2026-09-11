@@ -31,8 +31,13 @@ try {
     await expect(page.locator('.gallery-card')).toHaveCount(5);
     await expect(page.locator('.hero-scene.has-photo img')).toBeVisible();
     await page.locator('#work').evaluate((element) => element.scrollIntoView());
-    await expect(page.getByRole('button', { name: 'Outdoor', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Outdoor', exact: true }).click();
+    await expect(
+      page.locator('.gallery-filters').getByRole('button', { name: 'Outdoor', exact: true }),
+    ).toBeVisible();
+    await page
+      .locator('.gallery-filters')
+      .getByRole('button', { name: 'Outdoor', exact: true })
+      .click();
     await expect(page.locator('.gallery-card:visible')).toHaveCount(2);
     await expect(page.locator('.gallery-count')).toHaveText('2 khung hình');
     const first = page.locator('.gallery-card:visible').first();
@@ -43,7 +48,9 @@ try {
         element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
       ),
     ).toBe(false);
-    await expect(page.getByRole('status')).toContainText('ảnh preview có bản quyền');
+    await expect(page.locator('.content-protection-status')).toContainText(
+      'ảnh preview có bản quyền',
+    );
     await first.click();
     const dialog = page.getByRole('dialog', { name: 'Xem ảnh portfolio' });
     await expect(dialog).toBeVisible();
@@ -72,7 +79,10 @@ try {
     await expect(dialog).not.toBeVisible();
     await expect(page.getByRole('button', { name: firstName, exact: true })).toBeFocused();
     expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
-    await page.getByRole('button', { name: 'Studio', exact: true }).click();
+    await page
+      .locator('.gallery-filters')
+      .getByRole('button', { name: 'Studio', exact: true })
+      .click();
     await expect(page.locator('.gallery-card:visible')).toHaveCount(1);
     await page.locator('.gallery-card:visible').click();
     await expect(page.getByRole('button', { name: 'Ảnh tiếp theo' })).toBeDisabled();

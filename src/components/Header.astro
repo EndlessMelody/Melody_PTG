@@ -1,5 +1,6 @@
 ---
 import { site } from '../content/site';
+import MotionPreference from './MotionPreference.astro';
 
 type Props = { logoPath?: string };
 const { logoPath } = Astro.props;
@@ -37,6 +38,8 @@ const { logoPath } = Astro.props;
     }
   </nav>
 
+  <span class="current-section" data-current-section aria-hidden="true">Booking guide</span>
+
   <div class="header-cta">
     <a class="button button--primary" href={site.bookingHref}>
       Đặt lịch chụp
@@ -61,21 +64,26 @@ const { logoPath } = Astro.props;
   >
     <span></span><span></span>
   </button>
-
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert>
-    <div class="mobile-menu-status technical-copy">
-      <span>Khám phá Melody</span><span>Visual work</span>
-    </div>
-    <nav aria-label="Điều hướng mobile">
-      {
-        site.nav.map((item, index) => (
-          <a href={item.href} tabindex="-1">
-            <span>0{index + 1}</span>
-            {item.label}
-          </a>
-        ))
-      }
-      <a href="#contact" tabindex="-1"><span>05</span>Đặt lịch chụp</a>
-    </nav>
-  </div>
 </header>
+<dialog class="mobile-menu" id="mobile-menu" aria-label="Điều hướng Melody">
+  <div class="mobile-menu-status technical-copy">
+    <span>Khám phá Melody</span><button
+      class="menu-close"
+      type="button"
+      aria-label="Đóng menu"
+      data-menu-close>✕</button
+    >
+  </div>
+  <nav aria-label="Điều hướng mobile">
+    {
+      site.nav.map((item, index) => (
+        <a href={item.href}>
+          <span>0{index + 1}</span>
+          {item.label}
+        </a>
+      ))
+    }
+    <a href="#contact"><span>{String(site.nav.length + 1).padStart(2, '0')}</span>Đặt lịch chụp</a>
+  </nav>
+  <MotionPreference />
+</dialog>

@@ -1,0 +1,20 @@
+---
+type Props = { class?: string };
+const { class: className = '' } = Astro.props;
+---
+
+<span class:list={['lens-mark', className]} aria-hidden="true">
+  <svg viewBox="0 0 160 160" fill="none">
+    <circle cx="80" cy="80" r="75" stroke="currentColor" stroke-opacity=".22"></circle>
+    <circle cx="80" cy="80" r="64" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="1 7"
+    ></circle>
+    <g class="lens-blades" stroke="currentColor" stroke-width="1.2">
+      <circle cx="80" cy="80" r="47" stroke-opacity=".55"></circle>
+      <path
+        d="M65 54h30l15 26-15 26H65L50 80Z M65 54h54 M95 54l27 47 M110 80l-27 47 M95 106H41 M65 106 38 59 M50 80l27-47"
+      ></path>
+    </g>
+    <circle class="lens-satellite" cx="80" cy="5" r="3" fill="currentColor"></circle>
+    <path d="M80 0v10M80 150v10M0 80h10M150 80h10" stroke="currentColor"></path>
+  </svg>
+</span>

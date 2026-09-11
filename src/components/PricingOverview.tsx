@@ -6,6 +6,25 @@ const modes = Object.keys(pricing) as ShootMode[];
 export function PricingOverview() {
   return (
     <>
+      <div
+        className="price-mode-picker"
+        role="group"
+        aria-label="Chọn không gian chụp"
+        data-price-picker
+        hidden
+      >
+        {modes.map((mode) => (
+          <button
+            type="button"
+            data-price-mode={mode}
+            aria-controls={`shoot-${mode}`}
+            aria-pressed={mode === 'fes'}
+            key={mode}
+          >
+            {pricing[mode].label.replace('Shoot ', '')}
+          </button>
+        ))}
+      </div>
       <div className="pricing-overview">
         {modes.map((mode) => {
           const group = pricing[mode];
@@ -23,32 +42,62 @@ export function PricingOverview() {
                   <p className="eyebrow">{group.eyebrow}</p>
                   <h3>{group.label}</h3>
                 </div>
-                <p>{group.intro}</p>
+                <p>{group.setting}</p>
               </header>
 
               <div className="package-list">
-                {group.packages.map((item) => (
-                  <div className="package-row" key={item.name}>
-                    <div>
-                      <h4>
-                        {item.name}
-                        <span className="package-meta technical-copy">{item.meta}</span>
-                      </h4>
-                      <p>{item.description}</p>
-                    </div>
-                    <strong>{item.price}</strong>
-                  </div>
-                ))}
+                {group.packages.map((item, index) => {
+                  const Tag = index < 2 ? 'a' : 'div';
+                  return (
+                    <Tag
+                      className="package-row"
+                      key={item.name}
+                      {...(index < 2
+                        ? {
+                            href: '#contact',
+                            'data-package-link': mode,
+                            'data-package-people': index,
+                            'aria-label': `${group.label} · ${item.name}, ${item.price} — chuẩn bị tin nhắn`,
+                          }
+                        : {})}
+                    >
+                      <div>
+                        <h4>
+                          {item.name}
+                          <span className="package-meta technical-copy">{item.meta}</span>
+                        </h4>
+                        <p>{item.summary ?? item.description}</p>
+                      </div>
+                      <strong>{item.price}</strong>
+                    </Tag>
+                  );
+                })}
               </div>
 
-              <ul className="price-notes">
-                {group.notes.map((note) => (
-                  <li key={note}>{note}</li>
-                ))}
-              </ul>
+              <details className="price-details">
+                <summary>
+                  Thông tin buổi chụp <span aria-hidden="true">+</span>
+                </summary>
+                <p className="price-full-intro">{group.intro}</p>
+                <p className="price-duration">
+                  {mode === 'fes'
+                    ? 'Gói Solo: khoảng 20 phút.'
+                    : 'Thời gian dự kiến: khoảng 2–3 giờ.'}
+                </p>
+                <ul className="price-notes">
+                  {group.packages.map((item) => (
+                    <li key={item.name}>
+                      <b>{item.name}:</b> {item.description}
+                    </li>
+                  ))}
+                  {group.notes.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              </details>
 
               <div className="price-cta">
-                <a className="button button--outline" href="#contact">
+                <a className="button button--outline" href="#contact" data-booking-mode={mode}>
                   Chọn {group.label} <ArrowIcon />
                 </a>
               </div>

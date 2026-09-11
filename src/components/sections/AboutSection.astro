@@ -1,0 +1,77 @@
+---
+import SectionShell from '../SectionShell.astro';
+import BrandLogo from '../BrandLogo.astro';
+import LensMark from '../LensMark.astro';
+import { Picture } from 'astro:assets';
+import { aboutImage } from '../../lib/media';
+import { profile } from '../../content/profile';
+import { site } from '../../content/site';
+import ClientQuotes from '../ClientQuotes.astro';
+import EditorialFrame from '../EditorialFrame.astro';
+interface Props {
+  logoPath?: string;
+}
+const { logoPath } = Astro.props;
+---
+
+<SectionShell class="manifesto" id="about" aria-labelledby="manifesto-title">
+  <div class="about-portrait" data-reveal>
+    <span class="eyebrow">Behind the lens / 01</span>
+    <EditorialFrame class:list={['about-frame', { 'has-photo': !!aboutImage }]}>
+      {
+        aboutImage ? (
+          <Picture
+            src={aboutImage}
+            alt="Melody — người đứng sau khung hình"
+            widths={[480, 800]}
+            sizes="(max-width: 700px) 90vw, 35vw"
+            formats={['avif', 'webp']}
+            loading="lazy"
+          />
+        ) : (
+          <div class="about-art" aria-hidden="true">
+            <>
+              <span class="about-arch" />
+              <LensMark class="about-lens" />
+              <span class="about-word">
+                Behind
+                <br />
+                the lens.
+              </span>
+            </>
+          </div>
+        )
+      }
+      {
+        aboutImage && (
+          <span class="media-watermark" aria-hidden="true">
+            MELODY / PREVIEW
+          </span>
+        )
+      }
+      <span class="about-frame-index technical-copy">MELODY — VISUAL STORIES</span>
+    </EditorialFrame>
+    <div class="about-signature">
+      <BrandLogo src={logoPath} /><span class="technical-copy">Character first. Always.</span>
+    </div>
+  </div>
+  <div class="manifesto-copy" data-reveal>
+    <p class="location-badge">
+      <span aria-hidden="true">↗</span>
+      {site.location}{profile.travelCoverage && ` · ${profile.travelCoverage}`}
+    </p>
+    <p class="eyebrow">Một chút về cách mình chụp</p><h2 id="manifesto-title">
+      Bạn tập trung<br />vào nhân vật.<br /><em>Mình lo phần<br />khung hình.</em>
+    </h2><p>{profile.introduction}</p><div
+      class="approach-list"
+      role="group"
+      aria-label="Cách Melody đồng hành cùng bạn"
+    >
+      <div><span class="technical-copy">01</span><p>Hỗ trợ tạo dáng</p></div>
+      <div><span class="technical-copy">02</span><p>Cùng xây concept</p></div>
+      <div><span class="technical-copy">03</span><p>Retouch tự nhiên</p></div>
+    </div>
+    {profile.availability && <p class="profile-availability">{profile.availability}</p>}
+    <ClientQuotes />
+  </div>
+</SectionShell>

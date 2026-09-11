@@ -1,0 +1,29 @@
+---
+import { clientQuotes } from '../content/profile';
+---
+
+{
+  clientQuotes.length > 0 && (
+    <details class="client-quotes editorial-details">
+      <summary>
+        Lời nhắn sau buổi chụp <span aria-hidden="true">+</span>
+      </summary>
+      <div class="quote-grid">
+        {clientQuotes.slice(0, 3).map((item) => (
+          <figure>
+            <blockquote>{item.quote}</blockquote>
+            <figcaption>
+              <strong>{item.name}</strong>
+              <span>{item.context}</span>
+              {item.sourceUrl && (
+                <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  Xem chia sẻ ↗
+                </a>
+              )}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </details>
+  )
+}

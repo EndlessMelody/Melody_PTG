@@ -1,0 +1,39 @@
+---
+import { pricing, type ShootMode } from '../content/pricing';
+const modes: ShootMode[] = ['fes', 'studio', 'outdoor'];
+---
+
+<details class="pricing-comparison editorial-details">
+  <summary>So sánh các gói & chi phí ngoài gói <span aria-hidden="true">+</span></summary>
+  <p class="section-footnote">
+    Đơn vị: VNĐ · 250K = 250.000đ. Giá gồm chụp và retouch cơ bản; studio, địa điểm, makeup, di
+    chuyển và phát sinh tính riêng.
+  </p>
+  <table>
+    <caption class="sr-only">So sánh FES, Studio và Outdoor</caption><thead
+      ><tr
+        ><th scope="col">Gói</th>{
+          modes.map((mode) => <th scope="col">{pricing[mode].label.replace('Shoot ', '')}</th>)
+        }</tr
+      ></thead
+    >
+    <tbody
+      >{
+        [0, 1, 2].map((index) => (
+          <tr>
+            <th scope="row">{pricing.fes.packages[index]!.name}</th>
+            {modes.map((mode) => (
+              <td>
+                <strong>{pricing[mode].packages[index]!.price}</strong>
+                <small>{pricing[mode].packages[index]!.summary}</small>
+              </td>
+            ))}
+          </tr>
+        ))
+      }</tbody
+    >
+  </table>
+  <a class="text-link" href="/guide/#packages"
+    >Mở bảng giá để đọc & in <span aria-hidden="true">↗</span></a
+  >
+</details>

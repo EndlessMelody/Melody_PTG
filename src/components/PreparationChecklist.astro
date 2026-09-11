@@ -1,0 +1,31 @@
+---
+import { preparationTasks } from '../content/rules';
+interface Props {
+  id?: string;
+}
+const { id = 'preparation' } = Astro.props;
+---
+
+<div class="preparation-checklist" data-checklist>
+  <div class="checklist-progress" data-checklist-tools hidden>
+    <span role="status" data-checklist-status>0 / 5 đã chuẩn bị</span>
+    <button type="button" data-checklist-reset>Làm lại</button>
+  </div>
+  <fieldset>
+    <legend class="sr-only">Checklist trước buổi chụp</legend>
+    {
+      preparationTasks.map((item, index) => (
+        <label class="checklist-item" for={`${id}-${index}`}>
+          <input id={`${id}-${index}`} type="checkbox" data-checklist-item={index} />
+          <span>
+            <small aria-hidden="true">0{index + 1}</small>
+            {item}
+          </span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <a class="text-link" href="/guide/#preparation"
+    >Mở bản hướng dẫn để in <span aria-hidden="true">↗</span></a
+  >
+</div>

@@ -1,0 +1,49 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { site } from '../content/site';
+import MotionPreference from './MotionPreference.astro';
+interface Props {
+  logoPath?: string;
+}
+const { logoPath } = Astro.props;
+---
+
+<footer
+  class="site-footer"
+  id="colophon"
+  itemscope
+  itemtype="https://schema.org/Organization"
+  aria-label="Thông tin website"
+>
+  <div class="footer-main">
+    <div class="footer-brand">
+      <BrandLogo src={logoPath} /><p>
+        Những câu chuyện được kể bằng ánh sáng.<br />Cosplay & Portrait · {site.location}
+      </p>
+    </div>
+    <div class="footer-column">
+      <p class="eyebrow">Owner / Photography</p><a
+        href={site.socials[0].href}
+        target="_blank"
+        rel="noopener noreferrer"><span itemprop="name">{site.owner}</span> ↗</a
+      ><span>Nội dung & hình ảnh thuộc Melody.</span>
+      <a href="/guide/">Hướng dẫn & bản in ↗</a>
+      <MotionPreference />
+    </div>
+    <div class="footer-column">
+      <p class="eyebrow">Built with care</p><div class="stack-list">
+        {site.techStack.map((tech) => <span>{tech}</span>)}
+      </div><a
+        class="footer-credit"
+        href="https://reactbits.dev/backgrounds/ghost-fibers"
+        target="_blank"
+        rel="noopener noreferrer">GhostFibers by React Bits ↗</a
+      >
+    </div>
+  </div>
+  <div class="footer-bottom technical-copy">
+    <span>© {new Date().getFullYear()} Melody Visual Work</span><span
+      >Light. Character. Feeling.</span
+    ><a href="#top">Về đầu trang ↑</a>
+  </div>
+</footer>

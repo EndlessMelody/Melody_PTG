@@ -6,6 +6,9 @@ export type PhotoDetail = {
   title?: string;
   category?: PhotoCategory;
   objectPosition?: string;
+  /** Lower numbers appear first in the selected collection. */
+  order?: number;
+  credit?: string;
 };
 
 /**

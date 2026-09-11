@@ -2,8 +2,7 @@
 export {};
 
 const protectedMediaSelector = 'img, [data-protected-media]';
-const protectedTextSelector =
-  '[data-copy-protected], h1, h2, h3, .brand-wordmark, .eyebrow, .technical-copy';
+const protectedTextSelector = '[data-copy-protected], .brand-wordmark';
 const status = document.querySelector<HTMLElement>('.content-protection-status');
 let statusTimer = 0;
 

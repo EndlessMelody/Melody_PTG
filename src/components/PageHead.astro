@@ -1,0 +1,54 @@
+---
+import { site } from '../content/site';
+import { profile } from '../content/profile';
+import { publicOrigin } from '../lib/site-url';
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const origin = publicOrigin();
+const canonical = origin ? new URL(Astro.url.pathname, origin).href : undefined;
+const image = origin ? new URL(profile.socialImage || site.logoPath, origin).href : undefined;
+const policy = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "connect-src 'self'" + (import.meta.env.DEV ? ' ws: wss:' : ''),
+  "font-src 'self' data:",
+  "form-action 'none'",
+  "img-src 'self' data: blob:",
+  "media-src 'self'",
+  "object-src 'none'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "worker-src 'none'",
+].join('; ');
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#10121d" />
+<meta name="description" content={description} />
+<meta name="color-scheme" content="dark light" />
+<meta http-equiv="Content-Security-Policy" content={policy} />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+{canonical && <link rel="canonical" href={canonical} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:locale" content="vi_VN" />
+{canonical && <meta property="og:url" content={canonical} />}
+{
+  image && (
+    <>
+      <>
+        <meta property="og:image" content={image} />
+        <meta property="og:image:alt" content={site.owner} />
+      </>
+    </>
+  )
+}
+<meta name="twitter:card" content={profile.socialImage ? 'summary_large_image' : 'summary'} />
+<title>{title}</title>

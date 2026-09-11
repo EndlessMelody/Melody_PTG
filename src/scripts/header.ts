@@ -1,46 +1,61 @@
 export {};
-
 const header = document.querySelector<HTMLElement>('.site-header');
 const toggle = header?.querySelector<HTMLButtonElement>('.menu-toggle');
-const menu = header?.querySelector<HTMLElement>('.mobile-menu');
-const menuLinks = menu?.querySelectorAll<HTMLAnchorElement>('a');
-
+const menu = document.querySelector<HTMLDialogElement>('#mobile-menu');
+const close = menu?.querySelector<HTMLButtonElement>('[data-menu-close]');
 function setMenu(open: boolean, restoreFocus = false) {
-  if (!header || !toggle || !menu || !menuLinks) return;
+  if (!header || !toggle || !menu) return;
   header.dataset.open = String(open);
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
-  menu.setAttribute('aria-hidden', String(!open));
-  menu.toggleAttribute('inert', !open);
-  menuLinks.forEach((link) => (link.tabIndex = open ? 0 : -1));
   document.body.classList.toggle('menu-open', open);
-  if (open) menuLinks[0]?.focus();
-  else if (restoreFocus) toggle.focus();
-}
-
-toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
-menuLinks?.forEach((link) => link.addEventListener('click', () => setMenu(false)));
-header?.querySelector('.brand-lockup')?.addEventListener('click', () => setMenu(false));
-
-document.addEventListener('keydown', (event) => {
-  if (!header || !toggle || !menuLinks || header.dataset.open !== 'true') return;
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    setMenu(false, true);
-    return;
+  if (open && !menu.open) {
+    menu.showModal();
+    close?.focus();
+  } else if (!open && menu.open) {
+    menu.close();
+    if (restoreFocus) toggle.focus();
   }
+}
+toggle?.addEventListener('click', () => setMenu(!menu?.open));
+close?.addEventListener('click', () => setMenu(false, true));
+menu?.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  setMenu(false, true);
+});
+menu?.addEventListener('keydown', (event) => {
   if (event.key !== 'Tab') return;
-  const first = menuLinks[0];
-  const last = menuLinks[menuLinks.length - 1];
-  if (
-    (event.shiftKey && document.activeElement === first) ||
-    (!event.shiftKey && document.activeElement === last)
-  ) {
+  const items = [
+    ...menu.querySelectorAll<HTMLElement>('button:not(:disabled):not([hidden]), a[href]'),
+  ];
+  const first = items[0];
+  const last = items.at(-1);
+  if (event.shiftKey && document.activeElement === first) {
     event.preventDefault();
-    toggle.focus();
+    last?.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first?.focus();
   }
 });
-
-window.matchMedia('(min-width: 960px)').addEventListener('change', (event) => {
+menu?.addEventListener('click', (event) => {
+  if (event.target !== menu) return;
+  const bounds = menu.getBoundingClientRect();
+  if (
+    event.clientX < bounds.left ||
+    event.clientX > bounds.right ||
+    event.clientY < bounds.top ||
+    event.clientY > bounds.bottom
+  )
+    setMenu(false, true);
+});
+menu?.querySelectorAll<HTMLAnchorElement>('nav a').forEach((link) =>
+  link.addEventListener('click', () => {
+    setMenu(false);
+    const target = document.getElementById(link.hash.slice(1));
+    target?.setAttribute('tabindex', '-1');
+    target?.focus({ preventScroll: true });
+  }),
+);
+window.matchMedia('(min-width: 1100px)').addEventListener('change', (event) => {
   if (event.matches) setMenu(false);
 });

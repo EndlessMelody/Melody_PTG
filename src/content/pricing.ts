@@ -5,6 +5,7 @@ export type Package = {
   price: string;
   meta: string;
   description: string;
+  summary?: string;
 };
 
 export const pricing: Record<
@@ -33,6 +34,7 @@ export const pricing: Record<
         name: 'Solo / Đơn',
         price: '125K',
         meta: '~20 phút',
+        summary: '04 ảnh retouch · Toàn bộ JPG',
         description:
           'Bạn nhận 04 ảnh retouch cơ bản cùng toàn bộ JPG của buổi chụp để giữ lại những frame mình thích.',
       },
@@ -40,13 +42,14 @@ export const pricing: Record<
         name: 'Couple / Đôi',
         price: '250K',
         meta: '02 nhân vật',
-        description:
-          'Gồm 06 ảnh solo, 02 ảnh couple được retouch và toàn bộ JPG của cả hai.',
+        summary: '06 ảnh solo + 02 ảnh couple · Toàn bộ JPG',
+        description: 'Gồm 06 ảnh solo, 02 ảnh couple được retouch và toàn bộ JPG của cả hai.',
       },
       {
         name: 'Retouch thêm',
         price: '25K',
         meta: '/ ảnh',
+        summary: 'Retouch cơ bản cho ảnh ngoài gói.',
         description:
           'Nếu sau khi xem JPG bạn có thêm một frame không nỡ bỏ, mình có thể retouch thêm cho bạn.',
       },
@@ -71,20 +74,21 @@ export const pricing: Record<
         name: 'Solo / Đơn',
         price: '500K',
         meta: '01 nhân vật',
-        description:
-          'Bạn nhận 10 ảnh retouch cơ bản cùng toàn bộ JPG của buổi chụp.',
+        summary: '10 ảnh retouch · Toàn bộ JPG',
+        description: 'Bạn nhận 10 ảnh retouch cơ bản cùng toàn bộ JPG của buổi chụp.',
       },
       {
         name: 'Couple / Đôi',
         price: '800K',
         meta: '02 nhân vật',
-        description:
-          'Gồm 14 ảnh solo, 06 ảnh couple được retouch và toàn bộ JPG của cả hai.',
+        summary: '14 ảnh solo + 06 ảnh couple · Toàn bộ JPG',
+        description: 'Gồm 14 ảnh solo, 06 ảnh couple được retouch và toàn bộ JPG của cả hai.',
       },
       {
         name: 'Retouch thêm',
         price: '25K',
         meta: '/ ảnh',
+        summary: 'Retouch cơ bản cho ảnh ngoài gói.',
         description:
           'Dành cho những frame ngoài số lượng của gói mà bạn vẫn muốn mình hoàn thiện thêm.',
       },
@@ -109,22 +113,22 @@ export const pricing: Record<
         name: 'Solo / Đơn',
         price: '600K',
         meta: '01 nhân vật',
-        description:
-          'Bạn nhận 14 ảnh retouch cơ bản cùng toàn bộ JPG của buổi chụp.',
+        summary: '14 ảnh retouch · Toàn bộ JPG',
+        description: 'Bạn nhận 14 ảnh retouch cơ bản cùng toàn bộ JPG của buổi chụp.',
       },
       {
         name: 'Couple / Đôi',
         price: '1.000K',
         meta: '02 nhân vật',
-        description:
-          'Gồm 20 ảnh solo, 08 ảnh couple được retouch và toàn bộ JPG của cả hai.',
+        summary: '20 ảnh solo + 08 ảnh couple · Toàn bộ JPG',
+        description: 'Gồm 20 ảnh solo, 08 ảnh couple được retouch và toàn bộ JPG của cả hai.',
       },
       {
         name: 'Retouch thêm',
         price: '25K',
         meta: '/ ảnh',
-        description:
-          'Nếu có thêm frame bạn thật sự thích ngoài gói, mình vẫn có thể retouch thêm.',
+        summary: 'Retouch cơ bản cho ảnh ngoài gói.',
+        description: 'Nếu có thêm frame bạn thật sự thích ngoài gói, mình vẫn có thể retouch thêm.',
       },
     ],
     notes: [

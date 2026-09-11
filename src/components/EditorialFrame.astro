@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'div'>;
+const { class: className, ...attributes } = Astro.props;
+---
+
+<div {...attributes} class:list={['editorial-frame', className]}>
+  <span class="frame-notch frame-notch--top" aria-hidden="true"></span>
+  <slot />
+  <span class="frame-notch frame-notch--bottom" aria-hidden="true"></span>
+</div>

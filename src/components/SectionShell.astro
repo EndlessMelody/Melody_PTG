@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Ambient from './Ambient.astro';
+import { site } from '../content/site';
+type Props = HTMLAttributes<'section'>;
+const { class: className, ...attributes } = Astro.props;
+---
+
+<section
+  {...attributes}
+  data-section-label={site.nav.find((item) => item.href === `#${attributes.id}`)?.label ??
+    (attributes.id === 'contact' ? 'Đặt lịch chụp' : 'Booking guide')}
+  class:list={['section-shell', className]}
+>
+  <Ambient />
+  <slot />
+</section>

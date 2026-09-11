@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+artifacts/
+pnpm-lock.yaml
+src/themes/melody.css
+src/themes/melody.js
+src/themes/melody.d.ts
+src/themes/melody.variants.d.ts

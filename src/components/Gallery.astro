@@ -1,36 +1,10 @@
 ---
 import { Picture } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-import { photoCategories, photoDetails } from '../content/photos';
+import { photoCategories } from '../content/photos';
+import { portfolioPhotos as photos } from '../lib/media';
 import { site } from '../content/site';
 import GalleryLightbox from './GalleryLightbox.astro';
 
-const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/photos/{featured,fes,studio,outdoor}/*.{jpg,jpeg,png,webp,avif}',
-  { eager: true },
-);
-const photos = Object.entries(modules)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .slice(0, 18)
-  .map(([path, module], index) => {
-    const details = photoDetails[path.split('/').at(-1) ?? path];
-    return {
-      image: module.default,
-      alt: details?.alt ?? `Ảnh portfolio ${index + 1} của Melody`,
-      title: details?.title ?? `Khung hình ${String(index + 1).padStart(2, '0')}`,
-      id: `MEL-${String(index + 1).padStart(3, '0')}`,
-      category:
-        details?.category ??
-        (path.includes('/studio/')
-          ? 'Studio'
-          : path.includes('/fes/')
-            ? 'FES'
-            : path.includes('/outdoor/')
-              ? 'Outdoor'
-              : 'Cosplay'),
-      objectPosition: details?.objectPosition ?? '50% 50%',
-    };
-  });
 const categories = photoCategories.filter((category) =>
   photos.some((photo) => photo.category === category),
 );
@@ -68,7 +42,7 @@ const categories = photoCategories.filter((category) =>
             class:list={['gallery-card', { 'is-featured': index === 0 }]}
             data-gallery-index={index}
             data-category={photo.category}
-            data-gallery-caption={`${photo.title} / ${photo.category}`}
+            data-gallery-caption={`${photo.title} / ${photo.category}${photo.credit ? ` · ${photo.credit}` : ''}`}
             data-protected-media
             data-reveal
             data-reveal-delay={(index % 3) * 45}
@@ -92,6 +66,7 @@ const categories = photoCategories.filter((category) =>
                 {photo.id} / {photo.category}
               </span>
               <strong>{photo.title}</strong>
+              {photo.credit && <span class="photo-credit">{photo.credit}</span>}
               <span class="gallery-open" aria-hidden="true">
                 ↗
               </span>

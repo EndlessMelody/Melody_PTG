@@ -1,0 +1,359 @@
+/*
+ * Melody UI primitives — shared by the client portal and Studio Desk (promotion adopts them later).
+ *
+ * Rules:
+ * - Every visual value reads a component token with a semantic fallback:
+ *     background: var(--button-bg, var(--color-accent));
+ *   Areas (tokens.css) and contexts (e.g. a compact studio panel) set the component token;
+ *   they never override the property itself.
+ * - Everything sits in @layer components, so screen-specific (unlayered) rules still win while
+ *   screens migrate. Element defaults belong in @layer base, never here.
+ * - Markup: React components in src/components/system/ render these classes; Astro pages may use
+ *   the classes directly. Variants are BEM modifiers (ui-button--quiet), states use ARIA/native
+ *   attributes (aria-current, aria-selected, :disabled, [open]).
+ * - The old portal vocabulary (p-button, p-card …) keeps working until each screen is migrated.
+ */
+/* Layer order is repeated in every layered stylesheet: bundles may load in any order. */
+@layer reset, tokens, base, components;
+@layer components {
+  /* ── Button ─────────────────────────────────────────────────────────── */
+  .ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--button-height, var(--target-min));
+    padding: var(--button-pad-block, 10px) var(--button-pad-inline, 18px);
+    border: 1px solid var(--button-border, transparent);
+    border-radius: var(--button-radius, 8px);
+    background: var(--button-bg, var(--color-accent));
+    color: var(--button-fg, var(--color-on-accent));
+    font: inherit;
+    font-size: var(--button-font-size, 0.875rem);
+    font-weight: var(--button-weight, 600);
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--button-transition, none);
+  }
+  .ui-button:hover {
+    background: var(--button-bg-hover, var(--color-accent-hover));
+    border-color: var(--button-border-hover, var(--button-border, transparent));
+    color: var(--button-fg-hover, var(--button-fg, var(--color-on-accent)));
+    text-decoration: none;
+  }
+  .ui-button:active:not(:disabled) {
+    translate: 0 var(--button-press-shift, 0);
+  }
+  .ui-button:focus-visible {
+    outline: var(--focus-width, 2px) solid var(--focus-color, var(--color-accent));
+    outline-offset: var(--focus-offset, 3px);
+  }
+  .ui-button:disabled,
+  .ui-button[aria-disabled='true'] {
+    cursor: default;
+    opacity: 0.55;
+  }
+  .ui-button[aria-busy='true'] {
+    cursor: wait;
+  }
+  .ui-button--quiet {
+    --button-bg: var(
+      --button-quiet-bg,
+      color-mix(in srgb, var(--color-overlay) 2.35%, transparent)
+    );
+    --button-bg-hover: var(
+      --button-quiet-bg-hover,
+      color-mix(in srgb, var(--color-overlay) 5.1%, transparent)
+    );
+    --button-border: var(
+      --button-quiet-border,
+      color-mix(in srgb, var(--color-overlay) 12.55%, transparent)
+    );
+    --button-border-hover: var(--button-quiet-border-hover, var(--button-border));
+    --button-fg: var(--button-quiet-fg, var(--color-text));
+    --button-fg-hover: var(--button-quiet-fg-hover, var(--button-fg));
+    --button-weight: var(--button-quiet-weight, 400);
+  }
+  .ui-button--danger {
+    --button-bg: var(--button-danger-bg, color-mix(in srgb, var(--color-danger) 8%, transparent));
+    --button-bg-hover: var(
+      --button-danger-bg-hover,
+      color-mix(in srgb, var(--color-danger) 16%, transparent)
+    );
+    --button-border: var(
+      --button-danger-border,
+      color-mix(in srgb, var(--color-danger) 40%, transparent)
+    );
+    --button-border-hover: var(--button-danger-border, var(--color-danger));
+    --button-fg: var(--color-danger);
+    --button-fg-hover: var(--color-danger);
+  }
+  .ui-button--wide {
+    width: 100%;
+  }
+  .ui-button--icon {
+    --button-pad-inline: 0;
+    width: var(--button-height, var(--target-min));
+  }
+
+  /* ── Card ───────────────────────────────────────────────────────────── */
+  .ui-card {
+    min-width: 0;
+    padding: var(--card-padding, 28px);
+    border: 1px solid var(--card-border, var(--color-border));
+    border-radius: var(--card-radius, 12px);
+    background: var(--card-bg, var(--color-surface));
+    box-shadow: var(--card-shadow, none);
+    -webkit-backdrop-filter: var(--card-backdrop, none);
+    backdrop-filter: var(--card-backdrop, none);
+  }
+  .ui-card--flush {
+    --card-padding: 0;
+  }
+
+  /* ── Badge ──────────────────────────────────────────────────────────── */
+  .ui-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--badge-height, auto);
+    padding: var(--badge-padding, 5px 10px);
+    border: 1px solid var(--badge-border, transparent);
+    border-radius: var(--badge-radius, 6px);
+    background: var(--badge-bg, color-mix(in srgb, var(--color-overlay) 3.14%, transparent));
+    color: var(--badge-fg, var(--color-text-muted));
+    font-size: var(--badge-font-size, 0.6875rem);
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .ui-badge--success {
+    --badge-fg: var(--badge-success-fg, var(--color-success));
+    --badge-bg: var(
+      --badge-success-bg,
+      color-mix(in srgb, var(--color-success) 6.27%, transparent)
+    );
+    --badge-border: var(--badge-success-border, transparent);
+  }
+  .ui-badge--warning {
+    --badge-fg: var(--badge-warning-fg, var(--color-warning));
+    --badge-bg: var(
+      --badge-warning-bg,
+      color-mix(in srgb, var(--color-warning) 6.27%, transparent)
+    );
+    --badge-border: var(--badge-warning-border, transparent);
+  }
+  .ui-badge--accent {
+    --badge-fg: var(--badge-accent-fg, var(--color-accent));
+    --badge-bg: var(--badge-accent-bg, color-mix(in srgb, var(--color-accent) 7.84%, transparent));
+    --badge-border: var(--badge-accent-border, transparent);
+  }
+  .ui-badge--danger {
+    --badge-fg: var(--badge-danger-fg, var(--color-danger));
+    --badge-bg: var(--badge-danger-bg, color-mix(in srgb, var(--color-danger) 6.27%, transparent));
+    --badge-border: var(--badge-danger-border, transparent);
+  }
+
+  /* ── Field ──────────────────────────────────────────────────────────── */
+  .ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--field-gap, 8px);
+    min-width: 0;
+    margin: var(--field-margin, 0);
+    color: var(--field-label-fg, var(--color-text));
+    font-size: var(--field-font-size, 0.875rem);
+  }
+  .ui-field__label {
+    font-weight: 500;
+  }
+  .ui-field__hint {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+  .ui-field__error {
+    color: var(--color-danger);
+    font-size: 0.8125rem;
+  }
+
+  /* ── Notice ─────────────────────────────────────────────────────────── */
+  .ui-notice {
+    padding: 15px 18px;
+    border: 1px solid var(--notice-border, color-mix(in srgb, var(--color-accent) 15%, transparent));
+    border-radius: 9px;
+    background: var(--notice-bg, color-mix(in srgb, var(--color-accent) 3.14%, transparent));
+    color: var(--notice-fg, var(--color-text));
+    font-size: var(--notice-font-size, 0.875rem);
+    margin: var(--notice-margin, 0);
+  }
+  .ui-notice--error {
+    --notice-border: var(
+      --notice-error-border,
+      color-mix(in srgb, var(--color-danger) 20%, transparent)
+    );
+    --notice-bg: var(--notice-error-bg, color-mix(in srgb, var(--color-danger) 3.14%, transparent));
+    --notice-fg: var(--notice-error-fg, var(--color-danger));
+  }
+  .ui-notice--success {
+    --notice-border: var(
+      --notice-success-border,
+      color-mix(in srgb, var(--color-success) 20%, transparent)
+    );
+    --notice-bg: var(
+      --notice-success-bg,
+      color-mix(in srgb, var(--color-success) 3.14%, transparent)
+    );
+    --notice-fg: var(--notice-success-fg, var(--color-success));
+  }
+
+  /* ── Empty state ────────────────────────────────────────────────────── */
+  .ui-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--empty-gap, 9px);
+    padding: 40px 16px;
+    text-align: center;
+  }
+  .ui-empty__mark {
+    margin: var(--empty-mark-margin, 0 0 9px);
+    color: var(--empty-mark-fg, color-mix(in srgb, var(--color-accent) 45%, transparent));
+    font-size: 2.2rem;
+    line-height: 1.2;
+  }
+  .ui-empty__title {
+    margin: var(--empty-title-margin, 0);
+    color: var(--empty-title-fg, var(--color-text));
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+  .ui-empty__body {
+    margin: var(--empty-body-margin, 0);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  /* ── Tabs ───────────────────────────────────────────────────────────── */
+  .ui-tabs {
+    display: flex;
+    gap: var(--tabs-gap, 25px);
+    min-height: 52px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-overlay) 8.63%, transparent);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .ui-tabs__tab {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 9px;
+    min-height: var(--target-min);
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .ui-tabs__tab[aria-selected='true'],
+  .ui-tabs__tab[aria-current] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  .ui-tabs__count {
+    padding: 0 5px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-overlay) 5.1%, transparent);
+    font-size: 0.625rem;
+  }
+
+  /* ── Dialog (native <dialog>) ───────────────────────────────────────── */
+  .ui-dialog {
+    box-sizing: border-box;
+    width: min(var(--dialog-width, 560px), calc(100vw - 28px));
+    max-width: none;
+    max-height: calc(100dvh - 28px);
+    padding: 24px;
+    overflow-y: auto;
+    border: 1px solid var(--dialog-border, var(--color-border));
+    border-radius: var(--dialog-radius, 18px);
+    background: var(--dialog-bg, var(--color-surface));
+    color: var(--color-text);
+    overscroll-behavior: contain;
+  }
+  .ui-dialog--sheet {
+    position: fixed;
+    inset: 14px 14px 14px auto;
+    width: min(var(--dialog-width, 440px), calc(100vw - 28px));
+    margin: 0;
+  }
+  .ui-dialog::backdrop {
+    background: color-mix(in srgb, var(--mel-black) 55%, transparent);
+    backdrop-filter: blur(4px);
+  }
+  .ui-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .ui-dialog__title {
+    margin: 4px 0 0;
+    font-size: 20px;
+  }
+
+  /* ── Workspace shell: one screen fits one viewport (AGENTS.md) ──────── */
+  .ui-workspace {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .ui-workspace__body {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .ui-workspace__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-canvas);
+  }
+  /* Very short screens, large text zoom or an open keyboard: let the page scroll instead of clipping. */
+  @media (max-height: 520px) {
+    .ui-workspace {
+      height: auto;
+    }
+    .ui-workspace__body {
+      overflow: visible;
+    }
+  }
+
+  /* ── Typography helpers ─────────────────────────────────────────────── */
+  .ui-eyebrow {
+    margin: 0;
+    color: var(--eyebrow-fg, var(--color-accent));
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-button {
+      transition: none;
+    }
+    .ui-button:active:not(:disabled) {
+      translate: none;
+    }
+  }
+}

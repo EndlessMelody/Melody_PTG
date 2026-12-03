@@ -1,5 +1,5 @@
 import { site } from '../content/site';
-export const publicPaths = ['/', '/guide/'] as const;
+export const publicPaths = ['/', '/guide/', '/about/', '/sample/'] as const;
 export function publicOrigin(value: string = site.url): string | undefined {
   if (!value.trim()) return undefined;
   const url = new URL(value);

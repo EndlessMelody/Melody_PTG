@@ -1,0 +1,28 @@
+---
+// Up to two published client quotes beside the booking form. Renders nothing without real quotes.
+import { clientQuotes as originalQuotes } from '../content/profile';
+const quotes = (Astro.locals.content?.quotes || originalQuotes)
+  .filter((q) => q.quote.trim())
+  .slice(0, 2);
+---
+
+{
+  quotes.length > 0 && (
+    <div class="quote-strip" role="group" aria-label="Lời nhắn sau buổi chụp">
+      {quotes.map((item) => (
+        <figure>
+          <blockquote>“{item.quote}”</blockquote>
+          <figcaption>
+            <strong>{item.name}</strong>
+            {item.context && <span> · {item.context}</span>}
+            {item.sourceUrl && (
+              <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                Xem chia sẻ ↗
+              </a>
+            )}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}

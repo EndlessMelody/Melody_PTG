@@ -27,7 +27,9 @@ try {
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
     });
-    await page.goto('http://127.0.0.1:4321/', { waitUntil: 'networkidle' });
+    await page.goto(process.env.MELODY_VERIFY_URL || 'http://127.0.0.1:4321/', {
+      waitUntil: 'networkidle',
+    });
     await expect(page.locator('.gallery-card')).toHaveCount(5);
     await expect(page.locator('.hero-scene.has-photo img')).toBeVisible();
     await page.locator('#work').evaluate((element) => element.scrollIntoView());

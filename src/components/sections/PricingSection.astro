@@ -3,6 +3,7 @@ import SectionShell from '../SectionShell.astro';
 import SectionHeader from '../SectionHeader.astro';
 import { PricingOverview } from '../PricingOverview';
 import PricingComparison from '../PricingComparison.astro';
+import PackageChooser from '../PackageChooser.astro';
 ---
 
 <SectionShell class="fees" id="fees" aria-labelledby="fees-title">
@@ -13,6 +14,7 @@ import PricingComparison from '../PricingComparison.astro';
     title="Chọn cách mình sẽ chụp."
     description="Fes, studio hay outdoor. Xem mức giá, số ảnh và chọn format hợp với concept của bạn nhất."
   />
-  <PricingOverview />
+  <PackageChooser />
+  <PricingOverview pricing={Astro.locals.content?.pricing} />
   <PricingComparison />
 </SectionShell>

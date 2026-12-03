@@ -1,0 +1,112 @@
+:root {
+  --public-header-block: 80px;
+}
+/* The header takes up document space, so public pages no longer need its old fixed offset. */
+.hero {
+  min-height: calc(100svh - var(--public-header-block));
+  padding-top: var(--section-pad);
+}
+.editorial-page {
+  padding-top: 80px;
+}
+.project-page {
+  padding-top: 70px;
+}
+@media (max-width: 480px) {
+  :root {
+    --public-header-block: 76px;
+  }
+  .editorial-page {
+    padding-top: 54px;
+  }
+  .project-page {
+    padding-top: 44px;
+  }
+}
+.sample-photo-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #171d2b;
+  color: #c0c8dc;
+  font-size: 13px;
+}
+body:not(.portal-body)
+  :is(button, .button, .text-link, .moodboard-pick, .sample-modes button, summary) {
+  transition:
+    background-color var(--motion-select),
+    color var(--motion-select),
+    border-color var(--motion-select),
+    box-shadow var(--motion-select),
+    transform var(--motion-press) var(--ease-settle);
+}
+body:not(.portal-body) :is(button, .button, .moodboard-pick):active {
+  transform: scale(0.97);
+}
+.chooser-options {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
+  border-radius: 999px;
+  isolation: isolate;
+  max-width: 100%;
+}
+.chooser-options label {
+  z-index: 1;
+  flex: 1;
+  text-align: center;
+}
+.chooser-options label span {
+  border-color: transparent;
+  padding-inline: 15px;
+  white-space: nowrap;
+  transition: color var(--motion-select);
+}
+.chooser-options input:checked + span {
+  background: transparent;
+  border-color: transparent;
+}
+.chooser-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--segment-width, 0px);
+  transform: translateX(var(--segment-x, 4px));
+  background: var(--color-accent);
+  border-radius: 999px;
+  pointer-events: none;
+  transition:
+    transform var(--motion-select) var(--ease-settle),
+    width var(--motion-select) var(--ease-settle);
+}
+.chooser-options:not([data-segment-ready]) input:checked + span {
+  background: var(--color-accent);
+}
+@media (max-width: 480px) {
+  .chooser-options label span {
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+}

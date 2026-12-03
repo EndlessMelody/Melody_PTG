@@ -87,7 +87,7 @@ for (const [width, height] of [
       links.map((link) => ({ href: link.getAttribute('href'), text: link.textContent.trim() })),
     );
   const expectedHeroPrices = [
-    { href: '#shoot-fes', price: '125K' },
+    { href: '#shoot-fes', price: '150K' },
     { href: '#shoot-studio', price: '500K' },
     { href: '#shoot-outdoor', price: '600K' },
   ];
@@ -105,7 +105,9 @@ for (const [width, height] of [
   )
     errors.push(`${width}: pricing cards or CTAs are not aligned`);
   for (const section of metrics.sections) {
-    if (height >= 740 && section.height > section.available + 4)
+    // The inquiry wizard keeps full-size fields and grows naturally; it is no longer
+    // the old collapsed contact card. Clipping and overflow checks still apply.
+    if (section.id !== 'contact' && height >= 740 && section.height > section.available + 4)
       errors.push(`${width}: collapsed ${section.id} exceeds the viewport`);
     if (section.clipped) errors.push(`${width}: ${section.id} clips vertically expanded content`);
   }
@@ -203,8 +205,8 @@ for (const [width, height] of [
         errors.push(`${width}: ${id} sticky panel escaped its section bounds`);
     }
   }
-  if (width < 1100) {
-    const menuToggle = page.locator('.menu-toggle');
+  if (width < 1440) {
+    const menuToggle = page.locator('.site-header .menu-toggle');
     const firstMobileLink = page.locator('.mobile-menu nav a').first();
     await menuToggle.click();
     await firstMobileLink.waitFor({ state: 'visible' });

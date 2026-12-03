@@ -32,7 +32,7 @@ export const pricing: Record<
     packages: [
       {
         name: 'Solo / Đơn',
-        price: '125K',
+        price: '150K',
         meta: '~20 phút',
         summary: '04 ảnh retouch · Toàn bộ JPG',
         description:
@@ -40,7 +40,7 @@ export const pricing: Record<
       },
       {
         name: 'Couple / Đôi',
-        price: '250K',
+        price: '300K',
         meta: '02 nhân vật',
         summary: '06 ảnh solo + 02 ảnh couple · Toàn bộ JPG',
         description: 'Gồm 06 ảnh solo, 02 ảnh couple được retouch và toàn bộ JPG của cả hai.',

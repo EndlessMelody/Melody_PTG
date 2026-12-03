@@ -16,6 +16,6 @@ import { FaqAccordion } from '../FaqAccordion';
       /><a class="text-link" href="#contact"
         >Còn câu hỏi khác? Nhắn mình <span aria-hidden="true">↗</span></a
       ><span class="faq-mark" aria-hidden="true">Let’s talk.</span>
-    </div><div data-reveal><FaqAccordion /></div>
+    </div><div data-reveal><FaqAccordion faqs={Astro.locals.content?.faqs} /></div>
   </div>
 </SectionShell>

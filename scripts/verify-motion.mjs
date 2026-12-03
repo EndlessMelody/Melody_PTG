@@ -72,13 +72,15 @@ try {
   await expect(page.locator('.site-header')).toHaveAttribute('data-scrolled', 'true');
   await expect
     .poll(() => page.locator('.site-header').evaluate((el) => el.getBoundingClientRect().width))
-    .toBe(1180);
+    .toBe(1440);
   expect(
     await page.locator('.site-header').evaluate((el) => Math.round(el.getBoundingClientRect().top)),
-  ).toBe(12);
+  ).toBeLessThan(0);
+  await expect(page.locator('[data-navigation-island]')).toBeVisible();
+  expect((await page.locator('[data-navigation-island]').boundingBox()).width).toBe(1392);
   expect(
     await page
-      .locator('.site-header')
+      .locator('[data-navigation-island]')
       .evaluate((el) => parseFloat(getComputedStyle(el).borderRadius)),
   ).toBeGreaterThan(100);
   await expect(page.locator('#top')).toHaveAttribute('data-active', 'false');

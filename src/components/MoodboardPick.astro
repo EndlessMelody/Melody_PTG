@@ -1,0 +1,26 @@
+---
+interface Props {
+  keyId: string;
+  url: string;
+  title: string;
+  alt: string;
+}
+const { keyId, url, title, alt } = Astro.props;
+---
+
+{
+  !Astro.locals.preview && (
+    <button
+      class="moodboard-pick"
+      type="button"
+      data-moodboard-pick
+      data-key={keyId}
+      data-url={url}
+      data-title={title}
+      data-alt={alt}
+      aria-pressed="false"
+    >
+      Lưu vào ý tưởng
+    </button>
+  )
+}

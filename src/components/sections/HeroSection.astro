@@ -1,16 +1,29 @@
 ---
 import SectionShell from '../SectionShell.astro';
-import BrandLogo from '../BrandLogo.astro';
 import LensMark from '../LensMark.astro';
 import { Picture } from 'astro:assets';
 import { heroImage, portfolioPhotos } from '../../lib/media';
 import EditorialFrame from '../EditorialFrame.astro';
 import { site } from '../../content/site';
-import { pricing, type ShootMode } from '../../content/pricing';
+import { pricing as originalPricing, type ShootMode } from '../../content/pricing';
+import ConceptSpotlight from '../ConceptSpotlight.astro';
+import { heroProjects } from '../../lib/promotion';
 interface Props {
   logoPath?: string;
 }
-const { logoPath } = Astro.props;
+const content = Astro.locals.content;
+const pricing = content?.pricing || originalPricing;
+const spotlight = content ? heroProjects(content) : [];
+const hasHero = !!(spotlight.length || content?.heroImage || heroImage);
+const hasPortfolio = !!(
+  content?.projects.length ||
+  content?.portfolio.length ||
+  portfolioPhotos.length
+);
+const facebook = content?.settings.facebook || site.socials[0].href;
+const banner = content?.banner;
+const bannerLive =
+  !!banner?.text && Date.parse(banner.start) <= Date.now() && Date.parse(banner.end) > Date.now();
 const shootModes: ShootMode[] = ['fes', 'studio', 'outdoor'];
 const heroStartingPrices = shootModes.map((mode) => ({
   mode,
@@ -22,36 +35,64 @@ const heroStartingPrices = shootModes.map((mode) => ({
 <SectionShell class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero-layout">
     <div class="hero-copy" data-reveal>
-      <BrandLogo src={logoPath} class="hero-logo" />
+      {
+        bannerLive && (
+          <a class="hero-banner" href="#contact">
+            <span aria-hidden="true">✦</span> {banner!.text}
+          </a>
+        )
+      }
       <p class="eyebrow hero-kicker"><span></span> COSPLAY & PORTRAIT / BOOKING GUIDE</p>
       <h1 id="hero-title">
-        Để mỗi khung hình kể<br /><span>nên câu chuyện của bạn.</span>
+        {content?.heroTitle || 'Để mỗi khung hình kể nên câu chuyện của bạn.'}
       </h1>
       <p class="hero-description">
-        Chọn nhân vật bạn muốn trở thành. Mình sẽ cùng bạn chuẩn bị concept, góc chụp và những gì
-        cần thiết cho một buổi chụp thật trọn vẹn.
+        {
+          content?.heroDescription ||
+            'Chọn nhân vật bạn muốn trở thành. Mình sẽ cùng bạn chuẩn bị concept, góc chụp và những gì cần thiết cho một buổi chụp thật trọn vẹn.'
+        }
       </p>
       <div class="hero-actions">
-        <a class="button button--primary" href="#fees"
-          >Xem các gói chụp <span aria-hidden="true">↗</span></a
-        ><a class="text-link" href={portfolioPhotos.length ? '#work' : '#protocol'}
-          >{portfolioPhotos.length ? 'Xem bộ ảnh' : 'Trước khi đặt lịch'}
-          <span aria-hidden="true">↓</span></a
+        <a class="button button--primary" href="#contact"
+          >Gửi yêu cầu đặt chụp <span aria-hidden="true">→</span></a
+        ><a class="button button--outline" href={facebook} target="_blank" rel="noopener noreferrer"
+          >Nhắn qua Facebook <span aria-hidden="true">↗</span></a
         >
       </div>
+      <p class="hero-links">
+        <a class="text-link" href="#fees">Xem các gói chụp <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href={hasPortfolio ? '#work' : '#protocol'}
+          >{hasPortfolio ? 'Xem bộ ảnh' : 'Trước khi đặt lịch'} <span aria-hidden="true">↓</span></a
+        >
+        <a class="text-link hero-links__demo" href="/demo/"
+          >Thử trải nghiệm chọn ảnh của khách hàng</a
+        >
+      </p>
       <p class="hero-reassurance">
         <span aria-hidden="true">✧</span> Chưa biết pose cũng không sao. Mình sẽ dẫn bạn từng chút một.
       </p>
     </div>
     <div
-      class:list={['hero-scene', { 'has-photo': !!heroImage }]}
+      class:list={['hero-scene', { 'has-photo': hasHero, 'has-spotlight': spotlight.length > 0 }]}
       role="group"
       aria-label="Hướng dẫn cho buổi chụp cùng Melody"
     >
       <div class="scene-outline" aria-hidden="true" data-parallax-layer></div>
       <EditorialFrame class="scene-photo" data-parallax-layer>
         {
-          heroImage ? (
+          spotlight.length ? (
+            <ConceptSpotlight projects={spotlight} />
+          ) : content?.heroImage ? (
+            <img
+              src={content.heroImage}
+              alt="Ảnh cosplay nổi bật của Melody"
+              width="1200"
+              height="1500"
+              loading="eager"
+              fetchpriority="high"
+              style={`object-position:${content.heroFocal.x}% ${content.heroFocal.y}%`}
+            />
+          ) : heroImage ? (
             <Picture
               src={heroImage}
               alt="Ảnh cosplay nổi bật của Melody"
@@ -121,14 +162,14 @@ const heroStartingPrices = shootModes.map((mode) => ({
           )
         }
         {
-          heroImage && (
+          hasHero && !spotlight.length && (
             <span class="media-watermark" aria-hidden="true">
               MELODY / PREVIEW
             </span>
           )
         }
         {
-          heroImage && (
+          hasHero && !spotlight.length && (
             <>
               <span class="scene-frame-label technical-copy">MELODY / FRAME 001</span>
               <div class="scene-caption">

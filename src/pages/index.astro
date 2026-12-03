@@ -13,18 +13,28 @@ import WorkSection from '../components/sections/WorkSection.astro';
 import AboutSection from '../components/sections/AboutSection.astro';
 import FaqSection from '../components/sections/FaqSection.astro';
 import ContactSection from '../components/sections/ContactSection.astro';
+import RetouchStory from '../components/RetouchStory.astro';
 const logoPath = existsSync(resolve('public/brand/melody-logo.png')) ? site.logoPath : undefined;
 ---
 
 <BaseLayout title={site.title} description={site.description}>
   <Header logoPath={logoPath} />
+  {
+    Astro.locals.preview && (
+      <aside class="promotion-preview">
+        Đang xem bản nháp — nội dung này chưa công khai.{' '}
+        <a href="/admin/?view=content">Về quản trị</a>
+      </aside>
+    )
+  }
   <main id="main">
     <HeroSection logoPath={logoPath} />
-    <PricingSection />
-    <RulesSection />
-    <ProcessSection />
     <WorkSection />
+    <RetouchStory />
+    <PricingSection />
+    <ProcessSection />
     <AboutSection logoPath={logoPath} />
+    <RulesSection />
     <FaqSection />
     <ContactSection logoPath={logoPath} />
   </main>

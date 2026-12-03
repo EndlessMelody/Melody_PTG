@@ -26,13 +26,13 @@ try {
     .poll(() =>
       page.locator('.site-header').evaluate((element) => element.getBoundingClientRect().width),
     )
-    .toBe(1180);
+    .toBe(1320);
   await page.screenshot({ path: 'artifacts/visual/production-header.png' });
   for (const path of ['', 'guide/']) {
     await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
     await expect(page.locator('script:not([src])')).toHaveCount(0);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Melody/);
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.png');
     if (publicOrigin) {
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         'href',
@@ -49,6 +49,26 @@ try {
       await expect(page.locator('canvas')).toHaveCount(0);
     }
   }
+  for (const path of ['client/login/', 'admin/login/']) {
+    const response = await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
+    await expect(page.locator('.p-login')).toBeVisible();
+    await expect(page.locator('script:not([src])')).toHaveCount(0);
+    await expect(page.locator('canvas')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex,nofollow',
+    );
+    expect(response.headers()['cache-control']).toContain('no-store');
+    expect(response.headers()['content-security-policy']).toContain("worker-src 'none'");
+    expect(response.headers()['x-melody-development']).toBeUndefined();
+  }
+  const demo = await page.goto(new URL('demo/', base).href, { waitUntil: 'networkidle' });
+  await expect(page.locator('.p-demo-banner')).toContainText('Dữ liệu minh họa');
+  await expect(page.locator('.p-photo')).toHaveCount(12);
+  await expect(page.locator('script:not([src])')).toHaveCount(0);
+  expect(demo.headers()['x-robots-tag']).toContain('noindex');
+  await page.locator('.p-favorite-button').first().click();
+  await expect(page.locator('.p-favorite-button').first()).toHaveAttribute('aria-pressed', 'true');
   const robots = await page.request.get(new URL('robots.txt', base).href);
   expect(robots.ok()).toBe(true);
   if (publicOrigin) {
@@ -60,7 +80,7 @@ try {
     expect(await robots.text()).not.toContain('Sitemap:');
     expect((await page.request.get(new URL('sitemap.xml', base).href)).status()).toBe(404);
   }
-  expect((await page.request.get(new URL('favicon.svg', base).href)).ok()).toBe(true);
+  expect((await page.request.get(new URL('favicon.png', base).href)).ok()).toBe(true);
   console.log(
     JSON.stringify(
       {

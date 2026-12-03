@@ -15,8 +15,8 @@ export const site = {
     { label: 'Bảng giá', href: '#fees' },
     { label: 'Quy định', href: '#protocol' },
     { label: 'Quy trình', href: '#process' },
-    { label: 'Portfolio', href: '#work' },
-    { label: 'Behind the lens', href: '#about' },
+    { label: 'Portfolio', href: '/sample/' },
+    { label: 'Behind the lens', href: '/about/' },
     { label: 'Hỏi & đáp', href: '#faq' },
   ],
 

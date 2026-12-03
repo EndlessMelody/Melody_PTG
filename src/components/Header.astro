@@ -1,70 +1,57 @@
 ---
 import { site } from '../content/site';
 import MotionPreference from './MotionPreference.astro';
+import NavigationContents from './NavigationContents.astro';
 
 type Props = { logoPath?: string };
-const { logoPath } = Astro.props;
+const { logoPath = site.logoPath } = Astro.props;
+const language = Astro.locals.language || 'vi';
+const home = language === 'en' ? '/en/' : '/';
+const rootLink = (href: string) =>
+  href.startsWith('#')
+    ? Astro.url.pathname === home
+      ? href
+      : home + href
+    : language === 'en' && !href.startsWith('/client')
+      ? '/en' + href
+      : href;
+const otherLanguage =
+  language === 'en'
+    ? Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/'
+    : '/en' + Astro.url.pathname;
+const publicPath = `${Astro.url.pathname
+  .replace(/^\/en(?=\/|$)/, '')
+  .replace(/^\/admin\/preview/, '')
+  .replace(/\/$/, '')}/`;
+const isCurrent = (href: string) =>
+  publicPath.startsWith(href) || (href === '/sample/' && publicPath.startsWith('/work/'));
 ---
 
 <header class="site-header" data-open="false" data-scrolled="false">
-  <a class="brand-lockup" href="#top" aria-label="Melody — về đầu trang">
-    {
-      logoPath ? (
-        <span class="brand-logo-frame">
-          <img
-            class="brand-logo"
-            src={logoPath}
-            alt="Melody Visual Work"
-            width="2172"
-            height="724"
-          />
-        </span>
-      ) : (
-        <span class="brand-wordmark">
-          Melody<span>VISUAL WORK</span>
-        </span>
-      )
-    }
-  </a>
-
-  <nav class="desktop-nav" aria-label="Điều hướng chính">
-    {
-      site.nav.map((item, index) => (
-        <a href={item.href}>
-          <span>0{index + 1}</span>
-          {item.label}
-        </a>
-      ))
-    }
-  </nav>
-
-  <span class="current-section" data-current-section aria-hidden="true">Booking guide</span>
-
-  <div class="header-cta">
-    <a class="button button--primary" href={site.bookingHref}>
-      Đặt lịch chụp
-      <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
-        <path
-          d="M3 10h13M11 4l6 6-6 6"
-          fill="none"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.5"></path>
-      </svg>
-    </a>
-  </div>
-
-  <button
-    class="menu-toggle"
-    type="button"
-    aria-expanded="false"
-    aria-controls="mobile-menu"
-    aria-label="Mở menu"
-  >
-    <span></span><span></span>
-  </button>
+  <NavigationContents
+    logoPath={logoPath}
+    rootLink={rootLink}
+    otherLanguage={otherLanguage}
+    language={language}
+    isCurrent={isCurrent}
+  />
 </header>
+<aside
+  class="navigation-island"
+  data-navigation-island
+  data-open="false"
+  hidden
+  aria-label="Điều hướng nhanh"
+>
+  <NavigationContents
+    logoPath={logoPath}
+    rootLink={rootLink}
+    otherLanguage={otherLanguage}
+    language={language}
+    isCurrent={isCurrent}
+    floating
+  />
+</aside>
 <dialog class="mobile-menu" id="mobile-menu" aria-label="Điều hướng Melody">
   <div class="mobile-menu-status technical-copy">
     <span>Khám phá Melody</span><button
@@ -77,13 +64,19 @@ const { logoPath } = Astro.props;
   <nav aria-label="Điều hướng mobile">
     {
       site.nav.map((item, index) => (
-        <a href={item.href}>
+        <a
+          href={rootLink(item.href)}
+          aria-current={item.href.startsWith('/') && isCurrent(item.href) ? 'page' : undefined}
+        >
           <span>0{index + 1}</span>
           {item.label}
         </a>
       ))
     }
-    <a href="#contact"><span>{String(site.nav.length + 1).padStart(2, '0')}</span>Đặt lịch chụp</a>
+    <a href={rootLink('#contact')}
+      ><span>{String(site.nav.length + 1).padStart(2, '0')}</span>Đặt lịch chụp</a
+    >
+    <a href="/client/" class="mobile-portal-link">Khu vực khách hàng</a>
   </nav>
   <MotionPreference />
 </dialog>

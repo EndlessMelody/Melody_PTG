@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { setAccordionOpen } from './motion';
 
 const tools = document.querySelector<HTMLElement>('[data-rules-tools]');
@@ -29,7 +30,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy-rule]').forEach((button
     url.hash = button.dataset.copyRule ?? '';
     try {
       await navigator.clipboard.writeText(url.href);
-      if (message) message.textContent = 'Đã sao chép liên kết.';
+      if (message) message.textContent = t('Đã sao chép liên kết.');
       if (field) field.hidden = true;
     } catch {
       if (field) {
@@ -38,7 +39,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy-rule]').forEach((button
         field.focus();
         field.select();
       }
-      if (message) message.textContent = 'Sao chép liên kết đã chọn.';
+      if (message) message.textContent = t('Sao chép liên kết đã chọn.');
     }
   });
 });
@@ -71,14 +72,14 @@ function filterRules() {
   empty.hidden = count > 0;
   status.textContent = query
     ? `${count} điều khoản phù hợp với “${search.value.trim()}”`
-    : '05 chủ đề · Chọn mục bạn muốn tìm hiểu';
+    : t('05 chủ đề · Chọn mục bạn muốn tìm hiểu');
   syncExpandLabel();
 }
 
 function syncExpandLabel() {
   if (expand) {
     const allOpen = groups.every((group) => group.open);
-    expand.textContent = allOpen ? 'Thu gọn tất cả −' : 'Mở tất cả +';
+    expand.textContent = allOpen ? t('Thu gọn tất cả −') : t('Mở tất cả +');
     expand.setAttribute('aria-expanded', String(allOpen));
   }
 }

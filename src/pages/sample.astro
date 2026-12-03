@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProjectCollection from '../components/ProjectCollection.astro';
+import GalleryLightbox from '../components/GalleryLightbox.astro';
+import { defaultContent } from '../lib/portal/defaults';
+import { samplePhotos } from '../lib/promotion';
+import { portfolioPhotos } from '../lib/media';
+import { site } from '../content/site';
+import { driveConfigured, driveSnapshot, drivePhotos } from '../lib/server/drive';
+const content = Astro.locals.content || defaultContent();
+const usingDrive = driveConfigured();
+let driveError = false;
+const drive = usingDrive
+  ? await driveSnapshot().catch(() => {
+      driveError = true;
+      return null;
+    })
+  : null;
+const photos = usingDrive
+  ? drive
+    ? drivePhotos(drive, content)
+    : []
+  : [
+      ...samplePhotos(content).map((p) => ({ ...p, key: p.url })),
+      ...portfolioPhotos.map((p) => ({
+        ...p,
+        url: p.image.src,
+        key: `static:${p.file}`,
+        modes: [p.category.toLowerCase()],
+        moods: [] as string[],
+      })),
+    ];
+const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).filter(Boolean))];
+---
+
+<BaseLayout
+  title="Portfolio · Ảnh mẫu của Melody"
+  description="Khám phá ảnh Cosplay & Portrait của Melody theo bộ ảnh, FES, Studio, Outdoor và cảm xúc. Chọn khung hình bạn yêu thích để cùng phát triển concept."
+  editorial
+>
+  <Header />
+  {
+    Astro.locals.preview && (
+      <aside class="promotion-preview">Đang xem bản nháp — nội dung này chưa công khai.</aside>
+    )
+  }
+  <main id="main" class="editorial-page sample-page">
+    <div id="top"></div>
+    <header class="sample-heading">
+      <a class="text-link editorial-back" href="/">Melody / Visual Work ↗</a><p class="eyebrow">
+        The collection / Cosplay & Portrait
+      </p><h1>Mỗi nhân vật.<br /><em>Một câu chuyện riêng.</em></h1><p class="editorial-lead">
+        Tìm một ánh nhìn, một sắc màu hay bầu không khí bạn yêu thích. Mình sẽ cùng bạn phát triển
+        nó thành câu chuyện của riêng bạn.
+      </p>
+    </header>
+
+    {
+      photos.length > 0 || (!usingDrive && content.projects.length > 0) ? (
+        <section
+          class="sample-library"
+          data-sample-library
+          data-photo-first={usingDrive ? 'true' : undefined}
+          aria-label="Thư viện ảnh mẫu"
+        >
+          <div class="sample-toolbar" data-sample-controls hidden>
+            {!usingDrive && (
+              <div class="sample-view-switch" role="group" aria-label="Cách xem thư viện">
+                <button type="button" data-sample-view="projects" aria-pressed="true">
+                  Theo bộ ảnh
+                </button>
+                <button type="button" data-sample-view="photos" aria-pressed="false">
+                  Ảnh lẻ
+                </button>
+              </div>
+            )}
+            <div class="sample-filter-row">
+              <div class="sample-modes" role="group" aria-label="Lọc theo loại buổi chụp">
+                <button type="button" data-sample-mode="" aria-pressed="true">
+                  Tất cả
+                </button>
+                {['fes', 'studio', 'outdoor'].map((mode) => (
+                  <button type="button" data-sample-mode={mode} aria-pressed="false">
+                    {mode === 'fes' ? 'FES' : mode === 'studio' ? 'Studio' : 'Outdoor'}
+                  </button>
+                ))}
+              </div>
+              {moods.length > 0 && (
+                <label class="sample-mood-label">
+                  Cảm xúc
+                  <select data-sample-mood>
+                    <option value="">Tất cả cảm xúc</option>
+                    {moods.map((mood) => (
+                      <option value={mood}>{mood}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+            <p
+              class="sample-count technical-copy"
+              data-sample-count
+              role="status"
+              aria-live="polite"
+            />
+          </div>
+          {!usingDrive && (
+            <div data-sample-panel="projects">
+              <ProjectCollection all filters={false} />
+            </div>
+          )}
+          <div data-sample-panel="photos">
+            <div class="sample-photo-grid">
+              {photos.map((p, index) => (
+                <button
+                  type="button"
+                  class="sample-photo"
+                  data-sample-item
+                  data-sample-modes={JSON.stringify(p.modes)}
+                  data-sample-moods={JSON.stringify(p.moods)}
+                  data-gallery-index={index}
+                  data-moodboard-key={p.key}
+                  data-moodboard-url={p.url}
+                  data-moodboard-title={p.title}
+                  data-inquiry-mode={p.modes[0] || ''}
+                  data-gallery-caption={`${p.title} / ${p.category}${p.credit ? ` · ${p.credit}` : ''}`}
+                  aria-label={`Mở ${p.alt}`}
+                >
+                  <img
+                    src={p.url}
+                    srcset={usingDrive ? `${p.url}?size=thumb 640w, ${p.url} 2200w` : undefined}
+                    sizes="(max-width: 700px) 90vw, 30vw"
+                    alt={p.alt}
+                    width="880"
+                    height="1100"
+                    loading="lazy"
+                  />
+                  <span class="sample-photo-caption">
+                    <strong>{p.title}</strong>
+                    <span>
+                      {p.category}
+                      {p.credit ? ` · ${p.credit}` : ''} ↗
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="sample-no-results" data-sample-empty hidden>
+            <>
+              <h2>Chưa có khung hình phù hợp.</h2>
+              <p>Thử một loại buổi chụp hoặc cảm xúc khác nhé.</p>
+              <button type="button" class="text-link" data-sample-reset>
+                Xem tất cả ↗
+              </button>
+            </>
+          </div>
+          <GalleryLightbox />
+        </section>
+      ) : (
+        <section class="sample-empty-state" aria-labelledby="empty-title">
+          <>
+            <span class="eyebrow">The next stories are on their way</span>
+            <h2 id="empty-title">
+              {driveError
+                ? 'Thư viện ảnh tạm thời chưa tải được.'
+                : 'Tuyển tập ảnh đang được chuẩn bị.'}
+            </h2>
+            <p>
+              Trong lúc chờ, bạn có thể xem những khung hình của Melody trên Facebook hoặc gửi mình
+              ý tưởng cho buổi chụp của bạn.
+            </p>
+            <a
+              class="text-link"
+              href={content.settings.facebook || site.socials[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Xem ảnh trên Facebook ↗
+            </a>
+          </>
+        </section>
+      )
+    }
+
+    <section class="editorial-invitation" aria-labelledby="sample-invitation">
+      <p class="eyebrow">From inspiration to your own story</p><h2 id="sample-invitation">
+        Một mood bạn thích.<br /><em>Một concept của riêng bạn.</em>
+      </h2><p>
+        Lưu những khung hình vào bảng ý tưởng, rồi kể mình nghe điều bạn muốn thực hiện.
+      </p><div class="editorial-actions">
+        <a class="button button--primary" href="/#contact">Trao đổi về buổi chụp ↗</a><a
+          class="text-link"
+          href="/about/">Gặp người đứng sau khung hình ↗</a
+        >
+      </div>
+    </section>
+  </main>
+  <Footer logoPath={site.logoPath} />
+</BaseLayout>
+<script>
+  import '../scripts/sample-library';
+</script>

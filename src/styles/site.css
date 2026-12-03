@@ -3,21 +3,12 @@
   --lightningcss-light: ;
   --lightningcss-dark: initial;
   color-scheme: dark;
-  --void: #090c10;
-  --panel: #10151c;
-  --panel-2: #151e28;
-  --white: #eef1f5;
-  --muted: #9ba6b4;
-  --line: #27303b;
-  --blue: #8bbcff;
-  --blue-hot: #458ff4;
-  --body: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  /* Colour, font and motion tokens live in system/tokens.css. */
   --display: var(--body);
   --mono: var(--body);
   --page-pad: max(5vw, calc((100vw - 1440px) / 2));
   --header-height: 80px;
   --section-pad: clamp(2rem, 5svh, 4rem);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   font-synthesis: none;
 }
 *,
@@ -126,7 +117,7 @@ p {
 .button {
   min-height: 46px;
   font: 600 12px/1.5 var(--body);
-  border: 1px solid #0000;
+  border: 1px solid transparent;
   border-radius: 4px;
   justify-content: center;
   align-items: center;
@@ -570,7 +561,7 @@ p {
 }
 .gallery-overlay {
   text-align: left;
-  background: linear-gradient(#0000, #090c10e8);
+  background: linear-gradient(transparent, #090c10e8);
   flex-direction: column;
   gap: 6px;
   padding: 24px;
@@ -1215,8 +1206,8 @@ p {
     min-height: 0;
     position: absolute;
     inset: 0 -22px 0 20%;
-    -webkit-mask-image: linear-gradient(90deg, #0000, #000);
-    mask-image: linear-gradient(90deg, #0000, #000);
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--mel-black));
+    mask-image: linear-gradient(90deg, transparent, var(--mel-black));
   }
   .hero-art:not(.hero-art--photo) .art-top,
   .hero-art:not(.hero-art--photo) .art-caption {
@@ -1537,11 +1528,6 @@ p {
   }
 }
 :root {
-  --void: #090c11;
-  --panel: #101722;
-  --blue: #a2c6ff;
-  --muted: #a4afbd;
-  --line: #293343;
   --section-pad: clamp(28px, 4svh, 48px);
 }
 .hero,
@@ -1701,12 +1687,12 @@ p {
   height: 100%;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 24px 80px #0007;
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--mel-black) 46.67%, transparent);
 }
 .scene-photo:after {
   content: '';
   pointer-events: none;
-  background: linear-gradient(#09121b30, #0000 50%, #09121be8);
+  background: linear-gradient(#09121b30, transparent 50%, #09121be8);
   position: absolute;
   inset: 0;
 }
@@ -1909,7 +1895,7 @@ p {
   position: absolute;
   top: 19%;
   right: 20%;
-  color: #0000 !important;
+  color: transparent !important;
 }
 .portfolio-tile > div {
   margin-top: auto;
@@ -2227,7 +2213,7 @@ p {
 }
 .faq-mark {
   letter-spacing: -0.055em;
-  color: #0000;
+  color: transparent;
   -webkit-text-stroke: 1px #6b7c963d;
   margin-top: 50px;
   margin-left: 44px;
@@ -2516,8 +2502,8 @@ p {
     padding: 0;
     position: absolute;
     inset: 0 -22px 0 27%;
-    -webkit-mask-image: linear-gradient(90deg, #0000, #000);
-    mask-image: linear-gradient(90deg, #0000, #000);
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--mel-black));
+    mask-image: linear-gradient(90deg, transparent, var(--mel-black));
   }
   .hero-scene:not(.has-photo) .scene-photo {
     box-shadow: none;
@@ -2819,7 +2805,7 @@ p {
     background-color 0.32s ease,
     box-shadow 0.52s var(--ease-out),
     backdrop-filter 0.32s ease;
-  border: 1px solid #0000;
+  border: 1px solid transparent;
   margin-inline: auto;
 }
 .site-header[data-scrolled='true'] {
@@ -2834,7 +2820,7 @@ p {
   padding-inline: 18px 8px;
   top: 12px;
   box-shadow:
-    0 18px 54px #0008,
+    0 18px 54px color-mix(in srgb, var(--mel-black) 53.33%, transparent),
     inset 0 1px #d5e7ff14;
 }
 .site-header[data-scrolled='true'] .brand-logo-frame {
@@ -2861,7 +2847,7 @@ main > section:not(.hero):before {
     opacity 0.8s ease,
     transform 1s var(--ease-out);
   pointer-events: none;
-  background: linear-gradient(#a2c6ff1b, #0000 82%);
+  background: linear-gradient(#a2c6ff1b, transparent 82%);
   border-top: 1px solid #a2c6ff57;
   position: absolute;
   transform: scaleX(0.2) translateY(-14px);
@@ -2975,7 +2961,7 @@ h3,
   font-size: 10px;
   position: fixed;
   transform: translate(-50%, 12px);
-  box-shadow: 0 14px 40px #0008;
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--mel-black) 53.33%, transparent);
 }
 .content-protection-status[data-visible='true'] {
   opacity: 1;
@@ -3000,7 +2986,7 @@ h3,
     border: 1px solid #7194bd52;
     border-radius: 26px;
     inset: 80px 12px 12px;
-    box-shadow: 0 30px 80px #000b;
+    box-shadow: 0 30px 80px color-mix(in srgb, var(--mel-black) 73.33%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3103,7 +3089,7 @@ h3,
   transform: scale(1.045);
 }
 .gallery-overlay {
-  background: linear-gradient(#0000, #070b12f2);
+  background: linear-gradient(transparent, #070b12f2);
   justify-content: end;
   min-height: 42%;
 }
@@ -3210,7 +3196,7 @@ h3,
 }
 .contact {
   --glow: #71a6ff78;
-  background: radial-gradient(circle at 74% 47%, #426ca42e, #0000 31%), #0b121d;
+  background: radial-gradient(circle at 74% 47%, #426ca42e, transparent 31%), #0b121d;
   min-height: 100svh;
 }
 .contact-layout {
@@ -3223,7 +3209,7 @@ h3,
 .contact-panel {
   isolation: isolate;
   position: relative;
-  box-shadow: 0 34px 90px #0008;
+  box-shadow: 0 34px 90px color-mix(in srgb, var(--mel-black) 53.33%, transparent);
 }
 .contact-panel:before {
   content: '';
@@ -3239,7 +3225,7 @@ h3,
   aspect-ratio: 1;
   filter: blur(10px);
   pointer-events: none;
-  background: radial-gradient(circle, #78adff26, #0000 68%);
+  background: radial-gradient(circle, #78adff26, transparent 68%);
   border-radius: 50%;
   width: 65%;
   animation: 18s ease-in-out infinite alternate paused contact-glow;
@@ -3354,13 +3340,6 @@ html[data-page-visible='true'][data-motion='full']
   }
 }
 :root {
-  --void: #101214;
-  --panel: #171a1e;
-  --panel-2: #1d2228;
-  --white: #f0efeb;
-  --muted: #b0b5bc;
-  --line: #33383e;
-  --blue: #b2c9e7;
   --page-pad: max(5vw, calc((100vw - 1360px) / 2));
   --section-pad: clamp(64px, 7vw, 108px);
 }
@@ -3397,7 +3376,7 @@ h2 {
   font-size: 10px;
 }
 .site-header {
-  background: #101214f5;
+  background: color-mix(in srgb, var(--color-canvas) 96.08%, transparent);
   gap: 24px;
 }
 .site-header[data-scrolled='true'] {
@@ -3409,10 +3388,10 @@ h2 {
   border-bottom: 1px solid var(--line);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  background: #101214f5;
+  background: color-mix(in srgb, var(--color-canvas) 96.08%, transparent);
   border-radius: 0;
   top: 0;
-  box-shadow: 0 8px 24px #0002;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--mel-black) 13.33%, transparent);
 }
 .skip-link:not(:focus) {
   clip-path: inset(50%);
@@ -3435,7 +3414,7 @@ h2 {
   font-size: 12px;
 }
 .mobile-menu {
-  background: #101214;
+  background: var(--color-canvas);
   transition: opacity 0.16s;
 }
 .section-shell {
@@ -3543,7 +3522,7 @@ main > section:not(.hero):before {
   background: linear-gradient(145deg, #21272e, #171b20);
   border-color: #3a424c;
   overflow: visible;
-  box-shadow: 0 20px 50px #0002;
+  box-shadow: 0 20px 50px color-mix(in srgb, var(--mel-black) 13.33%, transparent);
 }
 .scene-photo:after,
 .scene-cross {
@@ -3912,7 +3891,7 @@ input::placeholder {
   font-size: 14px;
 }
 .workflow {
-  background: #171a1e;
+  background: var(--color-surface);
 }
 .workflow-item {
   padding-inline: 20px;
@@ -3985,7 +3964,7 @@ input::placeholder {
   line-height: 1.9;
 }
 .contact {
-  background: radial-gradient(at 10% 45%, #30435b26, #0000 50%), #161b21;
+  background: radial-gradient(at 10% 45%, #30435b26, transparent 50%), #161b21;
   min-height: 0;
 }
 .contact-layout {
@@ -4478,7 +4457,7 @@ body {
 .site-atmosphere {
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(at 75% 30%, #28436370, #0000 65%), #101419;
+  background: radial-gradient(at 75% 30%, #28436370, transparent 65%), #101419;
   position: fixed;
   inset: 0;
 }
@@ -4493,7 +4472,7 @@ body {
 .atmosphere-shade {
   background:
     linear-gradient(90deg, #090b1626, #090b160a 50%, #090b161a),
-    linear-gradient(#0000 76%, #10122226);
+    linear-gradient(transparent 76%, #10122226);
 }
 .hero,
 .fees,
@@ -4685,7 +4664,7 @@ html[data-motion='full'][data-page-visible='true'] section[data-active='true'] .
   padding-inline: 22px 10px;
   top: 12px;
   box-shadow:
-    0 12px 45px #0005,
+    0 12px 45px color-mix(in srgb, var(--mel-black) 33.33%, transparent),
     inset 0 1px #d7e5f20f;
 }
 .site-header[data-scrolled='true'] .brand-logo-frame {
@@ -4858,7 +4837,7 @@ html[data-motion='full'][data-page-visible='true'] section[data-active='true'] .
   color: var(--muted);
   cursor: pointer;
   background: 0 0;
-  border: 1px solid #0000;
+  border: 1px solid transparent;
   border-radius: 4px;
   flex: 1;
   padding: 8px 12px;
@@ -5603,9 +5582,6 @@ html[data-motion='full'][data-page-visible='true'] section[data-active='true'] .
     transition: none;
   }
 }
-:root {
-  --blue: #c4d2ff;
-}
 .hero-kicker {
   background: #6f72a915;
   border: 1px solid #bdc7ff33;
@@ -5615,7 +5591,7 @@ html[data-motion='full'][data-page-visible='true'] section[data-active='true'] .
   box-shadow: inset 0 1px #eef0ff0a;
 }
 .hero h1 > span {
-  color: #0000;
+  color: transparent;
   background: linear-gradient(105deg, #d5e3ff, #adabec 80%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -5624,7 +5600,7 @@ html[data-motion='full'][data-page-visible='true'] section[data-active='true'] .
   background: linear-gradient(120deg, #e1e9ff, #b5caff);
   box-shadow:
     0 4px 24px #8f96ff20,
-    inset 0 1px #fff9;
+    inset 0 1px color-mix(in srgb, var(--mel-white) 60%, transparent);
 }
 .button--primary:hover {
   background: #edf2ff;
@@ -5632,7 +5608,7 @@ html[data-motion='full'][data-page-visible='true'] section[data-active='true'] .
 }
 .scene-photo {
   background: linear-gradient(135deg, #242b43df, #171d32df);
-  border: 1px solid #aab9db4f;
+  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 30.98%, transparent);
   border-radius: 12px;
   box-shadow:
     0 24px 70px #07081366,
@@ -5654,7 +5630,7 @@ html[data-motion='full'][data-page-visible='true'] section[data-active='true'] .
 }
 .guide-chapters a:hover {
   color: #e2eaff;
-  background: linear-gradient(90deg, #a7b6ff17, #0000);
+  background: linear-gradient(90deg, #a7b6ff17, transparent);
 }
 .guide-chapters a > span:last-child {
   transition: transform 0.18s;

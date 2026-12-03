@@ -6,6 +6,7 @@ interface Props {
   logoPath?: string;
 }
 const { logoPath } = Astro.props;
+const facebook = Astro.locals.content?.settings.facebook || site.socials[0].href;
 ---
 
 <footer
@@ -23,11 +24,15 @@ const { logoPath } = Astro.props;
     </div>
     <div class="footer-column">
       <p class="eyebrow">Owner / Photography</p><a
-        href={site.socials[0].href}
+        href={facebook}
         target="_blank"
         rel="noopener noreferrer"><span itemprop="name">{site.owner}</span> ↗</a
       ><span>Nội dung & hình ảnh thuộc Melody.</span>
       <a href="/guide/">Hướng dẫn & bản in ↗</a>
+      <a href="/sample/">Ảnh mẫu</a>
+      <a href="/about/">Về Melody & thiết bị</a>
+      <a href="/client/">Khu vực khách hàng</a>
+      <a href="/admin/">Quản trị</a>
       <MotionPreference />
     </div>
     <div class="footer-column">

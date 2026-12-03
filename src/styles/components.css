@@ -68,7 +68,7 @@
   height: 94px;
   border: 5px solid #edf0f6;
   background: #edf0f6;
-  box-shadow: 0 10px 30px #0005;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--mel-black) 33.33%, transparent);
   transform: rotate(-5deg);
   transition: transform var(--duration-fast);
 }
@@ -124,7 +124,7 @@
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-control);
   color: var(--text-secondary);
-  background: #c4d2ff08;
+  background: color-mix(in srgb, var(--color-accent) 3.14%, transparent);
   font-size: 12px;
   text-align: left;
   cursor: pointer;
@@ -133,7 +133,7 @@
   padding: 2px 8px;
   border-radius: 99px;
   color: var(--accent);
-  background: #c4d2ff10;
+  background: color-mix(in srgb, var(--color-accent) 6.27%, transparent);
   white-space: nowrap;
   font-size: 10px;
 }
@@ -183,7 +183,7 @@ a.package-row {
   transition: background var(--duration-fast);
 }
 a.package-row:hover {
-  background: #c4d2ff0b;
+  background: color-mix(in srgb, var(--color-accent) 4.31%, transparent);
 }
 a.package-row:focus-visible {
   outline-offset: 2px;
@@ -235,7 +235,7 @@ a.package-row h4::after {
   vertical-align: top;
 }
 .pricing-comparison thead {
-  background: #c4d2ff0b;
+  background: color-mix(in srgb, var(--color-accent) 4.31%, transparent);
 }
 .pricing-comparison td strong {
   display: block;
@@ -279,7 +279,7 @@ a.package-row h4::after {
   color: var(--text-secondary);
   border: 1px solid var(--border-soft);
   border-radius: 5px;
-  background: #c4d2ff07;
+  background: color-mix(in srgb, var(--color-accent) 2.75%, transparent);
 }
 .policy-index a span {
   font-size: 8px;

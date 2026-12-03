@@ -1,5 +1,6 @@
 ---
-import { clientQuotes } from '../content/profile';
+import { clientQuotes as originalQuotes } from '../content/profile';
+const clientQuotes = Astro.locals.content?.quotes || originalQuotes;
 ---
 
 {

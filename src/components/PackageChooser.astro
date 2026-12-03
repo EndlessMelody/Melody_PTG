@@ -1,0 +1,132 @@
+---
+import { defaultContent } from '../lib/portal/defaults';
+const content = Astro.locals.content || defaultContent();
+const facebook = content.settings.facebook;
+---
+
+<div
+  class="package-chooser"
+  data-package-chooser
+  data-catalog={JSON.stringify(content.catalog)}
+  hidden
+>
+  <div class="chooser-intro">
+    <p class="eyebrow">Tìm gói cho câu chuyện của bạn</p><h3>Bắt đầu từ một lựa chọn.</h3><p>
+      Chọn không gian và số người để xem gói tương ứng.
+    </p>
+  </div>
+  <div class="chooser-controls">
+    <fieldset>
+      <legend>Không gian chụp</legend><div class="chooser-options">
+        {
+          (['fes', 'studio', 'outdoor'] as const).map((mode, index) => (
+            <label>
+              <>
+                <input type="radio" name="chooser-mode" value={mode} checked={index === 0} />
+                <span>{mode === 'fes' ? 'FES' : mode === 'studio' ? 'Studio' : 'Outdoor'}</span>
+              </>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Số người</legend><div class="chooser-options">
+        <label
+          ><input type="radio" name="chooser-people" value="0" checked /><span>Solo / Đơn</span
+          ></label
+        ><label
+          ><input type="radio" name="chooser-people" value="1" /><span>Couple / Đôi</span></label
+        >
+      </div>
+    </fieldset>
+  </div>
+  <div class="chooser-result">
+    <p class="technical-copy">Gói chụp dự kiến</p><strong data-chooser-price></strong><p
+      data-chooser-allowance
+      role="status"
+      aria-live="polite"
+    >
+    </p><small>Chưa gồm studio, địa điểm, makeup, di chuyển và chi phí ngoài gói.</small><a
+      class="button button--primary"
+      href="#contact"
+      data-package-link="fes"
+      data-package-people="0"
+      data-chooser-book>Tiếp tục với lựa chọn này ↗</a
+    >{
+      facebook && (
+        <a
+          class="text-link chooser-message"
+          href={facebook}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Nhắn qua Facebook <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+  </div>
+</div>
+<script>
+  import { t } from '../lib/i18n';
+  import type { PromotionContent, Mode } from '../lib/portal/types';
+  const root = document.querySelector<HTMLElement>('[data-package-chooser]');
+  if (root) {
+    const catalog = JSON.parse(root.dataset.catalog!) as PromotionContent['catalog'];
+    function update() {
+      const mode = root!.querySelector<HTMLInputElement>('input[name=chooser-mode]:checked')!
+        .value as Mode;
+      const people = Number(
+        root!.querySelector<HTMLInputElement>('input[name=chooser-people]:checked')!.value,
+      );
+      const value = catalog[mode][people]!;
+      root!.querySelector('[data-chooser-price]')!.textContent = new Intl.NumberFormat(
+        document.documentElement.lang === 'en' ? 'en-US' : 'vi-VN',
+        {
+          style: 'currency',
+          currency: 'VND',
+        },
+      ).format(value.amount);
+      root!.querySelector('[data-chooser-allowance]')!.textContent = t(
+        `${value.solo} ảnh solo${value.couple ? ` + ${value.couple} ảnh couple` : ''} retouch · Toàn bộ JPG`,
+      );
+      const link = root!.querySelector<HTMLAnchorElement>('[data-chooser-book]')!;
+      link.dataset.packageLink = mode;
+      link.dataset.packagePeople = String(people);
+    }
+    root.addEventListener('change', update);
+    root.hidden = false;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('melody:chooser:v1') || '{}');
+      for (const [name, values] of Object.entries({
+        'chooser-mode': ['fes', 'studio', 'outdoor'],
+        'chooser-people': ['0', '1'],
+      })) {
+        if (values.includes(saved[name]))
+          root.querySelector<HTMLInputElement>(
+            `input[name="${name}"][value="${saved[name]}"]`,
+          )!.checked = true;
+      }
+    } catch {
+      /* Optional session storage. */
+    }
+    root.addEventListener('change', () => {
+      try {
+        sessionStorage.setItem(
+          'melody:chooser:v1',
+          JSON.stringify(
+            Object.fromEntries(
+              [...root.querySelectorAll<HTMLInputElement>('input:checked')].map((input) => [
+                input.name,
+                input.value,
+              ]),
+            ),
+          ),
+        );
+      } catch {
+        /* Optional storage. */
+      }
+    });
+    update();
+  }
+</script>

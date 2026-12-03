@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const key = 'melody-motion';
 const events = new EventTarget();
@@ -24,10 +25,10 @@ function publish() {
     const state = button.querySelector('[data-motion-state]');
     if (state)
       state.textContent = media.matches
-        ? 'Theo thiết bị'
+        ? t('Theo thiết bị')
         : preference === 'reduced'
-          ? 'Bật'
-          : 'Tắt';
+          ? t('Bật')
+          : t('Tắt');
   });
   events.dispatchEvent(new Event('change'));
 }

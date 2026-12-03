@@ -1,0 +1,96 @@
+---
+import type { PortfolioProject } from '../lib/portal/types';
+interface Props {
+  projects: PortfolioProject[];
+}
+const { projects } = Astro.props;
+---
+
+<div class="concept-spotlight" data-concept-spotlight>
+  <div class="spotlight-panels">
+    {
+      projects.map((project, index) => (
+        <div class="spotlight-panel" data-spotlight-panel={project.id} hidden={index !== 0}>
+          <a
+            class="spotlight-image"
+            href={`/work/${project.slug}/`}
+            aria-label={`Khám phá ${project.title}`}
+          >
+            <img
+              src={project.cover}
+              alt={project.title}
+              width="1000"
+              height="1250"
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : 'auto'}
+              style={`object-position:${project.focal.x}% ${project.focal.y}%`}
+            />
+            <span class="spotlight-index technical-copy">
+              MELODY / {String(index + 1).padStart(2, '0')}
+            </span>
+            <span class="spotlight-image-caption">
+              <>
+                <span class="eyebrow">
+                  {project.category}
+                  {project.mood && ` / ${project.mood}`}
+                </span>
+                <strong>{project.title}</strong>
+              </>
+            </span>
+          </a>
+          <div class="spotlight-actions">
+            <>
+              <a href={`/work/${project.slug}/`}>Khám phá bộ ảnh ↗</a>
+              <a
+                class="spotlight-book"
+                href={`/?concept=${encodeURIComponent(project.title)}&mode=${project.recommended}#contact`}
+                data-booking-project={project.id}
+              >
+                Mình muốn chụp mood này ↗
+              </a>
+            </>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  {
+    projects.length > 1 && (
+      <nav class="spotlight-thumbnails" aria-label="Chọn concept nổi bật">
+        {projects.map((p, index) => (
+          <a
+            href={`/work/${p.slug}/`}
+            data-spotlight-select={p.id}
+            aria-label={`Xem concept ${p.title}`}
+            aria-current={index === 0 ? 'true' : undefined}
+          >
+            <img src={p.cover} alt="" width="120" height="150" loading="lazy" />
+            <span>{String(index + 1).padStart(2, '0')}</span>
+          </a>
+        ))}
+      </nav>
+    )
+  }
+  <p class="sr-only" data-spotlight-status role="status"></p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-concept-spotlight]').forEach((root) => {
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-spotlight-select]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-spotlight-panel]')];
+    for (const link of links)
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        panels.forEach(
+          (panel) => (panel.hidden = panel.dataset.spotlightPanel !== link.dataset.spotlightSelect),
+        );
+        links.forEach((item) =>
+          item === link
+            ? item.setAttribute('aria-current', 'true')
+            : item.removeAttribute('aria-current'),
+        );
+        const status = root.querySelector<HTMLElement>('[data-spotlight-status]');
+        if (status) status.textContent = link.getAttribute('aria-label') || '';
+      });
+  });
+</script>

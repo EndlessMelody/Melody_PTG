@@ -12,14 +12,23 @@ interface Props {
   logoPath?: string;
 }
 const { logoPath } = Astro.props;
+const portrait = Astro.locals.content?.about.portrait;
 ---
 
 <SectionShell class="manifesto" id="about" aria-labelledby="manifesto-title">
   <div class="about-portrait" data-reveal>
     <span class="eyebrow">Behind the lens / 01</span>
-    <EditorialFrame class:list={['about-frame', { 'has-photo': !!aboutImage }]}>
+    <EditorialFrame class:list={['about-frame', { 'has-photo': !!aboutImage || !!portrait }]}>
       {
-        aboutImage ? (
+        portrait ? (
+          <img
+            src={portrait}
+            alt={Astro.locals.content?.about.portraitAlt || 'Melody — người đứng sau khung hình'}
+            width="800"
+            height="1000"
+            loading="lazy"
+          />
+        ) : aboutImage ? (
           <Picture
             src={aboutImage}
             alt="Melody — người đứng sau khung hình"
@@ -62,7 +71,7 @@ const { logoPath } = Astro.props;
     </p>
     <p class="eyebrow">Một chút về cách mình chụp</p><h2 id="manifesto-title">
       Bạn tập trung<br />vào nhân vật.<br /><em>Mình lo phần<br />khung hình.</em>
-    </h2><p>{profile.introduction}</p><div
+    </h2><p>{Astro.locals.content?.introduction || profile.introduction}</p><div
       class="approach-list"
       role="group"
       aria-label="Cách Melody đồng hành cùng bạn"
@@ -72,6 +81,9 @@ const { logoPath } = Astro.props;
       <div><span class="technical-copy">03</span><p>Retouch tự nhiên</p></div>
     </div>
     {profile.availability && <p class="profile-availability">{profile.availability}</p>}
+    <a class="text-link about-more" href="/about/"
+      >Tìm hiểu thêm về Melody & thiết bị <span aria-hidden="true">↗</span></a
+    >
     <ClientQuotes />
   </div>
 </SectionShell>

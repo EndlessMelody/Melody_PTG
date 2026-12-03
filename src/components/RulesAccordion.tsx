@@ -1,6 +1,9 @@
-import { ruleGroups } from '../content/rules';
+import { ruleGroups as defaultGroups } from '../content/rules';
+import type { PromotionContent } from '../lib/portal/types';
 
-export function RulesAccordion() {
+export function RulesAccordion({
+  ruleGroups = [...defaultGroups].map((g) => ({ ...g, items: [...g.items] })),
+}: { ruleGroups?: PromotionContent['rules'] } = {}) {
   return (
     <div className="rules-accordion" id="rules-list">
       {ruleGroups.map((group) => (

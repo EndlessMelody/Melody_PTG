@@ -1,0 +1,1112 @@
+/* Login-only surfaces: keep the booking portal and Studio Desk independent. */
+.p-login.p-login--refined {
+  --login-accent: var(--mel-lavender-300);
+  --login-muted: #aab1c5;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 2.5dvh, 24px);
+  min-height: 100svh;
+  min-height: 100dvh;
+  max-width: none;
+  padding: clamp(16px, 4dvh, 40px) 32px clamp(12px, 2dvh, 24px);
+  background: #0e111a;
+  overflow: hidden;
+}
+.p-login--refined .p-login-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 60%, #7860aa16, transparent 55%),
+    radial-gradient(ellipse at 95% 10%, #657ca31c, transparent 48%);
+}
+.p-login--refined .p-login-ambient > span {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  left: -280px;
+  top: 40%;
+  border: 1px solid #bca6ef12;
+  border-radius: 50%;
+}
+.p-login--refined .p-login-ambient > span + span {
+  width: 620px;
+  height: 620px;
+  left: auto;
+  right: -420px;
+  top: -300px;
+}
+.p-login--refined .p-login-frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  width: min(1080px, 100%);
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid #a5b0d326;
+  border-radius: 24px;
+  background: linear-gradient(130deg, #171a2899, #10141d88);
+  box-shadow: 0 28px 100px color-mix(in srgb, var(--mel-black) 18.04%, transparent);
+  transition:
+    border-color 200ms,
+    box-shadow 200ms;
+}
+.p-login--refined .p-login-frame:focus-within {
+  border-color: color-mix(in srgb, var(--mel-lavender-300) 30.2%, transparent);
+  box-shadow:
+    0 28px 100px color-mix(in srgb, var(--mel-black) 18.04%, transparent),
+    0 0 60px #a58be509;
+}
+.p-login--refined .p-login-story {
+  min-width: 0;
+  padding: 40px 46px 26px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 24% 58%, #72609d26, transparent 70%);
+  border-right: 1px solid #a5b0d31c;
+}
+.p-login--refined .p-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  min-height: 56px;
+  text-decoration: none;
+}
+.p-login--refined .p-login-brand img {
+  display: block;
+  width: 156px;
+  height: 52px;
+  object-fit: contain;
+}
+.p-login--refined .p-login-brand > span {
+  padding-left: 18px;
+  border-left: 1px solid #b8b0ce4d;
+  color: #b7adc9;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+.p-login--refined .p-login-story-copy {
+  margin-top: 52px;
+}
+.p-login--refined .p-login-overline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #bdb0df;
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  font-weight: 500;
+}
+.p-login--refined .p-login-overline > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mel-lavender-300);
+  box-shadow: 0 0 14px #b7a0ff66;
+  flex-shrink: 0;
+}
+.p-login--refined .p-login-story h1 {
+  margin: 18px 0 20px;
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.35;
+  color: #f2f0f9;
+}
+.p-login--refined .p-login-story-copy > p:last-child {
+  max-width: 380px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--login-muted);
+}
+.p-login--refined .p-login-visual {
+  align-self: center;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 250px;
+  height: 190px;
+  margin: 20px 0 12px;
+}
+.p-login--refined .p-login-orbit {
+  --orbit-start: -24deg;
+  position: absolute;
+  inset: 6px 20px;
+  border: 1px solid color-mix(in srgb, var(--mel-lavender-300) 14.9%, transparent);
+  border-radius: 50%;
+  rotate: var(--orbit-start);
+  scale: 1 0.8;
+}
+.p-login--refined .p-login-orbit::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #d7c9ff;
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--mel-lavender-300) 60%, transparent),
+    0 0 16px color-mix(in srgb, var(--mel-lavender-300) 20%, transparent);
+}
+.p-login--refined .p-login-orbit:nth-child(2) {
+  --orbit-start: 32deg;
+  inset: 20px 34px;
+  border-color: color-mix(in srgb, var(--mel-lavender-300) 23.92%, transparent);
+}
+.p-login--refined .p-login-orbit:nth-child(3) {
+  --orbit-start: 90deg;
+  inset: 35px 48px;
+  border-color: color-mix(in srgb, var(--mel-lavender-300) 14.9%, transparent);
+}
+.p-login--refined .p-login-aperture {
+  position: relative;
+  isolation: isolate;
+  width: 82px;
+  height: 82px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--mel-lavender-300) 10.2%, transparent);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--mel-white) 7.06%, transparent),
+    0 0 70px #a28adf15;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--mel-lavender-300) 7.84%, transparent), color-mix(in srgb, var(--mel-lavender-300) 1.18%, transparent));
+}
+.p-login--refined .p-login-aperture::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b79afc24, transparent 68%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.p-login--refined .p-login-aperture svg {
+  width: 56px;
+  height: 56px;
+  stroke: color-mix(in srgb, var(--mel-lavender-300) 50.2%, transparent);
+  stroke-width: 0.8;
+}
+.p-login--refined .p-login-visual-caption {
+  position: absolute;
+  bottom: 0;
+  color: #aaa1bd;
+  font-size: 7px;
+  letter-spacing: 0.2em;
+}
+.p-login--refined .p-login-journey {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 0;
+  border-top: 1px solid #b7abd01f;
+}
+.p-login--refined .p-login-journey > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b8b4c8;
+  font-size: 11px;
+}
+.p-login--refined .p-login-journey i {
+  color: #9c8fbb;
+  font-size: 8px;
+  font-style: normal;
+  letter-spacing: 0.05em;
+}
+.p-login--refined .p-login-story > .p-login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  min-height: 36px;
+  font-size: 11px;
+  color: #b8afce;
+}
+.p-login--refined .p-login-card {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 44px 42px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(145deg, #1c223173, #171b2773);
+  box-shadow: none;
+}
+.p-login--refined .p-login-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 25px;
+}
+.p-login--refined .p-login-role-switch {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #b8abd326;
+  border-radius: 12px;
+  background: #0d11194d;
+}
+.p-login--refined .p-login-role-switch a {
+  flex: 1;
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 11px;
+  color: #aab1c5;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background 160ms,
+    color 160ms;
+}
+.p-login--refined .p-login-role-switch a:hover {
+  color: #ede7ff;
+  background: color-mix(in srgb, var(--mel-lavender-300) 3.92%, transparent);
+}
+.p-login--refined .p-login-role-switch a[aria-current='page'] {
+  color: #e1d6ff;
+  border-color: color-mix(in srgb, var(--mel-lavender-300) 20%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--mel-lavender-300) 10.98%, transparent), color-mix(in srgb, var(--mel-lavender-300) 3.92%, transparent));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--mel-black) 13.33%, transparent);
+}
+.p-login--refined :is(a, button):focus-visible {
+  outline: 2px solid var(--mel-lavender-300);
+  outline-offset: 3px;
+}
+.p-login--refined .p-login-access-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--mel-lavender-300) 18.82%, transparent);
+  border-radius: 12px;
+  color: #d1c4f7;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--mel-lavender-300) 7.84%, transparent), color-mix(in srgb, var(--mel-lavender-300) 1.18%, transparent));
+}
+.p-login--refined .p-login-card .p-kicker {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #bfb3df;
+}
+.p-login--refined .p-login-card h2 {
+  margin: 0 0 12px;
+  color: #f2f0f9;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-size: 28px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.p-login--refined .p-login-intro {
+  color: var(--login-muted);
+  font-size: 13px;
+  line-height: 1.85;
+  margin: 0;
+  max-width: 350px;
+}
+.p-login--refined .p-login-card > :is(.p-notice, .ui-notice) {
+  margin-top: 20px;
+  margin-bottom: 0;
+  padding: 12px 14px;
+  border-color: #b7a5e329;
+  border-radius: 10px;
+  background: #b7a5e308;
+  color: #c2bcd4;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.p-login--refined .p-login-card:has(> :is(.p-notice, .ui-notice)) .p-login-intro {
+  display: none;
+}
+.p-login--refined .p-login-card > :is(.p-notice, .ui-notice) a {
+  color: var(--mel-lavender-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p-login--refined .p-login-card form {
+  margin: 26px 0 0;
+}
+.p-login--refined .p-login-card fieldset {
+  display: grid;
+  gap: 20px;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.p-login--refined :is(.p-field, .ui-field) {
+  margin: 0;
+  gap: 0;
+}
+.p-login--refined :is(.p-field, .ui-field) > span,
+.p-login--refined .p-login-secret-label {
+  display: block;
+  margin: 0 0 9px;
+  color: #d0d3e1;
+  font-size: 12px;
+  font-weight: 500;
+}
+.p-login--refined .p-login-secret-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-top: -4px;
+  margin-bottom: 5px;
+}
+.p-login--refined .p-login-find-code {
+  padding: 2px 0 2px 6px;
+  min-height: 24px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--mel-lavender-300);
+  font-size: 10px;
+  font-weight: 400;
+}
+.p-login--refined .p-login-find-code:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p-login--refined input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 16px 0 46px;
+  background: #101520a8;
+  border: 1px solid #a7b3d036;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #eeedf5;
+  transition:
+    border-color 160ms,
+    box-shadow 160ms,
+    background 160ms;
+}
+.p-login--refined input::placeholder {
+  color: #7f879f;
+  font-size: 12px;
+}
+.p-login--refined input:hover:not(:disabled) {
+  border-color: #b7a5e35e;
+}
+.p-login--refined input:focus-visible {
+  outline: none;
+  border-color: var(--mel-lavender-300);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mel-lavender-300) 9.41%, transparent);
+  background: #141928;
+}
+.p-login--refined input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+  background: #2b19232e;
+}
+.p-login--refined input[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 9.41%, transparent);
+}
+.p-login--refined input:-webkit-autofill {
+  -webkit-text-fill-color: #eeedf5;
+  caret-color: #eeedf5;
+  box-shadow: inset 0 0 0 1000px #171d2c;
+}
+.p-login--refined .p-login-identity {
+  position: relative;
+}
+.p-login--refined .p-login-identity > .studio-icon {
+  position: absolute;
+  left: 16px;
+  bottom: 17px;
+  color: #a0a5bd;
+  pointer-events: none;
+}
+.p-login--refined .p-login-secret-control {
+  position: relative;
+}
+.p-login--refined .p-login-secret-control > .studio-icon {
+  position: absolute;
+  left: 16px;
+  top: 17px;
+  color: #a0a5bd;
+  pointer-events: none;
+}
+.p-login--refined .p-login-secret-control input {
+  padding-right: 54px;
+}
+.p-login--refined .p-login-visibility {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: #a8afc5;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.p-login--refined .p-login-visibility:hover {
+  background: color-mix(in srgb, var(--mel-lavender-300) 6.27%, transparent);
+  color: #e6ddff;
+}
+.p-login--refined .p-login-secret > small {
+  display: block;
+  margin-top: 8px;
+  color: #959eb5;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.p-login--refined .p-login-secret > .p-login-caps {
+  color: #e7c995;
+}
+.p-login--refined .p-login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 18px;
+  border: 1px solid #d7c9ff4d;
+  border-radius: 10px;
+  background: linear-gradient(105deg, var(--mel-lavender-300), #ad9aeb);
+  color: #171327;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 20px #b19ae817;
+  transition:
+    translate 180ms,
+    box-shadow 180ms,
+    filter 180ms;
+}
+.p-login--refined .p-login-submit:hover:not(:disabled) {
+  translate: 0 -1px;
+  filter: brightness(1.06);
+  box-shadow: 0 8px 24px #b19ae829;
+}
+.p-login--refined fieldset:disabled .p-login-submit {
+  opacity: 0.55;
+}
+.p-login--refined .p-login-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 38px;
+  margin-top: 10px;
+  padding: 4px 0;
+  color: #a7aec4;
+  font-size: 10px;
+  line-height: 1.7;
+  outline: none;
+}
+.p-login--refined .p-login-feedback > .studio-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.p-login--refined .p-login-feedback.p-login-error {
+  color: var(--color-danger);
+}
+.p-login--refined .p-login-feedback--warning:not(.p-login-error) {
+  color: #e7c995;
+}
+.p-login--refined .p-login-feedback:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.p-login--refined .p-login-help {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-top: 1px solid #a5b0d31c;
+  margin: 24px 0 0;
+  padding: 20px 0 0;
+  color: #a1a9bf;
+  font-size: 11px;
+  line-height: 1.9;
+}
+.p-login--refined .p-login-help > .studio-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: #9c94b6;
+}
+.p-login--refined .p-login-help p {
+  margin: 0;
+}
+.p-login--refined .p-login-help a {
+  color: var(--mel-lavender-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p-login--refined .p-login-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+.p-login--refined .p-login-card-footer > span {
+  color: #9699b0;
+  font-size: 7px;
+  letter-spacing: 0.16em;
+}
+.p-login--refined .p-login-card-footer > a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+  color: #b4aacd;
+  font-size: 10px;
+}
+.p-login--refined .p-login-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  font-size: 10px;
+  color: #929bb1;
+}
+.p-login--refined .p-login-footer > a {
+  color: #a8a0bd;
+  font-size: 10px;
+  min-height: 24px;
+}
+.p-login--refined .p-login-spinner {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #17132740;
+  border-top-color: #171327;
+  border-radius: 50%;
+  animation: login-spin 800ms linear infinite;
+}
+.p-login--refined .p-login-guide {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--color-text);
+  border: 1px solid color-mix(in srgb, var(--mel-lavender-300) 25.1%, transparent);
+  border-radius: 20px;
+  background: #171c29;
+  box-shadow: 0 24px 100px color-mix(in srgb, var(--mel-black) 53.33%, transparent);
+}
+.p-login--refined .p-login-guide::backdrop {
+  background: #080b13bd;
+  backdrop-filter: blur(8px);
+}
+.p-login--refined .p-login-guide-content {
+  position: relative;
+  padding: 28px;
+}
+.p-login--refined .p-login-guide-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #b9bfd2;
+}
+.p-login--refined .p-login-guide-close:hover {
+  background: color-mix(in srgb, var(--mel-lavender-300) 6.27%, transparent);
+}
+.p-login--refined .p-login-guide h2 {
+  margin: 20px 0 8px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.p-login--refined .p-login-guide p,
+.p-login--refined .p-login-guide li span {
+  color: #b3bad0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.p-login--refined .p-login-guide p {
+  margin: 0;
+}
+.p-login--refined .p-login-guide ol {
+  display: grid;
+  gap: 18px;
+  padding: 20px 0 20px 22px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--mel-lavender-300);
+}
+.p-login--refined .p-login-guide li {
+  padding-left: 6px;
+}
+.p-login--refined .p-login-guide li strong,
+.p-login--refined .p-login-guide li span {
+  display: block;
+}
+.p-login--refined .p-login-guide li strong {
+  color: #e2def0;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.p-login--refined .p-login-guide-contact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--mel-lavender-300) 25.1%, transparent);
+  border-radius: 10px;
+  color: #dfd3ff;
+  background: color-mix(in srgb, var(--mel-lavender-300) 6.27%, transparent);
+  font-size: 12px;
+}
+@keyframes login-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .p-login--refined .p-login-frame {
+    animation: login-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .p-login--refined .p-login-visual {
+    animation: login-breathe 7s ease-in-out infinite;
+  }
+  .p-login--refined .p-login-orbit {
+    animation: login-orbit 24s linear infinite;
+  }
+  .p-login--refined .p-login-orbit:nth-child(2) {
+    animation-duration: 32s;
+    animation-direction: reverse;
+    animation-delay: -10s;
+  }
+  .p-login--refined .p-login-orbit:nth-child(3) {
+    animation-duration: 40s;
+    animation-delay: -18s;
+  }
+  .p-login--refined .p-login-aperture svg {
+    animation: login-core-turn 48s linear infinite reverse;
+  }
+  .p-login--refined .p-login-aperture::before {
+    animation: login-core-glow 6s ease-in-out infinite;
+  }
+  @keyframes login-orbit {
+    from {
+      rotate: var(--orbit-start);
+    }
+    to {
+      rotate: calc(var(--orbit-start) + 1turn);
+    }
+  }
+  @keyframes login-core-turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes login-core-glow {
+    50% {
+      opacity: 1;
+      scale: 1.12;
+    }
+  }
+  @keyframes login-enter {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes login-breathe {
+    50% {
+      translate: 0 -5px;
+    }
+  }
+}
+@media (max-width: 1000px) and (min-width: 701px) {
+  .p-login--refined .p-login-story {
+    padding: 34px 30px 24px;
+  }
+  .p-login--refined .p-login-card {
+    padding: 38px 30px;
+  }
+  .p-login--refined .p-login-story h1 {
+    font-size: 32px;
+  }
+  .p-login--refined .p-login-brand {
+    gap: 12px;
+  }
+  .p-login--refined .p-login-brand img {
+    width: 132px;
+    height: 44px;
+  }
+  .p-login--refined .p-login-brand > span {
+    padding-left: 12px;
+    font-size: 7px;
+  }
+  .p-login--refined .p-login-journey {
+    gap: 8px;
+  }
+  .p-login--refined .p-login-journey > span {
+    font-size: 10px;
+    gap: 5px;
+  }
+}
+@media (max-width: 700px) {
+  .p-login--refined input {
+    font-size: 16px;
+  }
+  .p-login.p-login--refined {
+    padding: 24px 18px 18px;
+    gap: 22px;
+    justify-content: flex-start;
+  }
+  .p-login--refined .p-login-frame {
+    display: flex;
+    flex-direction: column;
+    max-width: 460px;
+    overflow: visible;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0 auto;
+  }
+  .p-login--refined .p-login-story {
+    padding: 0 6px 22px;
+    overflow: visible;
+    background: none;
+    border: 0;
+    width: 100%;
+  }
+  .p-login--refined .p-login-brand {
+    width: 100%;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 44px;
+  }
+  .p-login--refined .p-login-brand img {
+    width: 138px;
+    height: 46px;
+  }
+  .p-login--refined .p-login-brand > span {
+    padding-left: 0;
+    border-left: 0;
+    font-size: 8px;
+  }
+  .p-login--refined .p-login-story-copy {
+    margin-top: 22px;
+  }
+  .p-login--refined .p-login-overline {
+    display: none;
+  }
+  .p-login--refined .p-login-story h1 {
+    font-size: 24px;
+    line-height: 1.45;
+    letter-spacing: -0.04em;
+    margin: 0;
+  }
+  .p-login--refined .p-login-story h1 br {
+    display: none;
+  }
+  .p-login--refined .p-login-story-copy > p:last-child,
+  .p-login--refined .p-login-visual,
+  .p-login--refined .p-login-journey,
+  .p-login--refined .p-login-story > .p-login-back {
+    display: none;
+  }
+  .p-login--refined .p-login-card {
+    border: 1px solid #a5b0d32c;
+    border-radius: 18px;
+    padding: 26px 24px;
+    background: linear-gradient(135deg, #1d2333cc, #171c29cc);
+    box-shadow: 0 16px 50px color-mix(in srgb, var(--mel-black) 13.33%, transparent);
+  }
+  .p-login--refined .p-login-card-heading {
+    margin-bottom: 20px;
+  }
+  .p-login--refined .p-login-access-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .p-login--refined .p-login-card h2 {
+    font-size: 24px;
+    text-wrap: initial;
+  }
+  .p-login--refined .p-login-intro {
+    font-size: 12px;
+  }
+  .p-login--refined .p-login-card form {
+    margin-top: 24px;
+  }
+  .p-login--refined .p-login-card fieldset {
+    gap: 18px;
+  }
+  .p-login--refined .p-login-card-footer {
+    margin-top: 16px;
+    gap: 10px;
+  }
+  .p-login--refined .p-login-card-footer > span {
+    font-size: 6px;
+  }
+  .p-login--refined .p-login-card-footer > a {
+    font-size: 9px;
+  }
+  .p-login--refined .p-login-footer {
+    width: min(460px, 100%);
+    font-size: 9px;
+    align-items: center;
+  }
+  .p-login--refined .p-login-footer > a {
+    font-size: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .p-login.p-login--refined {
+    padding-inline: 12px;
+  }
+  .p-login--refined .p-login-card {
+    padding: 24px 20px;
+  }
+  .p-login--refined .p-login-story h1 {
+    font-size: 22px;
+  }
+  .p-login--refined .p-login-card h2 {
+    font-size: 22px;
+  }
+  .p-login--refined .p-login-card-footer > span {
+    display: none;
+  }
+  .p-login--refined .p-login-footer > span {
+    max-width: 170px;
+  }
+}
+/* Height is a layout constraint too: keep the complete sign-in task in view. */
+@media (min-width: 701px) and (max-height: 800px) {
+  .p-login--refined .p-login-story {
+    padding-block: 24px 16px;
+  }
+  .p-login--refined .p-login-story-copy {
+    margin-top: clamp(16px, 3dvh, 24px);
+  }
+  .p-login--refined .p-login-story h1 {
+    font-size: clamp(28px, 4.5dvh, 36px);
+    margin-block: 12px;
+  }
+  .p-login--refined .p-login-visual {
+    height: clamp(70px, calc(100dvh - 540px), 160px);
+    margin-block: 8px;
+  }
+  .p-login--refined .p-login-visual-caption {
+    display: none;
+  }
+  .p-login--refined .p-login-card {
+    padding-block: 24px;
+  }
+  .p-login--refined .p-login-card-heading {
+    margin-bottom: 14px;
+  }
+  .p-login--refined .p-login-card form {
+    margin-top: 18px;
+  }
+  .p-login--refined .p-login-card fieldset {
+    gap: 14px;
+  }
+  .p-login--refined .p-login-help {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+  .p-login--refined .p-login-card-footer {
+    margin-top: 10px;
+  }
+  .p-login--refined .p-login-card > :is(.p-notice, .ui-notice) {
+    margin-top: 12px;
+    padding-block: 8px;
+  }
+}
+@media (min-width: 701px) and (max-height: 650px) {
+  .p-login.p-login--refined {
+    padding-block: 12px;
+    gap: 8px;
+  }
+  .p-login--refined .p-login-card {
+    padding-block: 16px;
+  }
+  .p-login--refined .p-login-visual {
+    display: none;
+  }
+  .p-login--refined .p-login-journey {
+    margin-top: 20px;
+  }
+  .p-login--refined .p-login-card-heading {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .p-login.p-login--refined {
+    justify-content: center;
+    padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+  .p-login--refined .p-login-frame {
+    margin-block: auto;
+  }
+  .p-login--refined .p-login-story {
+    padding-bottom: 12px;
+  }
+  .p-login--refined .p-login-story-copy {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (max-height: 760px) {
+  .p-login--refined .p-login-card {
+    padding: 16px 20px;
+  }
+  .p-login--refined .p-login-card-heading {
+    display: none;
+  }
+  .p-login--refined .p-login-card h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .p-login--refined .p-login-card form {
+    margin-top: 16px;
+  }
+  .p-login--refined .p-login-card fieldset {
+    gap: 12px;
+  }
+  .p-login--refined .p-login-card > :is(.p-notice, .ui-notice) {
+    margin-top: 12px;
+    padding: 8px 12px;
+  }
+  .p-login--refined .p-login-secret > small:not(.p-login-caps) {
+    display: none;
+  }
+  .p-login--refined .p-login-card:has(> :is(.p-notice, .ui-notice)) .p-login-help {
+    display: none;
+  }
+  .p-login--refined .p-login-help {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .p-login--refined .p-login-card-footer {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 360px) and (max-height: 650px) {
+  .p-login--refined .p-login-help {
+    display: none;
+  }
+  .p-login--refined .p-login-brand img {
+    width: 120px;
+    height: 40px;
+  }
+  .p-login--refined .p-login-card {
+    padding: 12px 16px;
+  }
+  .p-login--refined .p-login-card h2 {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .p-login--refined .p-login-footer {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (max-height: 500px) {
+  .p-login--refined .p-login-frame {
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+  }
+  .p-login--refined .p-login-story {
+    justify-content: center;
+    padding: 20px;
+  }
+  .p-login--refined .p-login-brand {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .p-login--refined .p-login-brand > span {
+    border: 0;
+    padding: 0;
+  }
+  .p-login--refined .p-login-story-copy,
+  .p-login--refined .p-login-journey,
+  .p-login--refined .p-login-intro,
+  .p-login--refined .p-login-card-footer,
+  .p-login--refined .p-login-footer,
+  .p-login--refined .p-login-secret > small:not(.p-login-caps) {
+    display: none;
+  }
+  .p-login--refined .p-login-story > .p-login-back {
+    margin-top: 20px;
+  }
+  .p-login--refined .p-login-card {
+    padding: 16px 24px;
+  }
+  .p-login--refined .p-login-card h2 {
+    font-size: 22px;
+    margin-bottom: 0;
+  }
+  .p-login--refined .p-login-card form {
+    margin-top: 12px;
+  }
+  .p-login--refined .p-login-card fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+  }
+  .p-login--refined .p-login-submit {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .p-login--refined .p-login-help {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .p-login--refined .p-login-card:has(> :is(.p-notice, .ui-notice)) .p-login-help {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-login--refined *,
+  .p-login--refined *::before,
+  .p-login--refined *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

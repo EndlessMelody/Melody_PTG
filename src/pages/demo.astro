@@ -1,0 +1,28 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import DemoPortal from '../components/DemoPortal';
+import { publishedContent } from '../lib/server/content';
+import '../styles/comparison.css';
+const content = await publishedContent();
+const props = {
+  photos: content.demoPhotos,
+  amount: content.catalog.studio[0].amount,
+  solo: content.catalog.studio[0].solo,
+  extraRate: content.extraRate,
+};
+---
+
+<PortalLayout title="Thử trải nghiệm khách hàng — Demo"
+  ><div data-demo-root data-react-public data-props={JSON.stringify(props)}>
+    <DemoPortal {...props} />
+  </div><script>
+    import '@vitejs/plugin-react/preamble';
+    import { hydrateRoot } from 'react-dom/client';
+    import { createElement } from 'react';
+    import DemoPortal from '../components/DemoPortal';
+    const root = document.querySelector<HTMLElement>('[data-demo-root]')!;
+    hydrateRoot(root, createElement(DemoPortal, JSON.parse(root.dataset.props!)));
+  </script><script>
+    import '../scripts/language';
+  </script></PortalLayout
+>

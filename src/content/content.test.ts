@@ -24,7 +24,7 @@ describe('Melody content configuration', () => {
     expect(outdoorDescriptions.join(' ')).toContain('14 ảnh retouch');
     expect(outdoorDescriptions.join(' ')).toContain('20 ảnh solo');
     expect(outdoorDescriptions.join(' ')).toContain('08 ảnh couple');
-    expect(pricing.fes.packages.map((item) => item.price)).toEqual(['125K', '250K', '25K']);
+    expect(pricing.fes.packages.map((item) => item.price)).toEqual(['150K', '300K', '25K']);
     expect(pricing.studio.packages.map((item) => item.price)).toEqual(['500K', '800K', '25K']);
   });
 

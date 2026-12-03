@@ -1,5 +1,6 @@
 ---
-import { pricing, type ShootMode } from '../content/pricing';
+import { pricing as originalPricing, type ShootMode } from '../content/pricing';
+const pricing = Astro.locals.content?.pricing || originalPricing;
 const modes: ShootMode[] = ['fes', 'studio', 'outdoor'];
 ---
 

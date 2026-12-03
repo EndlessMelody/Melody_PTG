@@ -1,0 +1,100 @@
+---
+const content = Astro.locals.content;
+const setups = content?.about.setups || [];
+---
+
+{
+  setups.length > 0 && (
+    <section class="equipment-setups" aria-labelledby="setups-title">
+      <div class="editorial-section-head">
+        <>
+          <div>
+            <>
+              <p class="eyebrow">Trong một setup thật</p>
+              <h2 id="setups-title">
+                Ánh sáng được đặt
+                <>
+                  <br />
+                  <em>như thế nào?</em>
+                </>
+              </h2>
+            </>
+          </div>
+          <p>Chọn một điểm trên ảnh để xem thiết bị và vai trò của nó trong buổi chụp.</p>
+        </>
+      </div>
+      {setups
+        .filter((s) => s.image)
+        .map((setup) => {
+          const points = setup.points
+            .map((p) => ({ ...p, gear: content?.gear.find((g) => g.id === p.gearId) }))
+            .filter((p) => p.gear);
+          const projects = setup.projectIds
+            .map((id) => content?.projects.find((p) => p.id === id))
+            .filter((p) => p);
+          return (
+            <article class="equipment-setup" data-equipment-setup>
+              <div class="setup-photo">
+                <img src={setup.image} alt={setup.alt} width="1200" height="900" loading="lazy" />
+                {points.map((point, i) => (
+                  <button
+                    type="button"
+                    class="setup-hotspot"
+                    style={`left:clamp(22px, ${point.x}%, calc(100% - 22px));top:clamp(22px, ${point.y}%, calc(100% - 22px))`}
+                    data-setup-point={point.id}
+                    aria-label={`${i + 1}. ${point.gear!.name}`}
+                    aria-controls={`point-${point.id}`}
+                    aria-expanded="true"
+                  >
+                    <span aria-hidden="true">{i + 1}</span>
+                  </button>
+                ))}
+              </div>
+              <div class="setup-description">
+                <p class="eyebrow">The setup / Behind the frame</p>
+                <h3>{setup.title}</h3>
+                {setup.caption && <p class="preserve-lines">{setup.caption}</p>}
+                <div class="setup-device-details">
+                  {points.map((point) => (
+                    <div id={`point-${point.id}`} data-setup-detail={point.id}>
+                      <h4>{point.gear!.name}</h4>
+                      <p>{point.gear!.description}</p>
+                      <a class="text-link" href={`#gear-${point.gear!.id}`}>
+                        Về thiết bị này ↗
+                      </a>
+                    </div>
+                  ))}
+                </div>
+                {projects.length > 0 && (
+                  <div class="setup-results">
+                    <span class="technical-copy">Thành phẩm từ setup này</span>
+                    {projects.map((project) => (
+                      <a class="text-link" href={`/work/${project!.slug}/`}>
+                        {project!.title} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
+    </section>
+  )
+}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-equipment-setup]').forEach((root) => {
+    const points = [...root.querySelectorAll<HTMLButtonElement>('[data-setup-point]')];
+    const details = [...root.querySelectorAll<HTMLElement>('[data-setup-detail]')];
+    function select(id: string) {
+      points.forEach((point) =>
+        point.setAttribute('aria-expanded', String(point.dataset.setupPoint === id)),
+      );
+      details.forEach((detail) => (detail.hidden = detail.dataset.setupDetail !== id));
+    }
+    points.forEach((point) =>
+      point.addEventListener('click', () => select(point.dataset.setupPoint!)),
+    );
+    if (points[0]) select(points[0].dataset.setupPoint!);
+  });
+</script>

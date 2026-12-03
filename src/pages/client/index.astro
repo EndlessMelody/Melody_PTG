@@ -1,0 +1,15 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import ClientApp from '../../components/portal/ClientApp';
+import { clientIdentity } from '../../lib/server/auth';
+import { configured } from '../../lib/server/config';
+import { accountIdentity } from '../../lib/server/account';
+if (!configured() || (!(await clientIdentity(Astro)) && !(await accountIdentity(Astro))))
+  return Astro.redirect('/client/login/');
+---
+
+<PortalLayout title="Buổi chụp của bạn"
+  ><div data-portal-root data-kind="client"><ClientApp /></div><script>
+    import '../../scripts/portal';
+  </script></PortalLayout
+>

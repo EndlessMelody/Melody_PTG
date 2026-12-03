@@ -1,0 +1,21 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import '../../styles/portal-login.css';
+import Login from '../../components/portal/Login';
+import { clientIdentity } from '../../lib/server/auth';
+import { configured } from '../../lib/server/config';
+import { accountIdentity } from '../../lib/server/account';
+if (configured() && ((await clientIdentity(Astro)) || (await accountIdentity(Astro))))
+  return Astro.redirect('/client/');
+---
+
+<PortalLayout title="Mở booking"
+  ><main id="portal-main">
+    <div data-portal-root data-kind="client-login" data-ready={String(configured())}>
+      <Login admin={false} ready={configured()} />
+    </div>
+    <script>
+      import '../../scripts/portal';
+    </script>
+  </main></PortalLayout
+>

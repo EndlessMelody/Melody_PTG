@@ -1,0 +1,262 @@
+/* Phase 1 lobby refinements (hero, portfolio, pricing, booking, trust). Loaded last on promotion
+   pages; each block names the section it refines. Keep to existing tokens and identity. */
+
+/* ── Hero: campaign pill, dual call to action, one-screen fit ─────────────────────────────── */
+.hero-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 0 0 18px;
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, var(--mel-lavender-350) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mel-lavender-350) 9%, transparent);
+  color: var(--mel-lavender-200);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.hero-banner:hover {
+  background: color-mix(in srgb, var(--mel-lavender-350) 16%, transparent);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.hero-actions .button {
+  gap: 10px;
+}
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 16px 0 0;
+}
+.hero-links .hero-links__demo {
+  margin: 0;
+  font-size: inherit;
+  color: var(--text-secondary);
+}
+@media (max-width: 600px) {
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .hero-actions .button {
+    justify-content: center;
+  }
+}
+
+/* Desktop: the whole hero (copy, photo and starting prices) fits one screen. */
+@media (min-width: 1024px) {
+  .hero {
+    min-height: calc(100svh - var(--header-height));
+  }
+  .hero .spotlight-image {
+    aspect-ratio: auto;
+    height: clamp(300px, calc(100svh - 390px), 620px);
+  }
+  .hero .spotlight-image img {
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* ── Portfolio: photo-led grid, captions on the photo, one control row ───────────────────── */
+.work .project-collection > .project-cover figure {
+  position: relative;
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.work .project-collection > .project-cover .project-image-pair {
+  aspect-ratio: 4 / 5;
+  height: auto;
+}
+.work .project-collection > .project-cover .project-image-pair img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.work .project-collection > .project-cover figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  width: auto;
+  padding: 72px 22px 20px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--mel-black) 82%, transparent)
+  );
+  pointer-events: none;
+}
+.work .project-collection > .project-cover figcaption h3 {
+  margin: 4px 0 2px;
+  font-size: clamp(1.25rem, 1.6vw, 1.75rem);
+}
+.work .project-collection > .project-cover figcaption p {
+  margin: 0;
+}
+@media (min-width: 701px) {
+  /* Fixed-height rows so the featured cover (two columns) and the others line up. */
+  .work .project-collection {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: clamp(360px, 36vw, 540px);
+    grid-auto-flow: dense;
+  }
+  .work .project-collection > .project-cover {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .work .project-collection > .project-cover > a {
+    flex: 1;
+    min-height: 0;
+  }
+  .work .project-collection > .project-cover :is(figure, .project-image-pair) {
+    height: 100%;
+  }
+  .work .project-collection > .project-cover .project-image-pair {
+    aspect-ratio: auto;
+  }
+  .work .project-collection > .project-cover.is-large-cover {
+    grid-column: span 2;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .work .project-collection > .project-cover.is-large-cover figcaption h3 {
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  }
+  .work .project-collection > .project-cover:only-child {
+    grid-column: 1 / -1;
+  }
+  /* View switch (projects / single photos) shares the filter row, on the right. */
+  .work [data-work-views] {
+    position: relative;
+  }
+  .work [data-work-views] > [data-work-controls] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    margin: 0;
+  }
+  .work
+    [data-work-controls]
+    ~ [data-work-panel]
+    :is(.project-discovery > .project-moods, .gallery-toolbar) {
+    margin-top: 0;
+    padding-right: 260px;
+  }
+}
+
+/* ── Booking drawer: messaging sits beside the form, the form fits short laptop screens ─────── */
+.booking-drawer-direct {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.booking-drawer-direct a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 32%, transparent);
+  border-radius: 999px;
+  color: var(--mel-periwinkle-200);
+  text-decoration: none;
+}
+.booking-drawer-direct a:hover {
+  background: color-mix(in srgb, var(--mel-periwinkle-400) 12%, transparent);
+}
+.booking-drawer .booking-drawer-context {
+  margin: 16px 0;
+  padding: 10px 0;
+}
+@media (max-height: 820px) and (min-width: 701px) {
+  .booking-drawer {
+    padding: 24px 28px;
+  }
+  .booking-drawer-heading h2 {
+    font-size: 26px;
+  }
+  .booking-drawer-heading .eyebrow {
+    margin-bottom: 6px;
+  }
+}
+.booking-drawer-heading {
+  flex-wrap: wrap;
+}
+.booking-drawer-heading > .booking-drawer-direct {
+  flex: 1 0 100%;
+  margin: -8px 0 0;
+}
+@media (max-width: 700px) {
+  .booking-drawer-direct > span {
+    flex: 1 0 100%;
+  }
+  .booking-drawer-direct a {
+    padding-inline: 12px;
+  }
+}
+.booking-drawer-heading > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ── Pricing: the estimator offers messaging next to the booking step ──────────────────────── */
+.package-chooser .chooser-message {
+  display: inline-flex;
+  margin: 14px 0 0 18px;
+  font-size: 0.875rem;
+}
+
+/* ── Trust and polish ──────────────────────────────────────────────────────────────────────── */
+/* Published client quotes beside the booking form (contact section). */
+.quote-strip {
+  display: grid;
+  gap: 14px;
+  margin-top: 32px;
+  max-width: 460px;
+}
+.quote-strip figure {
+  margin: 0;
+  padding: 16px 18px;
+  border-left: 2px solid color-mix(in srgb, var(--mel-periwinkle-400) 45%, transparent);
+  background: color-mix(in srgb, var(--mel-periwinkle-400) 6%, transparent);
+  border-radius: 0 10px 10px 0;
+}
+.quote-strip blockquote {
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+.quote-strip figcaption {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.quote-strip figcaption a {
+  margin-left: 8px;
+}
+/* The scroll cue sat under the floating moodboard button; the price strip already invites scrolling. */
+.hero .scroll-cue {
+  display: none;
+}
+@media (max-width: 700px) {
+  .quote-strip {
+    margin-top: 20px;
+  }
+  .quote-strip figure:nth-child(n + 2) {
+    display: none;
+  }
+}

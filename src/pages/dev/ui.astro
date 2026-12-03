@@ -1,0 +1,67 @@
+---
+// Development-only catalogue of the shared UI primitives, rendered in each area's theme.
+// Production builds answer 404, so this page never ships to visitors.
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import UiCatalog from '../../components/system/UiCatalog';
+import '../../styles/admin.css';
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+const areas = [
+  { id: 'portal', label: 'Client portal', attrs: { 'data-area': 'portal' } },
+  { id: 'studio', label: 'Studio Desk', attrs: { class: 'studio-admin' } },
+];
+---
+
+<PortalLayout title="UI primitives">
+  <main id="catalog" class="ui-catalog-page">
+    <h1>Melody UI primitives</h1>
+    <p>
+      Tokens: <code>src/styles/system/tokens.css</code> · Styles:
+      <code>src/styles/system/components.css</code> · React: <code
+        >src/components/system/ui.tsx</code
+      >
+    </p>
+    {
+      areas.map((area) => (
+        <div {...area.attrs} class:list={[area.attrs.class, 'ui-catalog-area']}>
+          <div data-ui-catalog={area.label}>
+            <UiCatalog area={area.label} />
+          </div>
+        </div>
+      ))
+    }
+  </main>
+  <style>
+    .ui-catalog-page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .ui-catalog-area {
+      margin-top: 32px;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--color-canvas);
+      color: var(--color-text);
+    }
+    :global(.ui-catalog__grid) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 20px;
+    }
+    :global(.ui-catalog__grid .ui-card) {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+    :global(.ui-catalog__row) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+  <script>
+    import '../../scripts/ui-catalog';
+  </script>
+</PortalLayout>

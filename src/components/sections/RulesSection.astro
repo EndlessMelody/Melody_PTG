@@ -84,7 +84,7 @@ import PolicyIndex from '../PolicyIndex.astro';
           >
         </div>
       </div>
-      <RulesAccordion />
+      <RulesAccordion ruleGroups={Astro.locals.content?.rules} />
       <div class="rules-empty" data-rules-empty hidden>
         <h3>Chưa tìm thấy nội dung phù hợp.</h3><p>
           Thử từ ngắn hơn như “cọc”, “đổi lịch” hoặc “ảnh”. Bạn có thể tìm không dấu.

@@ -1,0 +1,45 @@
+---
+import SectionShell from './SectionShell.astro';
+import ImageComparison from './ImageComparison';
+const projects = Astro.locals.content?.projects || [];
+const featured = Astro.locals.content?.featuredProjectIds || [];
+const project = [...projects]
+  .sort((a, b) => Number(featured.includes(b.id)) - Number(featured.includes(a.id)))
+  .find((p) => p.comparisons.length);
+const pair = project?.comparisons[0];
+const quote = project?.feedback[0];
+---
+
+{
+  project && pair && (
+    <SectionShell class="retouch-story" id="finishing" aria-labelledby="finishing-title">
+      <>
+        <div class="retouch-story-copy">
+          <p>{pair.note || 'Khám phá khung hình trước và sau bước hoàn thiện của Melody.'}</p>
+          {quote && (
+            <figure class="retouch-quote">
+              <blockquote>“{quote.quote}”</blockquote>
+              <figcaption>
+                {quote.name} / {project.title}
+              </figcaption>
+            </figure>
+          )}
+          <a class="text-link" href={`/work/${project.slug}/`}>
+            Câu chuyện của {project.title} ↗
+          </a>
+        </div>
+        <div
+          data-react-public
+          data-comparison-root={JSON.stringify({
+            before: pair.before,
+            after: pair.after,
+            alt: pair.alt,
+            note: '',
+          })}
+        >
+          <ImageComparison before={pair.before} after={pair.after} alt={pair.alt} />
+        </div>
+      </>
+    </SectionShell>
+  )
+}

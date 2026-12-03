@@ -1,0 +1,44 @@
+---
+import { englishDictionary } from '../lib/i18n-english';
+import '../styles/system/tokens.css';
+import '../styles/system/components.css';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '../styles/portal.css';
+import '../styles/portal-journey.css';
+import '../styles/portal-upgrade.css';
+import '../styles/comparison.css';
+interface Props {
+  title: string;
+  adminWorkspace?: boolean;
+}
+const { title, adminWorkspace = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang={Astro.locals.language || 'vi'} data-area="portal">
+  <head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    /><meta name="robots" content="noindex,nofollow" /><meta
+      name="theme-color"
+      content="#10121d"
+    /><link rel="icon" href="/favicon.png" /><title>{title} · Melody</title></head
+  ><body class:list={['portal-body', { 'studio-admin': adminWorkspace }]}
+    ><a class="p-skip" href="#portal-main">Đến nội dung</a><slot />{
+      Astro.locals.language === 'en' && (
+        <script
+          type="application/json"
+          data-english-dictionary
+          set:html={JSON.stringify(englishDictionary(Astro.locals.content?.english)).replace(
+            /</g,
+            '\\u003c',
+          )}
+        />
+      )
+    }</body
+  >
+</html>

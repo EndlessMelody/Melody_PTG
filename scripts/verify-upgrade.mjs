@@ -17,9 +17,9 @@ try {
   await expect(page.locator('#hero-title')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: 'artifacts/visual/upgrade-hero-desktop.png' });
-  for (const id of ['fees', 'protocol', 'process', 'work', 'about', 'faq']) {
+  for (const id of ['fees', 'protocol', 'process', 'faq']) {
     await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
-    await expect(page.locator(`.desktop-nav a[href="#${id}"]`)).toHaveAttribute(
+    await expect(page.locator(`.site-header .desktop-nav a[href="#${id}"]`)).toHaveAttribute(
       'aria-current',
       'location',
     );
@@ -29,7 +29,7 @@ try {
   for (const mode of ['fes', 'studio', 'outdoor']) {
     for (const people of ['1', '0']) {
       const packageLink = page.locator(
-        `[data-package-link="${mode}"][data-package-people="${people}"]`,
+        `.package-row[data-package-link="${mode}"][data-package-people="${people}"]`,
       );
       const price = await packageLink.locator('strong').innerText();
       await packageLink.click();
@@ -38,9 +38,10 @@ try {
       await expect(page.locator('#booking-message')).toHaveValue(
         new RegExp(price.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
       );
+      await page.locator('[data-booking-close]').click();
     }
   }
-  await page.locator('.brief-options > summary').click();
+  await page.locator('[data-brief-next]').click();
   await page.locator('#booking-location').fill('Quận 3, TP. Hồ Chí Minh');
   await expect(page.locator('#booking-message')).toHaveValue(/Quận 3/);
   await page.locator('[data-copy-brief]').click();
@@ -115,7 +116,7 @@ try {
   await phone.evaluate(() => document.fonts.ready);
   const header = await phone.locator('.site-header').evaluate((el) => {
     const header = el.getBoundingClientRect();
-    return [...el.querySelectorAll('.brand-lockup, .current-section, .menu-toggle')].map(
+    return [...el.querySelectorAll('.brand-lockup, .header-cta .button, .menu-toggle')].map(
       (child) => {
         const box = child.getBoundingClientRect();
         return box.top >= header.top && box.bottom <= header.bottom;
@@ -124,7 +125,7 @@ try {
   });
   expect(header.every(Boolean)).toBe(true);
   await phone.screenshot({ path: 'artifacts/visual/upgrade-hero-mobile.png' });
-  await phone.locator('.menu-toggle').click();
+  await phone.locator('.site-header .menu-toggle').click();
   const toggle = phone.locator('.mobile-menu [data-motion-toggle]');
   await toggle.focus();
   await phone.keyboard.press('Tab');

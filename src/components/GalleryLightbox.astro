@@ -10,8 +10,30 @@
     <img src="" alt="" draggable="false" />
     <span class="media-watermark" aria-hidden="true">MELODY / PREVIEW</span>
   </div>
+  <nav class="lightbox-filmstrip" data-lightbox-filmstrip aria-label="Chọn khung hình" hidden></nav>
+  <details class="lightbox-info">
+    <summary>Thông tin khung hình <span aria-hidden="true">+</span></summary><div>
+      <p data-lightbox-info-text></p><a class="text-link" data-lightbox-project hidden
+        >Xem câu chuyện bộ ảnh ↗</a>
+    </div>
+  </details>
   <div class="lightbox-bottom">
     <p aria-live="polite"></p>
+    {
+      !Astro.locals.preview && (
+        <div>
+          <>
+            <button type="button" data-lightbox-moodboard aria-pressed="false">
+              Lưu vào ý tưởng
+            </button>
+            <span role="status" data-lightbox-moodboard-status />
+            <a class="lightbox-inquiry" href="/#contact" data-lightbox-inquiry>
+              Mình muốn chụp mood này ↗
+            </a>
+          </>
+        </div>
+      )
+    }
     <div class="lightbox-pagination">
       <button type="button" data-lightbox-previous aria-label="Ảnh trước">←</button>
       <span aria-live="polite"></span>

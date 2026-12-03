@@ -23,7 +23,7 @@ describe('PricingOverview', () => {
   it('shows all three packages without requiring interaction', () => {
     render(<PricingOverview />);
 
-    expect(screen.getByText('125K')).toBeInTheDocument();
+    expect(screen.getByText('150K')).toBeInTheDocument();
     expect(screen.getByText('500K')).toBeInTheDocument();
     expect(screen.getByText('800K')).toBeInTheDocument();
     expect(screen.getByText('600K')).toBeInTheDocument();

@@ -1,5 +1,17 @@
 # Melody Photography
 
+Client Portal v5 bổ sung brief/moodboard cùng chỉnh sửa, hồ sơ mong muốn, việc cần phản hồi, duyệt retouch mẫu, phê duyệt chi phí, hội thoại có tệp, người đồng hành bình chọn, chọn ảnh theo vòng, tài khoản nhiều booking và hàng đợi email. Áp dụng migration `202612010008_client_upgrade.sql`; xem phần **Client Portal v5** trong [PORTAL-SETUP.md](PORTAL-SETUP.md) để cấu hình OTP/SMTP và chạy `pnpm test:client-upgrade`. Đăng nhập bằng mã booking vẫn hoạt động khi email chưa được bật.
+
+Public refresh adds an independent floating navigation island, desktop navigation from 1024px, animated package selectors, public English routes under `/en/`, and a read-only Google Drive image source. See [OWNER-GUIDE.md](OWNER-GUIDE.md) for the folder structure and setup. Set server-only `MELODY_DRIVE_API_KEY` and `MELODY_DRIVE_ROOT_ID` to activate Drive; `MELODY_DRIVE_ROOT_RESOURCE_KEY` is optional for link-shared folders that require it. No database migration is needed for the new CMS translation and photo-description fields.
+
+`pnpm test:public-refresh` checks responsive navigation, the independent island, package selection, language-switch draft preservation, the English demo, motion preferences, and accessibility against the development server (`MELODY_VERIFY_URL` overrides the URL). `pnpm test` includes mocked Drive pagination, folder validation, resource keys, publication access, image decoding, and moodboard validation. Live Drive verification still requires the owner's folder and API configuration.
+
+Website đã mở rộng thành **promotion + client portal + admin portal**. Xem [PORTAL-SETUP.md](PORTAL-SETUP.md) để cấu hình Supabase/Vercel, chạy đầy đủ bằng database local, và sử dụng luồng booking → chọn ảnh → bàn giao. Hai portal ở `/client/` và `/admin/`; nội dung xuất bản được cập nhật từ admin.
+
+UI/UX v2 bổ sung form đặt chụp ba bước, trang câu chuyện bộ ảnh, chọn/so sánh ảnh với tự lưu và khôi phục khi mất mạng, bản duyệt retouch theo phiên bản có điểm ghi chú, dashboard việc cần làm, bảng tiến độ, tìm nhanh và CMS preview responsive. Database đã có dữ liệu cần áp dụng thêm migration `003`/`004`; local tự nâng cấp khi khởi động lại server. Xem hướng dẫn và bộ kiểm thử `pnpm test:experience` trong tài liệu trên.
+
+UI/UX v3 thêm bảng ý tưởng, bộ ảnh chủ lực, trước/sau, demo client, ảnh yêu thích, thẻ ngày chụp, bàn hậu kỳ, giao ảnh có quyền sử dụng theo từng phiên bản, hộp cần phản hồi và lịch sử CMS. Áp dụng thêm migration `005` trên Supabase; local tự nâng cấp sau khi khởi động lại. Kiểm tra bằng `pnpm test:journey`.
+
 Website **Dark Editorial** của Melody, gồm bảng giá FES / Studio / Outdoor, quy định và hướng
 dẫn đặt lịch. Project dùng Astro, React, Be Vietnam Pro và pnpm. Nền GhostFibers từ React Bits
 dùng OGL/WebGL2; nội dung được render sẵn, nền tải sau khi trang đã sẵn sàng.
@@ -15,8 +27,9 @@ Build production:
 
 ```bash
 pnpm build
-pnpm preview
 ```
+
+Build dùng Vercel server adapter. `pnpm preview` phục vụ đúng handler và asset đã build ở `http://127.0.0.1:4322`; có thể dùng thêm Vercel preview hoặc `vercel dev` để kiểm tra môi trường hosting.
 
 ## Logo và giao diện
 
@@ -26,7 +39,7 @@ logo hero thay đổi theo viewport. Khung hiển thị xử lý viền trống 
 Nếu thay logo bằng ảnh cắt sát, đổi `.brand-logo` về `left: 0; top: 0; width: 100%`.
 
 - Bố cục, responsive và giao diện đã hợp nhất: `src/styles/site.css`.
-- Màu, khoảng cách, bo góc và thời lượng: `src/styles/tokens.css`.
+- Màu, khoảng cách, bo góc, thời lượng và z-index: `src/styles/system/tokens.css` (hệ token chung cho promotion, client portal và Studio Desk; xem **Design system** trong DESIGN-NOTES.md). `pnpm tokens:check` chặn tăng số mã màu hex rời.
 - Khung ảnh, bảng so sánh, checklist và các component mới: `src/styles/components.css`.
 - Từng section: `src/components/sections/`; thứ tự trang: `src/pages/index.astro`.
 - Nền GhostFibers và cấu hình màu / hiệu năng: `src/components/backgrounds/`, `src/scripts/background.ts`.
@@ -100,8 +113,8 @@ pnpm photos:check
 - FAQ: `src/content/faq.ts`.
 - Liên hệ và điều hướng: `src/content/site.ts`.
 - Giới thiệu, phạm vi di chuyển, lịch nhận chụp, ngày hiệu lực quy định, phản hồi và câu chuyện dự án: `src/content/profile.ts`.
-- Giao diện hiện tại dùng `src/styles/tokens.css` và `site.css`. Theme Astryx trong `src/themes/`
-  được giữ cho component Astryx tùy chọn; trang hiện tại chỉ tải reset, không tải toàn bộ thư viện CSS.
+- Giao diện hiện tại dùng `src/styles/system/tokens.css` và `site.css`. Theme Astryx trong `src/themes/`
+  không được trang nào import (chỉ còn reset của `@astryxdesign/core`); tên `--color-*` của theme đó trùng với token mới, nên đừng tải nó cùng lúc.
 
 Outdoor: Solo **600K**, Couple **1.000K**, retouch thêm **25K/ảnh**. Số ảnh, thời lượng,
 cọc, chỉnh sửa và bàn giao tương tự Studio. Địa điểm, makeup, di chuyển và phát sinh tính
@@ -128,6 +141,12 @@ khi có ảnh khớp. Ảnh thật, feedback và case study vẫn đang chờ n�
 Xem [OWNER-GUIDE.md](OWNER-GUIDE.md) để cập nhật nội dung từng bước.
 
 ## Kiểm tra
+
+Studio Desk tại `/admin/` có bảng Hôm nay, Hộp việc và hồ sơ booking toàn trang.
+Giao diện dùng `src/styles/admin.css`, chỉ áp dụng cho workspace quản trị; không cần migration.
+`pnpm test:studio` kiểm tra hàng đợi, đối soát, điều hướng, bảo vệ form chưa lưu,
+5 kích thước màn hình và accessibility. Chạy với backend local riêng qua `MELODY_VERIFY_URL`
+(mặc định cổng 4340), `MELODY_ADMIN_EMAIL`, `MELODY_DEV_PASSWORD`; script tạo dữ liệu giả.
 
 ```bash
 pnpm test

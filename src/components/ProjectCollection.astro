@@ -1,0 +1,103 @@
+---
+interface Props {
+  all?: boolean;
+  limit?: number;
+  filters?: boolean;
+}
+const { all = false, limit = 6, filters = true } = Astro.props;
+const projects = Astro.locals.content?.projects || [];
+const featured = (Astro.locals.content?.featuredProjectIds || [])
+  .map((id) => projects.find((p) => p.id === id))
+  .filter((p): p is NonNullable<typeof p> => !!p);
+const ordered = all
+  ? [...featured, ...projects.filter((p) => !featured.some((f) => f.id === p.id))]
+  : (featured.length ? featured : projects).slice(0, limit);
+import MoodboardPick from './MoodboardPick.astro';
+const moods = [...new Set(ordered.map((p) => p.mood).filter(Boolean))];
+---
+
+{
+  projects.length > 0 && (
+    <div class="project-discovery" data-project-discovery>
+      {filters && (
+        <div class="project-moods" role="group" aria-label="Khám phá theo cảm xúc">
+          <button type="button" data-mood="" aria-pressed="true">
+            Tất cả câu chuyện
+          </button>
+          {moods.map((m) => (
+            <button type="button" data-mood={m} aria-pressed="false">
+              {m}
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="project-collection">
+        {ordered.map((p, index) => (
+          <article
+            class:list={[
+              'project-cover',
+              { 'is-large-cover': index % 5 === 0 },
+              { 'is-editorial-feature': featured.some((f) => f.id === p.id) },
+            ]}
+            data-project-mood={p.mood}
+            data-sample-item
+            data-sample-modes={JSON.stringify([p.recommended || p.category.toLowerCase()])}
+            data-sample-moods={JSON.stringify(p.mood ? [p.mood] : [])}
+          >
+            <a href={`/work/${p.slug}/`}>
+              <figure>
+                <div class="project-image-pair">
+                  <img
+                    src={p.cover}
+                    alt={p.title}
+                    style={`object-position:${p.focal.x}% ${p.focal.y}%;view-transition-name:project-${p.id}`}
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                  />
+                  {p.photos.find((photo) => photo.url !== p.cover) && (
+                    <img
+                      class="project-second-image"
+                      src={p.photos.find((photo) => photo.url !== p.cover)!.url}
+                      alt=""
+                      width="800"
+                      height="1000"
+                      loading="lazy"
+                    />
+                  )}
+                  <span class="project-image-badge technical-copy">
+                    {p.category} / {String(index + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <figcaption>
+                  <span>
+                    {p.category}
+                    {p.mood ? ` · ${p.mood}` : ''}
+                  </span>
+                  <h3>{p.title}</h3>
+                  <p>Khám phá câu chuyện & concept</p>
+                </figcaption>
+              </figure>
+            </a>
+            <MoodboardPick keyId={p.cover} url={p.cover} title={p.title} alt={p.title} />
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-project-discovery]').forEach((collection) => {
+    collection.querySelectorAll<HTMLButtonElement>('[data-mood]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const mood = button.dataset.mood;
+        collection
+          .querySelectorAll<HTMLButtonElement>('[data-mood]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        collection.querySelectorAll<HTMLElement>('[data-project-mood]').forEach((card) => {
+          card.hidden = !!mood && card.dataset.projectMood !== mood;
+        });
+      }),
+    );
+  });
+</script>

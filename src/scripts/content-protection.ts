@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 // Client-side protection is a deterrent, not DRM: anything delivered to a browser can be captured.
 export {};
 
@@ -25,7 +26,7 @@ document.addEventListener('contextmenu', (event) => {
   const target = event.target instanceof Element ? event.target : null;
   if (!target?.closest(protectedMediaSelector)) return;
   event.preventDefault();
-  announce('Đây là ảnh preview có bản quyền của Melody.');
+  announce(t('Đây là ảnh preview có bản quyền của Melody.'));
 });
 
 document.addEventListener('dragstart', (event) => {
@@ -40,5 +41,5 @@ document.addEventListener('copy', (event) => {
   const protectedNodes = document.querySelectorAll<HTMLElement>(protectedTextSelector);
   if (![...protectedNodes].some((node) => selection.containsNode(node, true))) return;
   event.preventDefault();
-  announce('Tiêu đề và từ khóa thương hiệu được bảo vệ khỏi sao chép.');
+  announce(t('Tiêu đề và từ khóa thương hiệu được bảo vệ khỏi sao chép.'));
 });

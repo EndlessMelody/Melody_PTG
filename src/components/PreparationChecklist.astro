@@ -1,5 +1,6 @@
 ---
-import { preparationTasks } from '../content/rules';
+import { preparationTasks as originalTasks } from '../content/rules';
+const preparationTasks = Astro.locals.content?.preparation || originalTasks;
 interface Props {
   id?: string;
 }

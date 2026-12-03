@@ -2,43 +2,67 @@
 import { site } from '../content/site';
 import { profile } from '../content/profile';
 import { publicOrigin } from '../lib/site-url';
+import { env } from '../lib/server/config';
+import { publicPath } from '../lib/i18n';
+import { translate } from '../lib/i18n-english';
 interface Props {
   title: string;
   description: string;
 }
 const { title, description } = Astro.props;
 const origin = publicOrigin();
-const canonical = origin ? new URL(Astro.url.pathname, origin).href : undefined;
+const language = Astro.locals.language || 'vi';
+const english = Astro.locals.content?.english;
+const viPath = publicPath(Astro.url.pathname);
+const canonical =
+  origin && !Astro.locals.preview ? new URL(Astro.url.pathname, origin).href : undefined;
 const image = origin ? new URL(profile.socialImage || site.logoPath, origin).href : undefined;
+let storageOrigin = '';
+try {
+  storageOrigin = new URL(env('SUPABASE_URL')).origin;
+} catch {}
 const policy = [
   "default-src 'self'",
   "base-uri 'self'",
   "connect-src 'self'" + (import.meta.env.DEV ? ' ws: wss:' : ''),
   "font-src 'self' data:",
-  "form-action 'none'",
-  "img-src 'self' data: blob:",
+  "form-action 'self'",
+  "frame-src 'self'",
+  "img-src 'self' data: blob:" + (storageOrigin ? ` ${storageOrigin}` : ''),
   "media-src 'self'",
   "object-src 'none'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "worker-src 'none'",
+  import.meta.env.DEV ? "worker-src 'self' blob:" : "worker-src 'none'",
 ].join('; ');
 ---
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#10121d" />
-<meta name="description" content={description} />
+<meta name="description" content={translate(description, language, english)} />
+{Astro.locals.preview && <meta name="robots" content="noindex,nofollow" />}
 <meta name="color-scheme" content="dark light" />
 <meta http-equiv="Content-Security-Policy" content={policy} />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<link rel="icon" type="image/svg+xml" href="/favicon.png" />
+<link rel="icon" type="image/png" href="/favicon.png" />
 {canonical && <link rel="canonical" href={canonical} />}
+{
+  origin && !Astro.locals.preview && (
+    <>
+      <>
+        <link rel="alternate" hreflang="vi" href={new URL(viPath, origin).href} />
+        <link rel="alternate" hreflang="en" href={new URL('/en' + viPath, origin).href} />
+        <link rel="alternate" hreflang="x-default" href={new URL(viPath, origin).href} />
+      </>
+    </>
+  )
+}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={site.name} />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:locale" content="vi_VN" />
+<meta property="og:title" content={translate(title, language, english)} />
+<meta property="og:description" content={translate(description, language, english)} />
+<meta property="og:locale" content={language === 'en' ? 'en_US' : 'vi_VN'} />
 {canonical && <meta property="og:url" content={canonical} />}
 {
   image && (

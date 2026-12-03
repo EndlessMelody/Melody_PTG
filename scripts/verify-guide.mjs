@@ -56,9 +56,10 @@ try {
         .poll(() =>
           page.locator('#protocol [data-sticky-panel]').evaluate((el) => {
             const rect = el.getBoundingClientRect();
-            const headerBottom = document
-              .querySelector('.site-header')
-              .getBoundingClientRect().bottom;
+            const headerBottom = Math.max(
+              68,
+              document.querySelector('.site-header').getBoundingClientRect().bottom,
+            );
             return Math.abs(rect.top + rect.height / 2 - (innerHeight + headerBottom) / 2);
           }),
         )
@@ -88,7 +89,7 @@ try {
     await expect(page.locator('#booking-message')).toHaveValue(/600K/);
     await page.getByLabel('Số người', { exact: true }).selectOption('1');
     await expect(page.locator('#booking-message')).toHaveValue(/1\.000K/);
-    await page.locator('.brief-options > summary').click();
+    await page.locator('[data-brief-next]').click();
     await page.locator('#booking-concept').fill('Một concept ngoài trời');
     await page.locator('#booking-date').fill('Cuối tuần, buổi chiều');
     await expect(page.locator('#booking-message')).toHaveValue(/Một concept ngoài trời/);
@@ -116,22 +117,26 @@ try {
         return field.selectionEnd - field.selectionStart;
       }),
     ).toBeGreaterThan(50);
+    await page.locator('[data-booking-close]').click();
 
     if (width === 390) {
-      await page.getByRole('button', { name: 'Mở menu' }).click();
+      await page.locator('.site-header').getByRole('button', { name: 'Mở menu' }).click();
       await expect(page.locator('[data-menu-close]')).toBeFocused();
-      await page.locator('.mobile-menu nav a').last().focus();
+      const lastMenuControl = page
+        .locator('.mobile-menu button:not(:disabled):not([hidden]), .mobile-menu a[href]')
+        .last();
+      await lastMenuControl.focus();
       await page.keyboard.press('Tab');
       await expect(page.locator('[data-menu-close]')).toBeFocused();
       await page.keyboard.press('Shift+Tab');
-      await expect(page.locator('.mobile-menu nav a').last()).toBeFocused();
+      await expect(lastMenuControl).toBeFocused();
       await page.keyboard.press('Escape');
-      await expect(page.locator('.menu-toggle')).toBeFocused();
-      await page.locator('.menu-toggle').click();
-      await page.locator('.mobile-menu a[href="#about"]').click();
+      await expect(page.locator('.site-header .menu-toggle')).toBeFocused();
+      await page.locator('.site-header .menu-toggle').click();
+      await page.locator('.mobile-menu a[href="#process"]').click();
       await expect(page.locator('#mobile-menu')).not.toHaveAttribute('open', '');
-      await expect(page.locator('#about')).toBeFocused();
-      await expect(page).toHaveURL(/#about$/);
+      await expect(page.locator('#process')).toBeFocused();
+      await expect(page).toHaveURL(/#process$/);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
       false,

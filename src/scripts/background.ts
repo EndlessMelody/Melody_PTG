@@ -1,6 +1,9 @@
 // Load the decorative React island after the static page is ready.
 import { motionPreference } from './motion-preference';
 const mount = document.getElementById('ghost-background');
+const photoHero =
+  !!document.querySelector('.hero-scene.has-photo') ||
+  document.body.classList.contains('editorial-surface');
 async function mountBackground() {
   if (!mount) return;
   try {
@@ -38,10 +41,10 @@ async function mountBackground() {
         createElement(GhostFibers, {
           lineColor: '#140E35',
           glowColor: '#3437A0',
-          brightness: 2,
-          glowIntensity: 1.6,
+          brightness: photoHero ? 1.4 : 2,
+          glowIntensity: photoHero ? 1.1 : 1.6,
           blueBoost: 1.25,
-          speed: 0.2,
+          speed: photoHero ? 0.14 : 0.2,
           scale: 2,
           rotation: 65,
           rotationSpeed: 0.25,

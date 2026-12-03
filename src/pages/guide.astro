@@ -1,20 +1,21 @@
 ---
+import '../styles/system/tokens.css';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '../styles/guide.css';
 import PageHead from '../components/PageHead.astro';
 import { site, workflow, workflowResponsibilities } from '../content/site';
-import { pricing } from '../content/pricing';
-import { preparationTasks, essentials, ruleGroups } from '../content/rules';
-import { faqs } from '../content/faq';
+import { defaultContent } from '../lib/portal/defaults';
 import { profile } from '../content/profile';
+const content = Astro.locals.content || defaultContent();
+const { pricing, essentials, rules: ruleGroups, faqs, preparation: preparationTasks } = content;
 const policyDate = profile.policyEffectiveDate
   ? new Date(`${profile.policyEffectiveDate}T00:00:00`).toLocaleDateString('vi-VN')
   : undefined;
 ---
 
 <!doctype html>
-<html lang="vi">
+<html lang={Astro.locals.language || 'vi'} data-area="promotion">
   <head
     ><PageHead
       title="Hướng dẫn buổi chụp — Melody"
@@ -25,10 +26,13 @@ const policyDate = profile.policyEffectiveDate
     <a class="guide-skip" href="#guide-content">Đến nội dung</a>
     <header class="guide-header">
       <a href="/" aria-label="Về trang Melody"
-        ><img src="/favicon.svg" alt="" width="36" height="36" /><strong>Melody</strong><span
+        ><img src="/favicon.png" alt="" width="36" height="36" /><strong>Melody</strong><span
           >Session guide</span
         ></a
       ><button type="button" data-print-guide hidden>In / Lưu PDF ↗</button>
+      <a data-language-switch href={Astro.locals.language === 'en' ? '/guide/' : '/en/guide/'}
+        >{Astro.locals.language === 'en' ? 'VI' : 'EN'}</a
+      >
     </header>
     <main id="guide-content">
       <div class="guide-cover">

@@ -1,0 +1,74 @@
+---
+import GalleryLightbox from './GalleryLightbox.astro';
+const used = new Set(
+  (Astro.locals.content?.projects || []).flatMap((p) => [
+    p.cover,
+    ...p.photos.map((i) => i.url),
+    ...p.comparisons.flatMap((pair) => [pair.before, pair.after]),
+  ]),
+);
+const photos = (Astro.locals.content?.portfolio || []).filter((p) => !used.has(p.url));
+const categories = [...new Set(photos.map((p) => p.category))];
+---
+
+{
+  photos.length ? (
+    <div class="portfolio-collection" data-reveal>
+      {categories.length > 1 && (
+        <div class="gallery-toolbar" hidden>
+          <>
+            <div class="gallery-filters" role="group" aria-label="Lọc ảnh theo thể loại">
+              <button type="button" data-filter="all" aria-pressed="true">
+                Tất cả
+              </button>
+              {categories.map((c) => (
+                <button type="button" data-filter={c} aria-pressed="false">
+                  {c}
+                </button>
+              ))}
+            </div>
+            <span class="gallery-count technical-copy" aria-live="polite">
+              {photos.length} khung hình
+            </span>
+          </>
+        </div>
+      )}
+      <>
+        <div
+          class="gallery-grid"
+          role="region"
+          aria-label="Ảnh portfolio — cuộn ngang để xem thêm"
+          tabindex="0"
+        >
+          {photos.map((p, i) => (
+            <button
+              type="button"
+              class:list={['gallery-card', { 'is-featured': i === 0 }]}
+              data-gallery-index={i}
+              data-moodboard-key={p.url}
+              data-moodboard-url={p.url}
+              data-moodboard-title={p.title}
+              data-category={p.category}
+              data-gallery-caption={`${p.title} / ${p.category}${p.credit ? ` · ${p.credit}` : ''}`}
+              aria-label={`Mở ${p.alt}`}
+            >
+              <>
+                <img src={p.url} alt={p.alt} width="880" height="1100" loading="lazy" />
+                <span class="gallery-overlay">
+                  <strong>{p.title}</strong>
+                  {p.credit && <span class="photo-credit">{p.credit}</span>}
+                </span>
+              </>
+            </button>
+          ))}
+        </div>
+        <p class="gallery-hint technical-copy">Chọn một khung hình để xem lớn</p>
+      </>
+    </div>
+  ) : (
+    <p class="gallery-hint">
+      Các khung hình đang được kể trong những bộ ảnh ở trên. Chọn “Theo bộ ảnh” để khám phá câu
+      chuyện.
+    </p>
+  )
+}<GalleryLightbox />

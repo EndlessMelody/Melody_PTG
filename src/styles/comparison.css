@@ -1,0 +1,110 @@
+.image-comparison {
+  min-width: 0;
+  width: 100%;
+  color: inherit;
+}
+.comparison-labels,
+.comparison-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.comparison-labels {
+  font-size: 0.875rem;
+  margin-bottom: 10px;
+  color: #cdc6e3;
+}
+.comparison-canvas {
+  position: relative;
+  overflow: hidden;
+  background: #10121d;
+  border-radius: 12px;
+}
+.comparison-canvas img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.comparison-canvas .comparison-overlay {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
+}
+.comparison-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--mel-white);
+  pointer-events: none;
+  box-shadow: 0 0 8px var(--mel-black);
+}
+.comparison-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.comparison-pair figure {
+  margin: 0;
+  min-width: 0;
+}
+.comparison-pair img {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.comparison-pair figcaption {
+  font-size: 0.875rem;
+  padding: 8px 0;
+}
+.comparison-range {
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  margin: 16px 0;
+}
+.comparison-range input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: #cab3ff;
+}
+.comparison-actions button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #625776;
+  border-radius: 8px;
+  color: #f5f0ff;
+  background: #262131;
+  font: inherit;
+  cursor: pointer;
+}
+.comparison-actions button:focus-visible,
+.comparison-range input:focus-visible {
+  outline: 3px solid #dbc8ff;
+  outline-offset: 3px;
+}
+.comparison-hint,
+.comparison-note {
+  line-height: 1.7;
+  font-size: 0.875rem;
+  margin: 12px 0;
+  white-space: pre-wrap;
+}
+.comparison-hint {
+  color: #b8b2c8;
+}
+@media (max-width: 600px) {
+  .comparison-pair {
+    gap: 8px;
+  }
+  .comparison-actions {
+    gap: 8px;
+  }
+  .comparison-actions button {
+    flex: 1;
+  }
+}

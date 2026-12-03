@@ -1,5 +1,6 @@
 ---
-import { ruleGroups } from '../content/rules';
+import { ruleGroups as originalGroups } from '../content/rules';
+const ruleGroups = Astro.locals.content?.rules || originalGroups;
 const labels = ['Giữ lịch', 'Chuẩn bị', 'Buổi chụp', 'Retouch', 'Bàn giao'];
 ---
 

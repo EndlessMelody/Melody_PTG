@@ -34,9 +34,11 @@ try {
     await page.locator('.pricing-comparison > summary').click();
     await page.locator('.brief-options > summary').click();
     await page.locator('.brief-preview > summary').click();
+    await page.locator('[data-brief-next]').click();
+    await page.locator('[data-brief-next]').click();
     await audit('expanded guide and booking fields');
     if (width === 390) {
-      await page.locator('.menu-toggle').click();
+      await page.locator('.site-header .menu-toggle').click();
       await audit('mobile menu');
       await page.keyboard.press('Escape');
     }

@@ -2,6 +2,8 @@ allowBuilds:
   '@astryxdesign/cli': true
   '@astryxdesign/core': true
   esbuild: true
+# Avoid symlink creation during Vercel packaging on Windows.
+nodeLinker: hoisted
 minimumReleaseAgeExclude:
   - '@astryxdesign/core@0.5.4'
   - '@astryxdesign/theme-neutral@0.5.4'

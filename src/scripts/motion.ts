@@ -41,8 +41,15 @@ function updateFrame() {
     currentSection = chapter.id;
     const label = document.querySelector('[data-current-section]');
     if (label) label.textContent = chapter.dataset.sectionLabel ?? 'Melody';
+    document.dispatchEvent(
+      new CustomEvent('melody:section-change', {
+        detail: chapter.dataset.sectionLabel ?? 'Melody',
+      }),
+    );
     navLinks.forEach((link) => {
-      if (link.hash === `#${currentSection}`) link.setAttribute('aria-current', 'location');
+      if (link.getAttribute('aria-current') === 'page') return;
+      if (link.pathname === location.pathname && link.hash === `#${currentSection}`)
+        link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
   }

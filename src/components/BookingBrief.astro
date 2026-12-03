@@ -1,83 +1,178 @@
 ---
-import { pricing } from '../content/pricing';
+import { pricing as originalPricing } from '../content/pricing';
+import { defaultContent } from '../lib/portal/defaults';
+const content = Astro.locals.content || defaultContent();
+const pricing = content.pricing || originalPricing;
 ---
 
-<div class="booking-brief" data-booking-brief>
-  <div class="brief-fields" data-brief-fields hidden>
-    <div class="brief-field">
-      <label for="booking-mode">Không gian chụp</label>
-      <select id="booking-mode" name="shoot-mode">
-        <option value="">Mình cần tư vấn</option>
-        {
-          Object.entries(pricing).map(([mode, group]) => (
-            <option value={mode}>{group.label}</option>
-          ))
-        }
-      </select>
-    </div>
-    <div class="brief-field">
-      <label for="booking-people">Số người</label>
-      <select id="booking-people" name="people">
-        <option value="0">Solo / Đơn</option>
-        <option value="1">Couple / Đôi</option>
-      </select>
-    </div>
-    <details class="brief-options">
-      <summary>Thêm concept & ngày dự kiến <span aria-hidden="true">+</span></summary>
-      <div class="brief-options-grid">
+<form
+  method="post"
+  novalidate
+  class="booking-brief"
+  data-booking-brief
+  data-pricing={JSON.stringify(pricing)}
+  data-catalog={JSON.stringify(content.catalog)}
+>
+  <nav class="brief-steps" aria-label="Các bước gửi yêu cầu" data-brief-steps hidden>
+    <button type="button" data-step-link="0" aria-current="step">Gói chụp</button><button
+      type="button"
+      data-step-link="1">Ý tưởng</button
+    ><button type="button" data-step-link="2">Liên hệ</button>
+  </nav>
+  <div data-brief-fields hidden>
+    <section data-brief-step="0" aria-labelledby="brief-package-title">
+      <h3 id="brief-package-title" tabindex="-1">Chọn không gian cho buổi chụp</h3>
+      <div class="brief-fields">
+        <div class="brief-field">
+          <label for="booking-mode">Không gian chụp</label><select
+            id="booking-mode"
+            name="shoot-mode"
+            ><option value="">Mình cần tư vấn</option>{
+              Object.entries(pricing).map(([mode, group]) => (
+                <option value={mode}>{group.label}</option>
+              ))
+            }</select
+          >
+        </div>
+        <div class="brief-field">
+          <label for="booking-people">Số người</label><select id="booking-people" name="people"
+            ><option value="0">Solo / Đơn</option><option value="1">Couple / Đôi</option></select
+          >
+        </div>
+      </div>
+      <details class="brief-options">
+        <summary>Giúp mình chọn gói phù hợp</summary><p>
+          Bạn hình dung buổi chụp ở đâu? Có thể đổi lựa chọn sau khi trao đổi.
+        </p><div class="brief-helper">
+          <button type="button" data-recommend="fes">Sự kiện / booth</button><button
+            type="button"
+            data-recommend="studio">Không gian trong nhà, ánh sáng kiểm soát</button
+          ><button type="button" data-recommend="outdoor">Ngoài trời, ánh sáng tự nhiên</button
+          ><button type="button" data-recommend="">Chưa rõ, mình cần tư vấn</button>
+        </div>
+      </details>
+    </section>
+    <section data-brief-step="1" hidden aria-labelledby="brief-concept-title">
+      <h3 id="brief-concept-title" tabindex="-1">Kể Melody nghe ý tưởng của bạn</h3><p>
+        Có thể để trống những điều bạn chưa chắc.
+      </p>
+      <div class="brief-fields">
         <div class="brief-field brief-field--wide">
-          <label for="booking-concept">Nhân vật / concept <span>(tùy chọn)</span></label>
-          <input
+          <label for="booking-concept">Nhân vật / concept <span>(tùy chọn)</span></label><input
             id="booking-concept"
             name="concept"
             maxlength="180"
-            placeholder="Nhân vật và ý tưởng bạn muốn chụp"
+            placeholder="Nhân vật và cảm xúc bạn muốn thể hiện"
             autocomplete="off"
           />
         </div>
-        <div class="brief-field brief-field--wide">
-          <label for="booking-date">Ngày dự kiến <span>(tùy chọn)</span></label>
-          <input
+        <div class="brief-field">
+          <label for="booking-date">Ngày dự kiến <span>(tùy chọn)</span></label><input
             id="booking-date"
             name="shoot-date"
             maxlength="100"
-            placeholder="Ví dụ: cuối tuần 20/09, buổi chiều"
+            placeholder="Ví dụ: cuối tuần, buổi chiều"
+            autocomplete="off"
+          />
+        </div>
+        <div class="brief-field">
+          <label for="booking-location">Địa điểm <span>(tùy chọn)</span></label><input
+            id="booking-location"
+            name="location"
+            maxlength="140"
+            placeholder="Studio / sự kiện / địa điểm tại TP. HCM"
             autocomplete="off"
           />
         </div>
         <div class="brief-field brief-field--wide">
-          <label for="booking-location">Địa điểm <span>(tùy chọn)</span></label>
-          <input
-            id="booking-location"
-            name="location"
-            maxlength="140"
-            placeholder="Studio, sự kiện hoặc địa điểm tại TP. HCM"
+          <label for="booking-reference">Link reference <span>(tùy chọn)</span></label><input
+            id="booking-reference"
+            name="reference"
+            type="url"
+            placeholder="https://…"
+            maxlength="2000"
+          />
+        </div>
+      </div>
+    </section>
+    <section data-brief-step="2" hidden aria-labelledby="brief-contact-title" data-direct-request>
+      <h3 id="brief-contact-title" tabindex="-1">Melody liên hệ với bạn qua đâu?</h3>
+      <div class="brief-fields">
+        <div class="brief-field">
+          <label for="booking-name">Tên bạn</label><input
+            id="booking-name"
+            name="client-name"
+            autocomplete="name"
+            maxlength="180"
+            required
+          />
+        </div>
+        <div class="brief-field">
+          <label for="booking-channel">Kênh Melody có thể liên hệ</label><select
+            id="booking-channel"
+            name="channel"
+            ><option value="facebook">Facebook</option><option value="instagram">Instagram</option
+            ><option value="zalo">Zalo</option><option value="email">Email</option><option
+              value="phone">Điện thoại</option
+            ></select
+          >
+        </div>
+        <div class="brief-field brief-field--wide">
+          <label for="booking-contact">Link trang cá nhân / email / số điện thoại</label><input
+            id="booking-contact"
+            name="client-contact"
+            maxlength="300"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <div class="brief-trap" aria-hidden="true">
+          <label for="booking-website">Website</label><input
+            id="booking-website"
+            name="website"
+            tabindex="-1"
             autocomplete="off"
           />
         </div>
       </div>
-    </details>
+      <div class="brief-review" data-brief-review></div>
+      <p id="brief-privacy" class="brief-privacy">
+        Khi gửi, thông tin được chuyển cho Melody để tư vấn. Yêu cầu chưa giữ lịch; Melody sẽ liên
+        hệ, thống nhất chi phí và gửi mã portal sau khi tiếp nhận.
+      </p>
+    </section>
   </div>
   <p class="brief-estimate" data-brief-estimate>Chọn không gian để xem giá gói dự kiến.</p>
+  <div class="brief-wizard-actions" data-wizard-actions hidden>
+    <button class="button button--outline" type="button" data-brief-back hidden>Quay lại</button
+    ><button class="button button--primary" type="button" data-brief-next
+      >Tiếp tục với ý tưởng</button
+    ><button class="button button--primary brief-send" type="submit" data-send-request hidden
+      >Gửi yêu cầu đặt chụp</button
+    >
+  </div>
+  <p class="brief-request-status" role="status" aria-live="polite" data-request-status></p>
   <details class="brief-preview">
-    <summary>Xem trước tin nhắn <span aria-hidden="true">+</span></summary>
-    <label class="brief-message-label" for="booking-message">Tin nhắn của bạn</label>
-    <textarea
+    <summary>Xem trước tin nhắn để gửi qua mạng xã hội</summary><label
+      class="brief-message-label"
+      for="booking-message">Tin nhắn của bạn</label
+    ><textarea
       id="booking-message"
-      rows="6"
+      rows="7"
       readonly
       spellcheck="false"
       aria-describedby="brief-privacy"
-      >Chào Melody, mình muốn trao đổi về một buổi chụp. Gói chụp: mình cần tư vấn. Nhân vật /
-      concept: mình sẽ gửi thêm. Ngày dự kiến: mình sẽ trao đổi thêm. Mình sẽ gửi kèm ảnh tham khảo.
-      Melody tư vấn giúp mình lịch và tổng chi phí nhé!</textarea
+      >Chào Melody, mình muốn trao đổi về một buổi chụp. Melody tư vấn giúp mình concept, lịch và
+      tổng chi phí nhé!</textarea
     >
   </details>
-  <button class="button button--outline brief-copy" type="button" data-copy-brief hidden>
-    Sao chép tin nhắn <span aria-hidden="true">⧉</span>
-  </button>
-  <p class="brief-status" role="status" aria-live="polite" data-brief-status></p>
-  <p id="brief-privacy" class="brief-privacy">
-    Thông tin chỉ dùng để soạn tin trên trang này. Bạn tự gửi cho Melody qua kênh bên dưới.
-  </p>
-</div>
+  <button class="button button--outline brief-copy" type="button" data-copy-brief hidden
+    >Sao chép tin nhắn</button
+  ><p class="brief-status" role="status" aria-live="polite" data-brief-status></p>
+  <noscript
+    ><p>
+      Bạn hãy nhắn Melody qua các kênh bên dưới để được tư vấn concept, báo giá và lịch chụp. Bảng
+      giá và hướng dẫn vẫn xem được khi JavaScript tắt.
+    </p></noscript
+  >
+</form>

@@ -6,3 +6,8 @@ dist/
 playwright-report/
 test-results/
 artifacts/
+.melody-local/
+.env
+.env.*
+!.env.example
+.vercel/

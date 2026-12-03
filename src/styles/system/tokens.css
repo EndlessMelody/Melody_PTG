@@ -1,0 +1,290 @@
+/*
+ * Melody design system — the single source for colour, type, space, radius, motion and elevation.
+ *
+ * Three tiers:
+ *   1. Primitives  (--mel-*)    raw palette values; never themed, never used for meaning.
+ *   2. Semantic    (--color-*)  what a colour is for; every area defines the same names.
+ *   3. Areas       promotion (:root, default) · portal (html[data-area='portal']) ·
+ *                  studio (body.studio-admin, a sub-theme of portal).
+ *
+ * Components use semantic tokens first, primitives only for decoration that has no role
+ * (glows, illustrations). Translucent variants are derived, not new hex values:
+ *   color-mix(in srgb, var(--color-accent) 8%, transparent)
+ *
+ * Legacy names (--void, --white, --p-bg, --text-primary …) are aliases kept so existing
+ * selectors keep working; migrate them to --color-* as each area is refactored.
+ * Everything here sits in @layer tokens, so any unlayered local override still wins.
+ * `pnpm tokens:check` keeps the number of raw colour literals from growing.
+ */
+@layer reset, tokens, base, components;
+
+@layer tokens {
+  :root {
+    /* ── Primitives: palette ───────────────────────────────────────────── */
+    --mel-black: #000;
+    --mel-white: #fff;
+
+    /* Promotion neutrals: warm graphite */
+    --mel-graphite-950: #101214;
+    --mel-graphite-900: #171a1e;
+    --mel-graphite-850: #1d2228;
+    --mel-graphite-700: #33383e;
+    --mel-graphite-300: #b0b5bc;
+    --mel-graphite-50: #f0efeb;
+
+    /* Portal neutrals: navy */
+    --mel-navy-975: #0c0e15;
+    --mel-navy-950: #10121c;
+    --mel-navy-900: #181c2a;
+    --mel-navy-300: #a6adc3;
+    --mel-navy-50: #eeeef6;
+
+    /* Studio neutrals: slate */
+    --mel-slate-950: #10131b;
+    --mel-slate-925: #171d2a;
+    --mel-slate-900: #181e2a;
+    --mel-slate-800: #1f2a3d;
+    --mel-slate-700: #2a3446;
+    --mel-slate-300: #a6b0c3;
+    --mel-slate-50: #f3f4f8;
+
+    /* Cool text greys shared by promotion surfaces */
+    --mel-mist-50: #f0f1f7;
+    --mel-mist-200: #bdc5d5;
+    --mel-mist-250: #b8bece;
+
+    /* Brand accents */
+    --mel-periwinkle-200: #c4d2ff;
+    --mel-periwinkle-300: #b9c7f0;
+    --mel-periwinkle-400: #aab9db;
+    --mel-blue-500: #458ff4;
+    --mel-lavender-200: #e2d9ff;
+    --mel-lavender-300: #c4b5fd;
+    --mel-lavender-350: #c1b6ff;
+
+    /* Status */
+    --mel-mint-300: #a6dfcb;
+    --mel-mint-400: #86d6bd;
+    --mel-rose-300: #ffb2be;
+    --mel-rose-400: #f29aa8;
+
+    /* ── Primitives: scales (shared by every area) ─────────────────────── */
+    --font-body: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+
+    --space-2xs: 4px;
+    --space-xs: 6px;
+    --space-sm: 12px;
+    --space-md: 20px;
+    --space-lg: 32px;
+    --space-xl: 48px;
+
+    --radius-control: 6px;
+    --radius-card: 12px;
+    --radius-panel: 16px;
+    --radius-pill: 999px;
+
+    --duration-press: 120ms;
+    --duration-fast: 160ms;
+    --duration-select: 240ms;
+    --duration-panel: 280ms;
+    --duration-reveal: 420ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --z-base: 0;
+    --z-sticky: 20;
+    --z-header: 40;
+    --z-drawer: 60;
+    --z-dialog: 80;
+    --z-toast: 100;
+
+    --target-min: 44px;
+
+    /* ── Semantic: promotion (default area) ────────────────────────────── */
+    --color-canvas: var(--mel-graphite-950);
+    --color-surface: var(--mel-graphite-900);
+    --color-surface-2: var(--mel-graphite-850);
+    --color-surface-raised: var(--mel-slate-800);
+    --color-surface-glass: linear-gradient(135deg, #20283ee8, #141b2bea);
+    --color-border: var(--mel-graphite-700);
+    --color-border-soft: #a1b7d42b;
+    --color-border-strong: #b8caff65;
+    --color-text: var(--mel-graphite-50);
+    --color-text-strong: var(--mel-mist-50);
+    --color-text-muted: var(--mel-graphite-300);
+    --color-text-soft: var(--mel-mist-200);
+    --color-accent: var(--mel-periwinkle-200);
+    --color-accent-strong: var(--mel-blue-500);
+    --color-accent-hover: color-mix(in srgb, var(--color-accent) 80%, var(--mel-white));
+    --color-overlay: var(--mel-white); /* base for translucent fills on dark surfaces */
+    --color-on-accent: #19132e;
+    --color-success: var(--mel-mint-400);
+    --color-warning: #e0c89c;
+    --color-danger: var(--mel-rose-300);
+    --focus-ring: 0 0 0 3px #adc4ff40;
+
+    /* Legacy promotion aliases */
+    --void: var(--color-canvas);
+    --panel: var(--color-surface);
+    --panel-2: var(--color-surface-2);
+    --white: var(--color-text);
+    --muted: var(--color-text-muted);
+    --line: var(--color-border);
+    --blue: var(--color-accent);
+    --blue-hot: var(--color-accent-strong);
+    --surface-glass: var(--color-surface-glass);
+    --surface-raised: var(--color-surface-raised);
+    --border-soft: var(--color-border-soft);
+    --border-strong: var(--color-border-strong);
+    --text-primary: var(--color-text-strong);
+    --text-secondary: var(--color-text-soft);
+    --accent: var(--color-accent);
+    --body: var(--font-body);
+    --motion-press: var(--duration-press);
+    --motion-select: var(--duration-select);
+    --motion-panel: var(--duration-panel);
+    --ease-settle: var(--ease-out);
+  }
+
+  /* ── Semantic: client portal (also the base under Studio Desk) ─────── */
+  [data-area='portal'] {
+    --color-canvas: var(--mel-navy-950);
+    --color-surface: var(--mel-navy-900);
+    --color-border: color-mix(in srgb, var(--mel-white) 7.06%, transparent);
+    --color-text: var(--mel-navy-50);
+    --color-text-muted: var(--mel-navy-300);
+    --color-accent: var(--mel-lavender-350);
+    --color-accent-hover: #d0c7ff;
+    --color-on-accent: #19132e;
+    --color-success: var(--mel-mint-300);
+    --color-warning: #e0c89c;
+    --color-danger: var(--mel-rose-300);
+
+    /* Component tokens (see system/components.css) */
+    --focus-color: #b9aaff;
+    --focus-width: 3px;
+    --focus-offset: 4px;
+    --card-bg: linear-gradient(120deg, #1a1e2d, #171b28);
+    --field-label-fg: #d0d3e2;
+    --field-margin: 0 0 17px;
+    --notice-border: #b8a9ff27;
+    --notice-bg: #b8a9ff08;
+    --notice-fg: #d1c9f0;
+    --notice-margin: 12px 0;
+    /* Success notices keep the lavender frame; only the text turns green. */
+    --notice-success-border: #b8a9ff27;
+    --notice-success-bg: #b8a9ff08;
+    /* Margins instead of gap: the title keeps its 9px even with no body text. */
+    --empty-gap: 0;
+    --empty-mark-margin: 0 0 18px;
+    --empty-title-margin: 0 0 9px;
+    --empty-title-fg: #c5c7d6;
+    --empty-mark-fg: #998cc460;
+    --empty-body-margin: 0 0 16px;
+    /* Portal danger actions are quiet buttons with red text. */
+    --button-danger-bg: color-mix(in srgb, var(--color-overlay) 2.35%, transparent);
+    --button-danger-bg-hover: color-mix(in srgb, var(--color-overlay) 5.1%, transparent);
+    --button-danger-border: color-mix(in srgb, var(--color-overlay) 12.55%, transparent);
+    --badge-fg: #c9c8d5;
+    /* 4px 9px plus the 1px transparent border matches the old p-badge's 5px 10px. */
+    --badge-padding: 4px 9px;
+    --badge-font-size: 0.875rem;
+    --badge-warning-bg: #d9af6f10;
+    --badge-accent-fg: #c9bbff;
+    --badge-accent-bg: #b5a1ff14;
+    --badge-danger-fg: #edb4c1;
+    --badge-danger-bg: #ee98b010;
+
+    --p-bg: var(--color-canvas);
+    --p-panel: var(--color-surface);
+    --p-border: var(--color-border);
+    --p-muted: var(--color-text-muted);
+    --p-text: var(--color-text);
+    --p-accent: var(--color-accent);
+    --p-green: var(--color-success);
+    --p-red: var(--color-danger);
+  }
+
+  /* ── Semantic: Studio Desk (owner workspace) ──────────────────────── */
+  .studio-admin {
+    --color-canvas: var(--mel-slate-950);
+    --color-surface: var(--mel-slate-900);
+    --color-border: var(--mel-slate-700);
+    --color-text: var(--mel-slate-50);
+    --color-text-muted: var(--mel-slate-300);
+    --color-accent: var(--mel-lavender-300);
+    --color-accent-hover: #d1c5ff;
+    --color-on-accent: #1b1729;
+    --color-success: var(--mel-mint-400);
+    --color-warning: #edd39f;
+    --color-danger: var(--mel-rose-400);
+
+    /* Component tokens (see system/components.css) */
+    --focus-color: #d0c3ff;
+    --eyebrow-fg: #b4a5e1;
+    /* Studio keeps 44px buttons on phones; the portal raises its own to 48px. */
+    --button-height: var(--target-min);
+    --button-pad-inline: 16px;
+    --button-font-size: 13px;
+    --button-weight: 500;
+    --button-border: var(--color-accent);
+    --button-border-hover: var(--color-accent-hover);
+    --button-press-shift: 1px;
+    --button-transition: background-color 140ms, border-color 140ms, color 140ms, translate 120ms;
+    --button-quiet-bg: #202838;
+    --button-quiet-bg-hover: #2b3547;
+    --button-quiet-border: #46536c;
+    --button-quiet-border-hover: #66738b;
+    --button-quiet-fg: #d9deeb;
+    --button-quiet-fg-hover: var(--color-text);
+    --button-quiet-weight: 500;
+    --button-danger-bg: #422631;
+    --button-danger-bg-hover: #522f3c;
+    --button-danger-border: #8f5260;
+    --card-bg: var(--color-surface);
+    --card-radius: 14px;
+    --card-padding: 24px;
+    --card-shadow: 0 4px 12px color-mix(in srgb, var(--mel-black) 3.92%, transparent);
+    --badge-height: 25px;
+    --badge-padding: 3px 9px;
+    --badge-border: #4e5b73;
+    --badge-bg: #283247;
+    --badge-fg: #c6d0e3;
+    --badge-font-size: 10px;
+    --badge-success-fg: #a5e5d0;
+    --badge-success-bg: #153831;
+    --badge-success-border: #386b5c;
+    --badge-warning-fg: #edd39f;
+    --badge-warning-bg: #382e20;
+    --badge-warning-border: #77613d;
+    --badge-accent-fg: #dfd2ff;
+    --badge-accent-bg: #322940;
+    --badge-accent-border: #67547f;
+    --badge-danger-fg: #ffb6c1;
+    --badge-danger-bg: #3d2530;
+    --badge-danger-border: #885063;
+    --field-gap: 7px;
+    --field-font-size: 13px;
+    --field-label-fg: #d0d7e5;
+    --notice-border: #5c567d;
+    --notice-bg: #262638;
+    --notice-fg: #ddd4f6;
+    --notice-font-size: 12px;
+    --notice-error-border: #885063;
+    --notice-error-bg: #3d2530;
+    --notice-error-fg: #ffd2db;
+    --notice-success-border: #5c567d;
+    --notice-success-bg: #262638;
+    --notice-success-fg: #ddd4f6;
+    --dialog-bg: #171d2af5;
+    --dialog-border: #6c66845c;
+
+    --p-bg: var(--color-canvas);
+    --p-panel: var(--color-surface);
+    --p-border: var(--color-border);
+    --p-muted: var(--color-text-muted);
+    --p-text: var(--color-text);
+    --p-accent: var(--color-accent);
+    --p-green: var(--color-success);
+    --p-red: var(--color-danger);
+  }
+}

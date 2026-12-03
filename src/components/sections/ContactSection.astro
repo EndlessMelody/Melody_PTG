@@ -2,19 +2,27 @@
 import SectionShell from '../SectionShell.astro';
 import BrandLogo from '../BrandLogo.astro';
 import BookingBrief from '../BookingBrief.astro';
+import QuoteStrip from '../QuoteStrip.astro';
 import { site } from '../../content/site';
 interface Props {
   logoPath?: string;
 }
 const { logoPath } = Astro.props;
-const socials = site.socials.filter((social) => social.href);
+const settings = Astro.locals.content?.settings;
+const socials = settings
+  ? [
+      { label: 'Facebook', href: settings.facebook },
+      { label: 'Instagram', href: settings.instagram },
+      { label: 'Zalo', href: settings.zalo },
+    ].filter((s) => s.href)
+  : site.socials.filter((social) => social.href);
 ---
 
 <SectionShell class="contact" id="contact" aria-labelledby="contact-title">
   <div class="contact-top technical-copy">
     <span>Your next story starts here</span><a
       class="availability"
-      href={site.socials[0].href}
+      href={settings?.facebook || site.socials[0].href}
       target="_blank"
       rel="noopener noreferrer"><span aria-hidden="true"></span> Kết nối cùng Melody ↗</a
     >
@@ -25,13 +33,17 @@ const socials = site.socials.filter((social) => social.href);
         Đã có nhân vật trong đầu?
       </p><h2 id="contact-title">Mình cùng <br />đi chụp<span> nhé.</span></h2><p>
         Một tin nhắn là bước đầu tiên.<br />Phần còn lại, tụi mình cùng chuẩn bị.
-      </p>
+      </p><QuoteStrip />
     </div><div class="contact-panel" data-reveal data-reveal-delay="90">
-      <p class="eyebrow">01 / Chuẩn bị tin nhắn</p><h3>Kể mình nghe ý tưởng.</h3><BookingBrief /><p
-        class="eyebrow contact-send-label"
+      <p class="eyebrow">Ý tưởng của bạn / câu chuyện tiếp theo</p><h3>
+        Kể mình nghe ý tưởng.
+      </h3><div data-inline-booking>
+        <BookingBrief /><a class="text-link" href="#contact" data-reopen-booking hidden
+          >Tiếp tục yêu cầu đang soạn ↗</a
+        >
+      </div><p class="eyebrow contact-send-label">Hoặc nhắn trực tiếp cho Melody</p><div
+        class="social-list"
       >
-        02 / Gửi cho Melody
-      </p><div class="social-list">
         {
           socials.map((social) => (
             <a

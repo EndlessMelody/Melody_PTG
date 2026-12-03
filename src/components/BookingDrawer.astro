@@ -1,0 +1,31 @@
+---
+import BookingBrief from './BookingBrief.astro';
+const inlineHome = Astro.url.pathname === '/' || Astro.url.pathname === '/en/';
+const settings = Astro.locals.content?.settings;
+const direct = [
+  { label: 'Facebook', href: settings?.facebook || 'https://www.facebook.com/Endless.Melody' },
+  { label: 'Instagram', href: settings?.instagram || '' },
+].filter((s) => s.href);
+---
+
+<dialog class="booking-drawer" data-booking-drawer aria-labelledby="drawer-title">
+  <header class="booking-drawer-heading">
+    <div>
+      <p class="eyebrow">YOUR NEXT STORY</p><h2 id="drawer-title" tabindex="-1">
+        Mình cùng đi chụp nhé.
+      </h2>
+    </div><button type="button" data-booking-close aria-label="Đóng yêu cầu">Đóng ×</button>
+    <p class="booking-drawer-direct">
+      <span>Muốn trao đổi trực tiếp?</span>
+      {
+        direct.map((s) => (
+          <a href={s.href} target="_blank" rel="noopener noreferrer">
+            Nhắn qua {s.label} <span aria-hidden="true">↗</span>
+          </a>
+        ))
+      }
+    </p>
+  </header>
+  <p class="booking-drawer-context" data-booking-context role="status"></p>
+  <div data-booking-slot>{!inlineHome && <BookingBrief />}</div>
+</dialog>

@@ -1,0 +1,19 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import '../../styles/portal-login.css';
+import Login from '../../components/portal/Login';
+import { adminIdentity } from '../../lib/server/auth';
+import { configured } from '../../lib/server/config';
+if (await adminIdentity(Astro)) return Astro.redirect('/admin/');
+---
+
+<PortalLayout title="Đăng nhập quản trị"
+  ><main id="portal-main">
+    <div data-portal-root data-kind="admin-login" data-ready={String(configured())}>
+      <Login admin={true} ready={configured()} />
+    </div>
+    <script>
+      import '../../scripts/portal';
+    </script>
+  </main></PortalLayout
+>

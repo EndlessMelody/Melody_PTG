@@ -1,9 +1,11 @@
-import { pricing, type ShootMode } from '../content/pricing';
+import { pricing as defaultPricing, type ShootMode } from '../content/pricing';
 import { ArrowIcon } from './ui/ArrowIcon';
 
-const modes = Object.keys(pricing) as ShootMode[];
+const modes = Object.keys(defaultPricing) as ShootMode[];
 
-export function PricingOverview() {
+export function PricingOverview({
+  pricing = defaultPricing,
+}: { pricing?: typeof defaultPricing } = {}) {
   return (
     <>
       <div

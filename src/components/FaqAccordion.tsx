@@ -1,4 +1,5 @@
-import { faqs } from '../content/faq';
+import { faqs as defaultFaqs } from '../content/faq';
+import type { PromotionContent } from '../lib/portal/types';
 
 const categories = [
   { id: 'prepare', label: 'Chuẩn bị & đặt lịch', indices: [0, 1, 4, 7, 8, 9] },
@@ -23,7 +24,9 @@ const relatedRules = [
   'delivery',
 ];
 
-export function FaqAccordion() {
+export function FaqAccordion({
+  faqs = defaultFaqs,
+}: { faqs?: Readonly<PromotionContent['faqs']> } = {}) {
   return (
     <div className="faq-browser">
       <div className="faq-topics" role="group" data-faq-topics hidden aria-label="Chủ đề câu hỏi">
@@ -44,7 +47,11 @@ export function FaqAccordion() {
           <details
             className="accordion-item"
             name="shoot-faq"
-            data-topic={categories.find((category) => category.indices.includes(index))?.id}
+            data-topic={
+              item.topic ||
+              categories.find((category) => category.indices.includes(index))?.id ||
+              'prepare'
+            }
             key={item.question}
           >
             <summary>
@@ -57,7 +64,10 @@ export function FaqAccordion() {
             <div className="accordion-body">
               <div className="accordion-body-inner">
                 <p className="faq-answer">{item.answer}</p>
-                <a className="faq-rule-link" href={`#rule-${relatedRules[index]}`}>
+                <a
+                  className="faq-rule-link"
+                  href={`#rule-${item.ruleId || relatedRules[index] || 'booking'}`}
+                >
                   Xem điều khoản liên quan ↗
                 </a>
               </div>

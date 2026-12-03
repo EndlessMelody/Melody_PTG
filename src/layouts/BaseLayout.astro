@@ -1,32 +1,58 @@
 ---
+import { englishDictionary } from '../lib/i18n-english';
+import '../styles/system/tokens.css';
+import '../styles/journey.css';
+import '../styles/comparison.css';
 import '@astryxdesign/core/reset.css';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
 import '../styles/site.css';
-import '../styles/tokens.css';
 import '../styles/components.css';
+import '../styles/promotion.css';
+import '../styles/navigation.css';
+import '../styles/editorial.css';
+import '../styles/experience.css';
+import '../styles/interactions.css';
+import '../styles/lobby.css';
+import BookingDrawer from '../components/BookingDrawer.astro';
 import Atmosphere from '../components/Atmosphere.astro';
 import PageHead from '../components/PageHead.astro';
 
 type Props = {
   title: string;
   description: string;
+  editorial?: boolean;
 };
 
-const { title, description } = Astro.props;
+const { title, description, editorial = false } = Astro.props;
+const language = Astro.locals.language || 'vi';
+const publicPath = Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+const bookingEnabled =
+  !Astro.locals.preview && (publicPath === '/' || /^\/(about|sample|work)(\/|$)/.test(publicPath));
 ---
 
 <!doctype html>
-<html lang="vi">
+<html lang={language} data-area="promotion">
   <head><PageHead title={title} description={description} /></head>
-  <body>
+  <body class:list={{ 'editorial-surface': editorial }}>
     <Atmosphere />
     <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <p class="content-protection-status" role="status" aria-live="polite"></p>
     <slot />
+    <script
+      type="application/json"
+      data-english-dictionary
+      set:html={JSON.stringify(
+        language === 'en'
+          ? englishDictionary(Astro.locals.content?.english)
+          : Astro.locals.content?.english || {},
+      ).replace(/</g, '\\u003c')}
+    />
+    {bookingEnabled && <BookingDrawer />}
+    {!Astro.locals.preview && <div data-moodboard-root />}
     <script>
       import '../scripts/motion';
       import '../scripts/content-protection';
@@ -35,9 +61,14 @@ const { title, description } = Astro.props;
       import '../scripts/gallery-lightbox';
       import '../scripts/rules-guide';
       import '../scripts/booking-brief';
+      import '../scripts/booking-drawer';
       import '../scripts/background';
       import '../scripts/chapter-controls';
       import '../scripts/checklist';
+      import '../scripts/promotion-preview';
+      import '../scripts/public-experience';
+      import '../scripts/interactions';
+      import '../scripts/language';
     </script>
   </body>
 </html>

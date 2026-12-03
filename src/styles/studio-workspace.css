@@ -1,0 +1,450 @@
+/* Personal workspace surfaces. All selectors stay inside the admin application. */
+.studio-admin .studio-shell {
+  --studio-shade: 82%;
+  --studio-blur: 16px;
+  isolation: isolate;
+  grid-template-columns: 248px minmax(0, 1fr);
+  transition: grid-template-columns 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-admin .studio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 80% 0%, #6e588326, transparent 55%),
+    radial-gradient(ellipse at 5% 80%, #2d75651a, transparent 55%), var(--color-canvas);
+}
+.studio-admin .studio-shell[data-background='true'] .studio-backdrop {
+  background:
+    linear-gradient(
+      color-mix(in srgb, #080c19 var(--studio-shade), transparent),
+      color-mix(in srgb, #080c19 var(--studio-shade), transparent)
+    ),
+    var(--studio-background) center / cover no-repeat;
+}
+.studio-admin .studio-shell .studio-sidebar,
+.studio-admin .studio-shell .studio-topbar,
+.studio-admin .studio-shell .p-card,
+.studio-admin .studio-shell .studio-metric,
+.studio-admin .studio-dock-panel {
+  background: color-mix(in srgb, var(--mel-slate-925) var(--studio-shade), transparent);
+  -webkit-backdrop-filter: blur(var(--studio-blur));
+  backdrop-filter: blur(var(--studio-blur));
+}
+.studio-admin .studio-topbar {
+  background: color-mix(in srgb, var(--color-canvas) var(--studio-shade), transparent);
+}
+/* ui-card reads these tokens; the p-card rule above covers screens not yet migrated. */
+.studio-admin .studio-shell {
+  --card-bg: color-mix(in srgb, var(--mel-slate-925) var(--studio-shade), transparent);
+  --card-backdrop: blur(var(--studio-blur));
+}
+.studio-admin .studio-metric {
+  transition:
+    translate 180ms,
+    box-shadow 180ms,
+    border-color 180ms;
+}
+.studio-admin .studio-metric:hover {
+  translate: 0 -3px;
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--mel-black) 14.12%, transparent);
+}
+.studio-admin .studio-icon-button:active {
+  scale: 0.94;
+}
+.studio-admin .studio-brand-row {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.studio-admin .studio-brand {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 42px;
+  padding: 0 5px;
+  white-space: nowrap;
+}
+.studio-admin .studio-brand img {
+  width: 96px;
+  height: 34px;
+  flex-shrink: 0;
+  transition: width 320ms;
+}
+.studio-admin .studio-brand > span {
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, var(--color-accent) 21.96%, transparent);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+.studio-admin .studio-sidebar {
+  padding-top: 12px;
+}
+.studio-admin .studio-nav a > span,
+.studio-admin .studio-sidebar-footer > a > span,
+.studio-admin .studio-brand > span {
+  opacity: 1;
+  transition: opacity 180ms;
+  white-space: nowrap;
+}
+.studio-admin .studio-icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #c1c9dc;
+  cursor: pointer;
+  transition:
+    background 160ms,
+    color 160ms,
+    border-color 160ms;
+}
+.studio-admin .studio-icon-button:hover {
+  background: color-mix(in srgb, var(--color-accent) 7.84%, transparent);
+  color: #eee9ff;
+  border-color: color-mix(in srgb, var(--color-accent) 15.69%, transparent);
+}
+.studio-admin .studio-icon-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.studio-admin .studio-icon-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.studio-admin .studio-notification-trigger > b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 4px;
+  min-width: 16px;
+  border-radius: 5px;
+  color: var(--color-canvas);
+  background: var(--color-accent);
+  font-size: 9px;
+  line-height: 16px;
+}
+.studio-admin .studio-topbar .studio-top-actions {
+  gap: 8px;
+}
+.studio-admin .studio-shell[data-collapsed='true'] {
+  grid-template-columns: 80px minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .studio-admin .studio-shell[data-collapsed='true'] .studio-sidebar {
+    padding-inline: 12px;
+  }
+  .studio-admin .studio-shell[data-collapsed='true'] .studio-sidebar .studio-brand img {
+    width: 46px;
+  }
+  .studio-admin .studio-shell[data-collapsed='true'] .studio-sidebar .studio-brand > span,
+  .studio-admin .studio-shell[data-collapsed='true'] .studio-sidebar .studio-nav a > span,
+  .studio-admin
+    .studio-shell[data-collapsed='true']
+    .studio-sidebar
+    .studio-sidebar-footer
+    > a
+    > span,
+  .studio-admin .studio-shell[data-collapsed='true'] .studio-sidebar .studio-account > span {
+    display: none;
+  }
+  .studio-admin .studio-shell[data-collapsed='true'] .studio-sidebar .studio-nav-group > p {
+    height: 12px;
+    margin: 0 12px 8px;
+    overflow: hidden;
+    font-size: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 14.12%, transparent);
+  }
+  .studio-admin .studio-shell[data-collapsed='true'] .studio-sidebar .studio-nav a > b {
+    position: absolute;
+    right: 0;
+    top: 0;
+    min-width: 16px;
+    font-size: 9px;
+    padding: 0 3px;
+  }
+  .studio-admin .studio-shell[data-collapsed='true'] .studio-sidebar .studio-account {
+    justify-content: center;
+    padding-left: 0;
+  }
+}
+.studio-admin .studio-dashboard-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.studio-admin .studio-dock-panel {
+  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-300) 14.9%, transparent);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--mel-black) 7.06%, transparent);
+}
+.studio-admin .studio-panel-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px 6px 18px;
+  min-height: 44px;
+  border-bottom: 1px solid color-mix(in srgb, var(--mel-periwinkle-300) 9.41%, transparent);
+  background: #a7b6e006;
+}
+.studio-admin .studio-panel-bar > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #bac4da;
+  font-size: 11px;
+}
+.studio-admin .studio-panel-bar .studio-icon-button {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+}
+.studio-admin .studio-panel-reveal {
+  display: grid;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-admin .studio-panel-content {
+  overflow: hidden;
+  min-height: 0;
+}
+.studio-admin .studio-dock-panel :is(.p-card, .ui-card) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+.studio-admin .studio-promotion-panel h2 {
+  margin: 6px 0;
+}
+.studio-admin .studio-promotion-panel > p:not(.p-eyebrow) {
+  color: var(--p-muted);
+  font-size: 12px;
+}
+.studio-admin .studio-promotion-shortcuts {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+}
+.studio-admin .studio-promotion-shortcuts > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  text-decoration: none;
+  color: #cec4ed;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-300) 7.84%, transparent);
+  background: color-mix(in srgb, var(--mel-periwinkle-300) 1.96%, transparent);
+  transition:
+    background 160ms,
+    translate 160ms;
+}
+.studio-admin .studio-promotion-shortcuts > a:hover {
+  background: color-mix(in srgb, var(--color-accent) 6.27%, transparent);
+  translate: 2px 0;
+}
+.studio-admin .studio-promotion-shortcuts > a > span {
+  flex: 1;
+}
+.studio-admin .studio-promotion-shortcuts strong {
+  display: block;
+  font-size: 12px;
+  color: #e8e4f3;
+  font-weight: 500;
+}
+.studio-admin .studio-promotion-shortcuts small {
+  display: block;
+  font-size: 10px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+.studio-admin .studio-utility-dialog {
+  position: fixed;
+  inset: 14px 14px 14px auto;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: 0;
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid #6c66845c;
+  border-radius: 18px;
+  color: var(--color-text);
+  background: #171d2af5;
+  backdrop-filter: blur(24px);
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--mel-black) 40%, transparent);
+}
+.studio-admin .studio-utility-dialog[open] {
+  animation: studio-utility-enter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-admin .studio-utility-dialog::backdrop {
+  background: #06091470;
+  backdrop-filter: blur(4px);
+}
+.studio-admin .studio-utility-dialog > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.studio-admin .studio-utility-dialog h2 {
+  font-size: 20px;
+  margin: 4px 0 0;
+}
+.studio-admin .studio-workspace-settings > p {
+  margin: 0;
+  font-size: 12px;
+  color: #b1bcd0;
+}
+.studio-admin .studio-panel-options h3 {
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.studio-admin .studio-panel-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--mel-periwinkle-300) 9.41%, transparent);
+}
+.studio-admin .studio-panel-option label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.studio-admin .studio-panel-option input {
+  accent-color: var(--color-accent);
+  width: 16px;
+  height: 16px;
+}
+.studio-admin .studio-panel-option > div {
+  display: flex;
+}
+.studio-admin .studio-background-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.studio-admin .studio-background-preview img {
+  width: 100px;
+  height: 66px;
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-300) 18.82%, transparent);
+  border-radius: 8px;
+}
+.studio-admin .studio-notification {
+  display: grid;
+  gap: 5px;
+  padding: 16px;
+  color: #d4dced;
+  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-300) 14.12%, transparent);
+  border-radius: 12px;
+  text-decoration: none;
+}
+.studio-admin .studio-notification:hover {
+  background: color-mix(in srgb, var(--color-accent) 5.1%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 30.2%, transparent);
+}
+.studio-admin .studio-notification strong {
+  color: #e8e2f7;
+  font-size: 13px;
+}
+.studio-admin .studio-notification span {
+  font-size: 12px;
+}
+.studio-admin .studio-notification time,
+.studio-admin .studio-notifications > small {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+.studio-admin .studio-shell[data-density='compact'] .p-card {
+  padding: 16px;
+}
+.studio-admin .studio-shell[data-density='compact'] {
+  --card-padding: 16px;
+}
+.studio-admin .studio-shell[data-density='compact'] .p-stack {
+  gap: 16px;
+}
+.studio-admin .studio-shell[data-density='compact'] .studio-task {
+  padding-block: 10px;
+}
+.studio-admin .studio-shell[data-density='compact'] .studio-action-list {
+  padding-inline: 0;
+}
+@keyframes studio-utility-enter {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 1100px) {
+  .studio-admin .studio-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 767px) {
+  .studio-admin .studio-sidebar-toggle {
+    display: none;
+  }
+  .studio-admin .studio-topbar .studio-top-actions {
+    gap: 2px;
+  }
+  .studio-admin .studio-breadcrumb a {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .studio-admin .studio-breadcrumb strong {
+    display: none;
+  }
+  .studio-admin .studio-top-actions .p-search-trigger {
+    font-size: 0;
+    gap: 0;
+  }
+  .studio-admin .studio-top-actions .p-search-trigger > svg {
+    width: 18px;
+  }
+  .studio-admin .studio-mobile-menu .studio-brand {
+    gap: 8px;
+    width: calc(100% - 36px);
+  }
+  .studio-admin .studio-mobile-menu .studio-brand img {
+    width: 86px;
+  }
+  .studio-admin .studio-utility-dialog {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-admin .studio-shell,
+  .studio-admin .studio-panel-reveal,
+  .studio-admin .studio-promotion-shortcuts > a {
+    transition: none;
+  }
+  .studio-admin .studio-utility-dialog[open] {
+    animation: none;
+  }
+}

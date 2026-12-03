@@ -1,11 +1,24 @@
 import react from '@astrojs/react';
+import vercel from '@astrojs/vercel';
 import { publicOrigin } from './src/lib/site-url';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: publicOrigin(),
-  integrations: [react()],
-  output: 'static',
+  integrations: [
+    react(),
+    {
+      name: 'melody-isolated-vite-cache',
+      hooks: {
+        'astro:config:setup': ({ command, updateConfig }) => {
+          // Checking/building must not replace the running dev server's React runtime.
+          updateConfig({ vite: { cacheDir: `.astro/vite-${command}` } });
+        },
+      },
+    },
+  ],
+  output: 'server',
+  adapter: vercel({ excludeFiles: ['.melody-local/**', 'artifacts/**', 'supabase/**'] }),
   devToolbar: {
     enabled: false,
   },

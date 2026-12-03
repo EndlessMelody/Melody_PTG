@@ -1,0 +1,347 @@
+/* A bounded workspace keeps navigation and the primary photo action within reach. */
+.p-client-shell {
+  height: 100dvh;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.p-client-shell > .p-client-top {
+  padding: 14px 32px;
+  gap: 16px;
+}
+.p-client-shell > .p-client-main {
+  padding: 20px 32px 28px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+.p-client-shell > .p-client-footer {
+  padding: 12px 32px;
+}
+.p-client-shell .p-desktop-tabs {
+  position: sticky;
+  top: -20px;
+  z-index: 20;
+  background: color-mix(in srgb, var(--mel-navy-950) 96.08%, transparent);
+  padding: 10px 0;
+  backdrop-filter: blur(12px);
+}
+.p-client-shell .p-booking-header {
+  margin-bottom: 12px;
+}
+.p-client-shell .p-next {
+  padding: 14px 18px;
+}
+.p-client-shell .p-next p {
+  margin-bottom: 8px;
+}
+.p-client-shell .p-selection-dock {
+  bottom: 0;
+}
+.p-client-shell .p-client-top > div {
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.p-client-tasks {
+  display: grid;
+  gap: 8px;
+}
+.p-client-tasks > button {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  text-align: left;
+  gap: 12px;
+}
+.p-brief-editor .p-moodboard-grid {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.p-brief-photo {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+}
+.p-brief-photo > img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.p-brief-photo textarea {
+  min-height: 72px;
+}
+.p-brief-editor > .p-actions:last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  padding: 12px;
+  margin: 0 -12px -12px;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mel-navy-900) 96.08%, transparent);
+}
+.p-library-panel {
+  padding: 16px;
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+}
+.p-library-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.p-library-grid > button {
+  min-width: 0;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  background: var(--p-panel);
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  color: var(--p-text);
+  text-align: left;
+}
+.p-library-grid img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+.p-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+.p-pagination > span {
+  font-size: 0.875rem;
+  color: var(--p-muted);
+}
+.p-preferences > .p-form-grid {
+  margin-top: 16px;
+}
+.p-sample-canvas {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.p-sample-canvas > img {
+  display: block;
+  max-height: 52dvh;
+  width: auto;
+  height: auto;
+}
+.p-attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0;
+}
+.p-attachment-list > a {
+  display: grid;
+  gap: 6px;
+  max-width: 160px;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.p-attachment-list img {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.p-message blockquote {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--p-accent);
+  color: var(--p-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.p-message {
+  scroll-margin-top: 80px;
+}
+.p-account-bookings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.p-account-bookings > article {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+.p-account-bookings p {
+  margin-bottom: 8px;
+}
+.p-account-panel :is(.p-card, .ui-card),
+.p-brief-editor,
+.p-guest-shell :is(.p-card, .ui-card) {
+  overflow-wrap: anywhere;
+}
+.p-guest-shell {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.p-email-login .p-form {
+  margin-top: 0;
+}
+.p-email-login .p-form-footer {
+  margin-top: 12px;
+}
+.p-login--refined .p-filter {
+  margin: 12px 0;
+}
+.p-login--refined .p-email-login input {
+  width: 100%;
+}
+.p-login--refined .p-login-card .p-email-login {
+  gap: 12px;
+}
+.p-login--refined .p-login-card .p-email-login form {
+  margin: 0;
+}
+.p-login--refined .p-login-card .p-email-login fieldset {
+  gap: 10px;
+}
+.p-login--refined .p-login-card .p-email-login :is(.p-notice, .ui-notice) {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+}
+.p-login--refined .p-login-card .p-email-login .p-form-footer {
+  margin-top: 4px;
+}
+.p-login--refined .p-login-card .p-email-login .p-actions {
+  gap: 8px;
+}
+.p-login--refined .p-login-card:has(.p-email-login) .p-login-intro {
+  display: none;
+}
+.p-login--refined .p-login-card:has(.p-email-login) .p-login-card-heading {
+  margin-bottom: 12px;
+}
+@media (max-height: 760px) and (min-width: 701px) {
+  .p-client-shell .p-booking-header h1 {
+    font-size: 1.65rem;
+    margin-bottom: 4px;
+  }
+  .p-client-shell .p-next {
+    padding: 10px 14px;
+  }
+  .p-client-shell .p-next strong {
+    display: none;
+  }
+  .p-client-shell .p-next {
+    --button-pad-block: 8px;
+    --button-pad-inline: 14px;
+  }
+  .p-client-shell .p-timeline {
+    padding: 12px 0;
+  }
+  .p-login-card:has(.p-email-login) .p-login-intro {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .p-client-shell > .p-client-top {
+    padding: 10px 16px;
+  }
+  .p-client-shell > .p-client-main {
+    padding: 16px 16px 100px;
+  }
+  .p-client-shell > .p-client-footer {
+    display: none;
+  }
+  .p-client-shell {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .p-client-shell .p-client-top > div {
+    gap: 8px;
+    font-size: 0.75rem;
+  }
+  .p-client-shell .p-client-top :is(.p-button, .ui-button) {
+    padding: 8px;
+    min-height: 44px;
+  }
+  .p-client-shell .p-booking-header h1 {
+    font-size: 1.5rem;
+  }
+  .p-client-shell .p-booking-header p {
+    margin-bottom: 8px;
+  }
+  .p-client-shell .p-next {
+    padding: 12px;
+  }
+  .p-client-shell .p-next strong {
+    display: none;
+  }
+  .p-account-bookings {
+    grid-template-columns: 1fr;
+  }
+  .p-library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p-brief-editor .p-moodboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p-brief-photo {
+    padding: 8px;
+  }
+  .p-brief-photo > img {
+    height: 110px;
+  }
+  .p-client-shell .p-photo-back {
+    position: sticky;
+    top: -16px;
+    z-index: 20;
+    background: var(--p-panel);
+    color: var(--p-text);
+  }
+  .p-client-shell > .p-client-main:has(.is-photo-focus) {
+    padding-bottom: 16px;
+  }
+  .p-client-shell .p-selection-dock .p-actions {
+    flex-wrap: nowrap;
+  }
+  .p-client-shell .p-selection-dock :is(.p-button, .ui-button) {
+    padding: 8px;
+    min-width: 0;
+    font-size: 0.75rem;
+  }
+  .p-guest-shell > .p-client-main {
+    padding-bottom: 24px;
+  }
+}
+/* Zoomed text, short screens and an open keyboard may require document scrolling. */
+@media (max-height: 500px), (max-width: 350px) {
+  .p-client-shell {
+    height: auto;
+    min-height: 100dvh;
+    display: block;
+  }
+  .p-client-shell > .p-client-main {
+    overflow: visible;
+  }
+  .p-client-shell > .p-client-footer {
+    display: none;
+  }
+  .p-client-shell .p-next {
+    display: none;
+  }
+  .p-client-shell .p-desktop-tabs {
+    top: 0;
+  }
+  .p-brief-editor .p-moodboard-grid {
+    grid-template-columns: 1fr;
+  }
+}

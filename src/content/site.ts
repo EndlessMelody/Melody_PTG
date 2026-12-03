@@ -1,5 +1,5 @@
 export const site = {
-  url: '', // Leave empty until the public domain is confirmed. Include https:// when set.
+  url: 'https://visualwork.pldkhoa.io.vn',
   name: 'Melody',
   title: 'Melody | Visual Work',
   description:

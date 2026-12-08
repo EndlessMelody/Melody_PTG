@@ -65,11 +65,69 @@ What this changes on the page:
 2. **All 11 chapters**, Rules ("Set the dials") and FAQ ("The fine print") kept separate.
 3. Other pages (/sample/, /work/…, /about/) **stay as they are**, joined by the iris transitions.
 
-## Step 2: colour palette
+## Step 2 decided (8 Dec 2026): light through the day
 
-To decide after step 1. (Neutral greys with a lavender accent were approved on 4 Dec 2026;
-the story may want a palette per chapter, or one palette that shifts with the light.)
+The base stays the approved neutral (greys, Newsreader + Be Vietnam Pro + JetBrains Mono). What
+changes along the story is **the light**: one accent colour that moves with the shoot day, used
+for UI chrome (rules, rings, focus, active states, the 3D key light), never laid over photos.
 
-## Step 3: the flow
+| Light | Accent | Chapters | Meaning |
+| --- | --- | --- | --- |
+| Night | lavender `#C4B5FD` (today's accent) | 00 Loading, 01 First encounter | before the day starts |
+| Dawn | `#8FA9D8` | 02 Behind the viewfinder, 03 Choose your world, 04 Set the dials | planning |
+| Tungsten | `#E3A857` | 05 The moment, 06 Where light becomes memory | the shoot |
+| Safelight | `#C8463A` | 07 The darkroom | retouching |
+| Daylight | `#F2EEE6` | 08 A thousand worlds, 09 The fine print, 10 The next frame | delivery, booking |
 
-To decide after step 2.
+- The accent eases from one light to the next as the reader crosses a chapter boundary (no
+  hard cuts), and the 3D key light takes the same colour.
+- Text in an accent colour must pass WCAG AA on its canvas; where it cannot (daylight on a
+  light canvas), the accent is used for lines and marks only.
+- The colours become `--mel-*` primitives in tokens.css (the token budget is at 634/634, so
+  the budget moves by exactly the new primitives).
+
+## Step 3: the flow (proposal)
+
+One direction of travel, as today: into the camera (01 → 06), out through the darkroom and the
+roll (07 → 08), back out of the rear screen (09 → 10), ending in the hero's pose mirrored.
+Each chapter is **arrival → hold → departure**; the camera barely moves during a hold, so the
+words and prices are read standing still.
+
+| From → to | What the visitor sees | Light | Status |
+| --- | --- | --- | --- |
+| 00 → 01 | the iris opens, the camera wakes: rim → key → fill | night | built |
+| 01 → 02 | dolly zoom into the front element; Melody's introduction and approach sit between the glass elements | night → dawn | built, gains About |
+| 02 → 03 | the corridor opens: lens groups pull apart, one per offer, each with its packages and prices | dawn | built, gains full Pricing |
+| 03 → 04 | groups reassemble; the camera rises over the top plate: mode and shutter dials, each rule is one click of a dial | dawn | new |
+| 04 → 05 | the shutter button goes down; back into the lens, the iris stops down; the shoot-day steps sit on the f-stop scale | dawn → tungsten | built, gains Process |
+| 05 → 06 | the iris opens: photon → pixel on the sensor, the photograph resolves | tungsten | built |
+| 06 → 07 | the photo slides into a developing tray under the safelight; before dissolves into after | tungsten → safelight | new |
+| 07 → 08 | the print lifts out and hangs on a line that becomes the roll of projects | safelight → daylight | built (roll), new link |
+| 08 → 09 | the roll recedes onto the rear screen, which becomes the camera menu: each FAQ is a menu row | daylight | new |
+| 09 → 10 | pull back out of the rear screen; the camera rests beside the booking form | daylight | built, merges Contact |
+
+### Step 3 decided (8 Dec 2026)
+
+1. **Daylight ending**: from 08 on the canvas turns light (`data-photo-theme="light"`,
+   eased across the 07 → 08 boundary), so the page goes from night to day.
+2. **Soft snap**: native scroll that settles on each chapter's hold (`scroll-snap-type: y
+   proximity` on the journey only; never `mandatory`, never wheel hijacking; off with reduced
+   motion and while a keyboard user tabs inside a chapter).
+3. **Narration**: Claude drafts one Vietnamese line per chapter; nothing ships until the owner
+   approves or rewrites it.
+
+### Narration drafts (awaiting owner approval)
+
+| # | Chapter | Draft (VI) | Gloss |
+| --- | --- | --- | --- |
+| 00 | Loading the film | Ba mươi sáu khung hình. Khung đầu tiên là của bạn. | 36 frames. The first is yours. |
+| 01 | The first encounter | Để mỗi khung hình kể nên câu chuyện của bạn. | current headline, unchanged |
+| 02 | Behind the viewfinder | Trước khi bấm máy, mình nhìn qua kính ngắm cùng bạn. | Before the shutter, we look through the viewfinder together. |
+| 03 | Choose your world | Mỗi thế giới một ống kính. Bạn muốn bước vào đâu? | Every world its own lens. Where do you want to step in? |
+| 04 | Set the dials | Chỉnh sẵn mọi thứ, để ngày chụp chỉ còn lại niềm vui. | Set everything beforehand, so the day is only joy. |
+| 05 | The moment | Rồi khoảnh khắc đến: ánh sáng, nhân vật, và bạn. | Then the moment: light, character, and you. |
+| 06 | Where light becomes memory | Ánh sáng chạm vào cảm biến, và ở lại thành ký ức. | Light touches the sensor and stays as a memory. |
+| 07 | The darkroom | Trong phòng tối, mình giữ lại đúng con người bạn. | In the darkroom, I keep you as you are. |
+| 08 | A thousand worlds | Mỗi bộ ảnh là một thế giới mình từng cùng ai đó bước vào. | Each set is a world I stepped into with someone. |
+| 09 | The fine print | Còn điều gì băn khoăn? Mình trả lời ở đây. | Still wondering? I answer here. |
+| 10 | The next frame | Câu chuyện của bạn. Ống kính của mình. Khung hình tiếp theo của chúng ta. | approved 6 Dec |

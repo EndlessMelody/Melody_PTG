@@ -138,11 +138,13 @@ words and prices are read standing still.
 | --- | --- | --- |
 | 1 | Light through the day: `--mel-light-*`, `data-story-light` per section, chrome and 3D rim/key take the light | done (9 Dec) |
 | 2 | Story order: flat sections slotted between the 3D chapters at the camera's cuts; canvas clipped away from them | done (9 Dec) |
-| 3 | Merge content into chapters (About→02, Pricing→03, Process→05, Contact→10), narration lines, ring to 11 chapters | next |
-| 4 | New 3D scenes: dials (04), darkroom tray (07), rear-screen menu (09) | |
+| 3 | Chapters share one number, name and narration (`src/content/story.ts`); About told by 02, Work by the roll; ring follows the story numbers | done (9 Dec) |
+| 4 | New 3D scenes: dials (04), darkroom tray (07), rear-screen menu (09) | next |
 | 5 | Daylight ending from 08, soft snap | |
 
-Order today: Hero · Glass · Optics · Pricing · About · Rules · The moment · Process · Sensor ·
-Retouch · Work · Roll · Last frame · Contact · FAQ. FAQ stays after Contact until the
+Order today: Hero (01) · Glass (02) · Optics + Pricing (03) · Rules (04) · The moment + Process
+(05) · Sensor (06) · Darkroom (07) · Roll (08; the Work grid only when there are no photos) ·
+Last frame + Contact (10) · FAQ (09). FAQ stays last, and off the focus ring, until the
 rear-screen menu (phase 4) exists: the roll → last handoff keeps the camera waiting for the
-last chapter, so nothing can sit between them yet.
+last chapter, so nothing can sit between them yet. The About portrait now lives only on /about/
+(the glass chapter links there); client words moved into Contact.

@@ -23,7 +23,14 @@ import { buildStandIn } from './camera-standin';
 import { loadCameraModel, type CameraModel } from './camera-model';
 import { CAMERA_MODEL } from './model-manifest';
 import { keepPlace } from './anchor';
-import { cellAt, chapterProgress, rollAt, screenRegion, sensorAt } from './timeline';
+import {
+  cellAt,
+  chapterProgress,
+  darkroomAt,
+  rollAt,
+  screenRegion,
+  sensorAt,
+} from './timeline';
 
 /** GLB to load for this tier, if any. In dev, `?stageModel=/stage/x.glb` overrides (tests). */
 function modelUrl(tier: 'high' | 'low') {
@@ -43,7 +50,7 @@ interface Options {
   /** Called after the GPU context is lost and the stage has cleaned up. */
   onLost: () => void;
 }
-type PlaneKind = 'debug' | 'through' | 'roll' | 'optic' | 'sensor';
+type PlaneKind = 'debug' | 'through' | 'roll' | 'optic' | 'sensor' | 'develop';
 interface Plane {
   img: HTMLImageElement;
   kind: PlaneKind;
@@ -79,6 +86,8 @@ export interface StageDebug {
   roll?: { planes: number; focused: string | null; biases: number[] };
   /** Ch 05: chapter progress, how far the photo has resolved, the step shown, the expansion. */
   sensor?: { p: number; resolve: number; step: number; expand: number; cell: number };
+  /** Ch 07: darkroom progress, how far the print has developed, the safelight, the bath. */
+  darkroom?: { p: number; develop: number; safelight: number; step: number };
   /** Ch 06 → 07: roll progress, the rear-screen pose and its picture on screen. */
   ending?: Omit<NonNullable<ReturnType<typeof createHero>['ending']>, 'target'> & {
     arrive: number;
@@ -356,6 +365,10 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
         void track(img, 'optic');
       for (const img of document.querySelectorAll<HTMLImageElement>('img[data-stage-sensor-photo]'))
         void track(img, 'sensor');
+      for (const img of document.querySelectorAll<HTMLImageElement>(
+        'img[data-stage-develop-photo]',
+      ))
+        void track(img, 'develop');
       state.hero = { progress: 0, frames: [], source: ready.source };
       schedule();
     });
@@ -619,9 +632,31 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
         uniforms.uMask.value.set(0, 0, 0, 0);
         mesh.material.opacity = focus;
         mesh.visible = focus > 0.001;
-      } else if (plane.kind === 'sensor') {
-        // Ch 05: photons → Bayer mosaic → the photograph, exact once resolved.
+      } else if (plane.kind === 'develop') {
+        // Ch 07: the print develops in the tray under the safelight, then into daylight.
         uniforms.uMask.value.set(0, 0, 0, 0);
+        const section = plane.img.closest<HTMLElement>('[data-stage-darkroom]');
+        const p = section ? chapterProgress(section.getBoundingClientRect(), height) : 1;
+        const bath = darkroomAt(p);
+        const on = bath.develop < 1 || bath.safelight > 0;
+        uniforms.uDevelop.value.set(bath.develop, bath.safelight, on ? 1 : 0, 0);
+        if (section && section.dataset.bath !== String(bath.step)) {
+          section.dataset.bath = String(bath.step);
+          for (const [i, step] of section.querySelectorAll('[data-darkroom-step]').entries())
+            step.toggleAttribute('data-active', i === bath.step);
+        }
+        state.darkroom = {
+          p: Number(p.toFixed(3)),
+          develop: Number(bath.develop.toFixed(3)),
+          safelight: Number(bath.safelight.toFixed(3)),
+          step: bath.step,
+        };
+      } else if (plane.kind === 'sensor') {
+        // Ch 05: photons → Bayer mosaic → the photograph, exact once resolved. Expanded to cover
+        // the view, it stays inside its own chapter: the darkroom follows it (STORY-PLAN.md).
+        uniforms.uMask.value.set(0, 0, 0, 0);
+        const own = plane.img.closest('[data-stage-sensor]')?.getBoundingClientRect();
+        if (own) uniforms.uClip.value.set(own.top, own.bottom, 1, 0);
         const resolve = sensor?.resolve ?? 1;
         const cell = cellAt(resolve, ratio);
         const texture = plane.texture!;

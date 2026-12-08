@@ -3,7 +3,8 @@
 // Two effects are added, each with an identity value:
 //   - focus rack: a mip bias (0 = sharp), as in the brief's `focus` shader, not a post blur;
 //   - iris mask: the photo seen through a 9-blade aperture in screen space (off = no mask);
-//   - sensor (Ch 05): photons on a Bayer mosaic resolving to the photo (off = the photo as is).
+//   - sensor (Ch 05): photons on a Bayer mosaic resolving to the photo (off = the photo as is);
+//   - darkroom (Ch 07): a print developing in the tray under the safelight (off = as is).
 import { MeshBasicMaterial, Vector2, Vector4 } from 'three';
 import { BLADES } from './iris';
 
@@ -20,6 +21,10 @@ export function photoMaterial() {
     uSensor: { value: new Vector4(1, 0, 1, 1) },
     /** Ch 05: mip level that averages one photosite, and how much of its shape shows (0–1). */
     uSite: { value: new Vector2(0, 0) },
+    /** Ch 07: develop (0 paper → 1 print), safelight (1 red → 0 daylight), on (1) / off (0). */
+    uDevelop: { value: new Vector4(1, 0, 0, 0) },
+    /** A band of the view (CSS px: top, bottom) the plane may draw in; on (1) / off (0). */
+    uClip: { value: new Vector4(0, 0, 0, 0) },
   };
   const material = new MeshBasicMaterial({ toneMapped: false, transparent: true });
   material.onBeforeCompile = (shader) => {
@@ -33,7 +38,22 @@ export function photoMaterial() {
         uniform vec2 uView;
         uniform vec4 uSensor;
         uniform vec2 uSite;
+        uniform vec4 uDevelop;
+        uniform vec4 uClip;
         #ifdef USE_MAP
+        // A print in the developer: the paper darkens where the photo is darkest first, under a
+        // red safelight, the bath still moving over it; then lifted into daylight. Pure function
+        // of develop / safelight, so scrolling back runs it backwards.
+        vec3 developColour( vec3 photo ) {
+          float dev = uDevelop.x;
+          float lum = dot( photo, vec3( 0.2126, 0.7152, 0.0722 ) );
+          vec3 paper = vec3( 0.93, 0.91, 0.87 );
+          float start = lum * 0.55;
+          float t = smoothstep( start, start + 0.45, dev );
+          vec3 colour = mix( paper, photo, t );
+          vec3 safe = vec3( 0.78, 0.27, 0.21 );
+          return colour * mix( vec3( 1.0 ), safe, uDevelop.y );
+        }
         float sensorHash( vec2 c ) {
           return fract( sin( dot( c, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
         }
@@ -68,13 +88,24 @@ export function photoMaterial() {
       .replace(
         '#include <map_fragment>',
         /* glsl */ `#ifdef USE_MAP
-          diffuseColor *= texture2D( map, vMapUv, uBias );
+          vec2 uvMap = vMapUv;
+          if ( uDevelop.z > 0.5 ) {
+            // The bath over the print: a slow ripple that settles as the image comes up.
+            float still = 1.0 - smoothstep( 0.55, 1.0, uDevelop.x );
+            uvMap += 0.004 * still * vec2( sin( vMapUv.y * 38.0 + uDevelop.x * 22.0 ), sin( vMapUv.x * 31.0 - uDevelop.x * 17.0 ) );
+          }
+          diffuseColor *= texture2D( map, uvMap, uBias );
+          if ( uDevelop.z > 0.5 ) diffuseColor.rgb = developColour( diffuseColor.rgb );
           if ( uSensor.y > 0.5 ) diffuseColor.rgb = sensorColour( diffuseColor.rgb );
         #endif`,
       )
       .replace(
         '#include <alphamap_fragment>',
         /* glsl */ `#include <alphamap_fragment>
+        if ( uClip.z > 0.5 ) {
+          float y = ( uView.y - gl_FragCoord.y ) / uView.x;
+          if ( y < uClip.x || y > uClip.y ) discard;
+        }
         if ( uMask.w > 0.5 ) {
           vec2 p = vec2( gl_FragCoord.x, uView.y - gl_FragCoord.y ) / uView.x;
           vec2 rel = ( p - uMask.xy ) / max( uMask.z, 1.0 );

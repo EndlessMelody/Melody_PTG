@@ -1600,7 +1600,7 @@ html[data-stage-camera] .ex-sensor__still {
 [data-stage-journey] [data-story-light] {
   --story-ink: color-mix(in oklab, var(--story-light) 70%, var(--photo-text));
 }
-[data-stage-journey] :is(.ex-hero, .ex-glass, .ex-optics, .ex-through, .ex-sensor, .ex-roll, .ex-last)[data-story-light] {
+[data-stage-journey] :is(.ex-hero, .ex-glass, .ex-optics, .ex-dials, .ex-through, .ex-sensor, .ex-darkroom, .ex-roll, .ex-last)[data-story-light] {
   background-image: radial-gradient(
     120% 70% at 50% 0%,
     color-mix(in oklab, var(--story-light) 7%, transparent),
@@ -1806,4 +1806,84 @@ html:not([data-stage-camera]) .ex-dials__camera {
 html:not([data-stage-camera]) .ex-dials__body {
   grid-template-columns: minmax(0, 36rem);
   justify-content: center;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Ch 07, "The darkroom" (STORY-PLAN.md phase 4): the after photo as a print in the developing
+ * tray. With the stage its plane develops under the safelight through the three baths and is
+ * lifted into daylight; without it the print simply rests in the tray.
+ * ------------------------------------------------------------------------------------------- */
+.ex-darkroom {
+  position: relative;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+html[data-stage-camera] .ex-darkroom {
+  height: 260svh;
+}
+.ex-darkroom__frame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  height: 100svh;
+  padding: calc(var(--ex-header, 80px) + 8px) var(--page-pad) 24px;
+}
+.ex-darkroom__tray {
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  height: min(58svh, 620px);
+  min-height: 0;
+  aspect-ratio: 5 / 4;
+  max-width: 100%;
+  margin: 0;
+  padding: clamp(18px, 3svh, 32px);
+  border: 1px solid var(--photo-rule);
+  border-radius: 14px;
+  background: var(--photo-matte);
+  box-shadow:
+    inset 0 18px 40px color-mix(in oklab, var(--photo-canvas) 80%, transparent),
+    0 0 80px color-mix(in oklab, var(--story-light, transparent) 18%, transparent);
+}
+.ex-darkroom__tray img {
+  display: block;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  box-shadow: 0 2px 10px color-mix(in oklab, var(--photo-canvas) 60%, transparent);
+}
+.ex-darkroom__baths {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 var(--type-xs) / var(--leading-ui) var(--font-technical);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--photo-text-faint);
+}
+.ex-darkroom__baths li[data-active] {
+  color: var(--story-ink, var(--photo-text));
+}
+html:not([data-stage-camera]) .ex-darkroom__baths li {
+  color: var(--photo-text-soft);
+}
+@media (max-width: 760px) {
+  .ex-darkroom__tray {
+    width: min(100%, 52svh);
+    height: auto;
+    aspect-ratio: 1;
+    padding: 12px;
+  }
 }

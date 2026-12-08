@@ -213,7 +213,7 @@ async function runChecks(projects, cookies) {
     '#dials',
     '#beyond',
     '#sensor',
-    '#finishing',
+    '#darkroom',
     '#roll',
     '#last',
   ];
@@ -348,6 +348,7 @@ async function runChecks(projects, cookies) {
         glass: box('#glass'),
         optics: box('#optics'),
         dials: box('#dials'),
+        darkroom: box('#darkroom'),
         through: box('#beyond'),
         sensor: box('#sensor'),
         last: box('#last'),
@@ -360,6 +361,9 @@ async function runChecks(projects, cookies) {
     // Ch 04 (story): the four rule marks stand together, one frame, without the stage.
     assert.ok(fit.dials <= vh + 1, `dials chapter ${fit.dials}px > ${vh}px`);
     assert.equal(await page.locator('#dials [data-dial-mark]').count(), 4);
+    // Ch 07 (story): the print rests in its tray, the three baths named, one frame.
+    assert.ok(fit.darkroom <= vh + 1, `darkroom chapter ${fit.darkroom}px > ${vh}px`);
+    assert.equal(await page.locator('#darkroom [data-darkroom-step]').count(), 3);
     // Ch 03: the four real offers, each with its price link; Ch 04: the photo's real settings.
     const offerNames = await page.$$eval('#optics h3', (h) => h.map((x) => x.textContent.trim()));
     assert.deepEqual(offerNames, ['Fes', 'Studio', 'Outdoor', 'Retouch']);
@@ -743,6 +747,38 @@ async function runChecks(projects, cookies) {
     const dialBack = await atD(0.35);
     assert.equal(dialBack.angle, dialStates[1].angle, 'dial reverse identical');
     ok(`${label} dials: four marks, one click each (0° → −90°), the mark on the dial forward, reverse identical`);
+
+    // Ch 07 (story): the print develops under the safelight through the three baths, then is
+    // exactly the photograph in daylight; scrolling back runs it backwards.
+    const roomBox = await page.evaluate(() => {
+      const r = document.querySelector('#darkroom').getBoundingClientRect();
+      return { top: r.top + scrollY, height: r.height, vh: innerHeight };
+    });
+    const atRoom = async (d) => {
+      await page.evaluate(
+        (y) => scrollTo(0, y),
+        Math.round(roomBox.top + d * (roomBox.height - roomBox.vh)),
+      );
+      await page.waitForTimeout(350);
+      return page.evaluate(() => ({ ...window.__melodyStage.darkroom }));
+    };
+    await atRoom(0);
+    await page.waitForFunction(() => window.__melodyStage.darkroom, null, { timeout: 8000 });
+    const baths = [];
+    for (const d of [0, 0.3, 0.55, 0.8, 1]) baths.push(await atRoom(d));
+    await page.screenshot({ path: `${folder}/${label}-darkroom.png` });
+    assert.equal(baths[0].develop, 0, JSON.stringify(baths));
+    assert.equal(baths[0].safelight, 1);
+    for (let i = 1; i < baths.length; i++) {
+      assert.ok(baths[i].develop >= baths[i - 1].develop, JSON.stringify(baths));
+      assert.ok(baths[i].step >= baths[i - 1].step, JSON.stringify(baths));
+    }
+    assert.deepEqual([baths[0].step, baths.at(-1).step], [0, 2]);
+    assert.equal(baths.at(-1).develop, 1);
+    assert.equal(baths.at(-1).safelight, 0);
+    const roomBack = await atRoom(0.3);
+    assert.equal(roomBack.develop, baths[1].develop, 'darkroom reverse identical');
+    ok(`${label} darkroom: paper → print under the safelight (develop ${baths.map((b) => b.develop).join(' → ')}), baths 1 → 2 → 3, daylight at the end, reverse identical`);
 
     // Ch 05: photons → Bayer mosaic → the photograph, exact once resolved, then past its frame.
     const sensorBox = await page.evaluate(() => {

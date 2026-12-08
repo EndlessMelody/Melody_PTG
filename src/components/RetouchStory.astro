@@ -3,6 +3,7 @@ import SectionShell from './SectionShell.astro';
 import ImageComparison from './ImageComparison';
 import ChapterHead from './ChapterHead.astro';
 import { story as chapters } from '../content/story';
+import { photoAttrs } from '../lib/photo-size';
 // `story`: chapter 07 in the home story.
 const { story } = Astro.props as { story?: boolean };
 const projects = Astro.locals.content?.projects || [];
@@ -12,18 +13,51 @@ const project = [...projects]
   .find((p) => p.comparisons.length);
 const pair = project?.comparisons[0];
 const quote = project?.feedback[0];
+const meta = Astro.locals.content?.photoMeta;
+// Ch 07's 3D scene (STORY-PLAN.md phase 4): the after photo develops in the tray under the
+// safelight, through the three baths, before the before/after pair below.
+const baths = ['Thuốc hiện', 'Thuốc ngừng', 'Thuốc định hình'];
 ---
 
+{
+  story && project && pair && (
+    <section
+      class="ex-darkroom"
+      id="darkroom"
+      data-stage-scene
+      data-story-light="safelight"
+      aria-labelledby="darkroom-title"
+      data-photo-theme="dark"
+      data-stage-darkroom
+    >
+      <div class="ex-darkroom__frame">
+        <ChapterHead chapter="07" heading id="darkroom-title" />
+        <figure class="ex-darkroom__tray">
+          <img
+            {...photoAttrs(meta, pair.after, { width: 1000, height: 1250 }, '(max-width: 760px) 70vw, 30vw')}
+            alt={pair.alt}
+            data-stage-photo
+            data-stage-develop-photo
+            loading="lazy"
+          />
+        </figure>
+        <ol class="ex-darkroom__baths">
+          {baths.map((bath) => (
+            <li data-darkroom-step>{bath}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
 {
   project && pair && (
     <SectionShell class="retouch-story" id="finishing" aria-labelledby="finishing-title">
       <>
         <div class="retouch-story-copy">
-          {story ? (
-            <ChapterHead chapter="07" lineHeading id="finishing-title" />
-          ) : (
-            <h2 class="retouch-story-title" id="finishing-title">{chapters['07'].line}</h2>
-          )}
+          <h2 class="retouch-story-title" id="finishing-title">
+            {story ? 'Trước và sau' : chapters['07'].line}
+          </h2>
           <p>{pair.note || 'Khám phá khung hình trước và sau bước hoàn thiện của Melody.'}</p>
           {quote && (
             <figure class="retouch-quote">

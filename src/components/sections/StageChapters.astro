@@ -67,7 +67,7 @@ const chapters: { n: Chapter; id: string; to?: string }[] = [
   { n: '04', id: 'dials', to: 'protocol' },
   first ? { n: '05', id: 'beyond', to: 'process' } : { n: '05', id: 'process' },
   ...(first ? [{ n: '06' as const, id: 'sensor' }] : []),
-  ...(hasRetouch ? [{ n: '07' as const, id: 'finishing' }] : []),
+  ...(hasRetouch ? [{ n: '07' as const, id: 'darkroom', to: 'finishing' }] : []),
   first ? { n: '08', id: 'roll' } : { n: '08', id: 'work' },
   first ? { n: '10', id: 'last', to: 'contact' } : { n: '10', id: 'contact' },
 ];

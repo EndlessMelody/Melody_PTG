@@ -144,3 +144,23 @@ export function screenRegion(width: number, height: number, aspect: number) {
   const h = w / aspect;
   return { x: (width - w) / 2, y: (height - h) / 2, width: w, height: h };
 }
+
+/**
+ * Ch 07, "The darkroom" (STORY-PLAN.md phase 4): the after photo develops in the tray under the
+ * safelight (darkest tones first), is stopped and fixed, then lifted into daylight. At p = 1 it is
+ * exactly the photograph (develop 1, safelight 0).
+ */
+export const DARKROOM = {
+  develop: [0.08, 0.62] as const,
+  /** The three baths: developer, stop, fixer. */
+  steps: [0.42, 0.7] as const,
+  lift: [0.72, 0.92] as const,
+};
+export function darkroomAt(p: number) {
+  const step = p < DARKROOM.steps[0] ? 0 : p < DARKROOM.steps[1] ? 1 : 2;
+  return {
+    develop: smooth(DARKROOM.develop[0], DARKROOM.develop[1], p),
+    safelight: 1 - smooth(DARKROOM.lift[0], DARKROOM.lift[1], p),
+    step,
+  };
+}

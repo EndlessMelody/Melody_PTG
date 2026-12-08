@@ -55,6 +55,16 @@ const smooth = (a: number, b: number, v: number) => {
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Camera rail for shot 1 (body rotation turns the camera; the viewpoint only dollies in). */
+/** Ch 04, "Set the dials": the camera seen from above and in front, its mode dial clicking. */
+export const DIALS = {
+  yaw: -0.6,
+  elevation: 0.95,
+  /** Detents per turn of the mode dial. */
+  detents: 12,
+  /** Each mark holds, then the dial clicks to the next over this last part of its stretch. */
+  click: [0.78, 1] as const,
+};
+
 export const RAIL = {
   turnFrom: deg(150), // rear three-quarter, lens away
   turnTo: deg(0), // lens toward the visitor
@@ -108,6 +118,8 @@ interface Options {
   roll?: HTMLElement | null;
   /** Ch 07: the closing chapter; the camera comes to rest in its `[data-last-host]` box. */
   last?: HTMLElement | null;
+  /** Ch 04 (STORY-PLAN.md): the dials chapter; the camera from above in `[data-dials-host]`. */
+  dials?: HTMLElement | null;
   quality?: 'high' | 'low';
 }
 
@@ -133,6 +145,7 @@ export function createHero({
   optics,
   roll,
   last: closing,
+  dials,
   quality = 'high',
 }: Options) {
   const still = through?.querySelector<HTMLElement>('[data-stage-through-photo]');
@@ -635,6 +648,85 @@ export function createHero({
     return true;
   }
 
+  const dialMarks = [...(dials?.querySelectorAll<HTMLElement>('[data-dial-mark]') ?? [])];
+  const dialsHost = dials?.querySelector<HTMLElement>('[data-dials-host]') ?? null;
+  const modeDial = model.nodes.camera_root.getObjectByName('mode_dial') ?? null;
+  let dialState: { p: number; step: number; angle: number } | null = null;
+  let dialStep = -1;
+  /**
+   * Ch 04: the camera whole, from above, resting in the chapter's camera box; the mode dial
+   * clicks once per mark and the mark it lands on comes forward. False when not on screen.
+   */
+  function renderDials(
+    viewport: { width: number; height: number },
+    visible: (r?: DOMRect) => boolean,
+  ) {
+    if (!dials || !dialsHost) return false;
+    const rect = dials.getBoundingClientRect();
+    if (!visible(rect)) {
+      dialState = null;
+      return false;
+    }
+    const p = chapterProgress(rect, viewport.height);
+    const n = Math.max(1, dialMarks.length);
+    const x = Math.min(n - 1e-6, p * n);
+    const step = Math.floor(x);
+    const turn = step + (step < n - 1 ? smooth(DIALS.click[0], DIALS.click[1], x - step) : 0);
+    const angle = (-turn * Math.PI * 2) / DIALS.detents;
+    if (modeDial) modeDial.rotation.y = angle;
+    if (step !== dialStep) {
+      dialStep = step;
+      for (const [i, mark] of dialMarks.entries()) mark.toggleAttribute('data-active', i === step);
+    }
+    // Lit as at rest; the body whole, the screen folded in.
+    tintLights();
+    rim.intensity = 4.5;
+    key.intensity = 3.2;
+    fill.intensity = 0.25;
+    scene.environmentIntensity = 0.22;
+    iris.setLight(1);
+    iris.setStop(RAIL.stops.from);
+    if (interior) interior.group.visible = false;
+    model.nodes.camera_root.visible = true;
+    for (const m of frontMaterials) m.opacity = 1;
+    model.setSwivel(0);
+    model.nodes.screen_hinge.rotation.y = 0;
+    turntable.rotation.set(0, DIALS.yaw + 0.05 * turn, 0);
+    measure();
+    const host = dialsHost.getBoundingClientRect();
+    const size = Math.max(1, Math.min(host.width, host.height));
+    const distance = RAIL.distanceFrom;
+    const fov =
+      2 *
+      Math.atan((sphere.radius * RAIL.margin * viewport.height) / (RAIL.fill * size * distance));
+    camera.aspect = viewport.width / viewport.height;
+    camera.fov = MathUtils.radToDeg(fov);
+    camera.near = 0.05;
+    camera.position.set(
+      aim.x,
+      aim.y + distance * Math.sin(DIALS.elevation),
+      aim.z + distance * Math.cos(DIALS.elevation),
+    );
+    camera.lookAt(aim);
+    camera.setViewOffset(
+      viewport.width,
+      viewport.height,
+      viewport.width / 2 - (host.left + host.width / 2),
+      viewport.height / 2 - (host.top + host.height / 2),
+      viewport.width,
+      viewport.height,
+    );
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    renderer.render(scene, camera);
+    dialState = {
+      p: Number(p.toFixed(3)),
+      step,
+      angle: Number(MathUtils.radToDeg(angle).toFixed(1)),
+    };
+    return true;
+  }
+
   /** Renders one frame; returns whether another frame is needed (pre-roll or settling). */
   function render(viewport: { width: number; height: number }) {
     const now = performance.now();
@@ -652,6 +744,7 @@ export function createHero({
     if (display && displayMaterial && display.material !== displayMaterial)
       display.material = displayMaterial;
     ending.active = false;
+    if (renderDials(viewport, visible)) return false;
     if (
       !visible(sectionRect) &&
       !visible(glassRect) &&
@@ -930,6 +1023,10 @@ export function createHero({
           }
         : null;
     },
+    /** Ch 04: dial chapter progress, the mark the dial is on and its angle (degrees). */
+    get dials() {
+      return dialState;
+    },
     /** Ch 06 → 07: the rear screen's render target (drawn by the runtime) and the pose. */
     get ending() {
       return rollTarget ? { ...ending, target: rollTarget, aspect: lcdAspect } : null;
@@ -958,6 +1055,7 @@ export function createHero({
       model.dispose();
       iris.dispose();
       interior?.dispose();
+      for (const mark of dialMarks) mark.removeAttribute('data-active');
       for (const line of [...lines, ...offers]) {
         line.style.removeProperty('--focus');
         line.style.removeProperty('--depth');

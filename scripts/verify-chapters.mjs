@@ -210,7 +210,7 @@ async function runChecks(projects, cookies) {
     '#top',
     '#glass',
     '#optics',
-    '#protocol',
+    '#dials',
     '#beyond',
     '#sensor',
     '#finishing',
@@ -347,6 +347,7 @@ async function runChecks(projects, cookies) {
       return {
         glass: box('#glass'),
         optics: box('#optics'),
+        dials: box('#dials'),
         through: box('#beyond'),
         sensor: box('#sensor'),
         last: box('#last'),
@@ -356,6 +357,9 @@ async function runChecks(projects, cookies) {
     });
     assert.ok(fit.glass <= vh + 1, `glass chapter ${fit.glass}px > ${vh}px`);
     assert.ok(fit.optics <= vh + 1, `optics chapter ${fit.optics}px > ${vh}px`);
+    // Ch 04 (story): the four rule marks stand together, one frame, without the stage.
+    assert.ok(fit.dials <= vh + 1, `dials chapter ${fit.dials}px > ${vh}px`);
+    assert.equal(await page.locator('#dials [data-dial-mark]').count(), 4);
     // Ch 03: the four real offers, each with its price link; Ch 04: the photo's real settings.
     const offerNames = await page.$$eval('#optics h3', (h) => h.map((x) => x.textContent.trim()));
     assert.deepEqual(offerNames, ['Fes', 'Studio', 'Outdoor', 'Retouch']);
@@ -701,6 +705,44 @@ async function runChecks(projects, cookies) {
     await page.waitForTimeout(350);
     const back = await page.evaluate(() => window.__melodyStage.through);
     assert.ok(Math.abs(back.q - 0.3) < 0.03, `reverse q ${back.q}`);
+
+    // Ch 04 (story): the mode dial clicks once per rule mark; the mark it is on comes forward.
+    const dialsBox = await page.evaluate(() => {
+      const r = document.querySelector('#dials').getBoundingClientRect();
+      return { top: r.top + scrollY, height: r.height, vh: innerHeight };
+    });
+    const atD = async (d) => {
+      await page.evaluate(
+        (y) => scrollTo(0, y),
+        Math.round(dialsBox.top + d * (dialsBox.height - dialsBox.vh)),
+      );
+      await page.waitForTimeout(300);
+      return page.evaluate(() => ({
+        ...window.__melodyStage.dials,
+        active: [...document.querySelectorAll('#dials [data-dial-mark]')].findIndex((m) =>
+          m.hasAttribute('data-active'),
+        ),
+      }));
+    };
+    const dialStates = [];
+    for (const d of [0.1, 0.35, 0.6, 0.9]) dialStates.push(await atD(d));
+    assert.deepEqual(
+      dialStates.map((d) => d.step),
+      [0, 1, 2, 3],
+      JSON.stringify(dialStates),
+    );
+    assert.deepEqual(
+      dialStates.map((d) => d.active),
+      [0, 1, 2, 3],
+    );
+    assert.deepEqual(
+      dialStates.map((d) => d.angle),
+      [0, -30, -60, -90],
+    );
+    await page.screenshot({ path: `${folder}/${label}-dials.png` });
+    const dialBack = await atD(0.35);
+    assert.equal(dialBack.angle, dialStates[1].angle, 'dial reverse identical');
+    ok(`${label} dials: four marks, one click each (0° → −90°), the mark on the dial forward, reverse identical`);
 
     // Ch 05: photons → Bayer mosaic → the photograph, exact once resolved, then past its frame.
     const sensorBox = await page.evaluate(() => {

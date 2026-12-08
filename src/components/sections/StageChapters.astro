@@ -9,6 +9,7 @@ import { profile } from '../../content/profile';
 import { site } from '../../content/site';
 import { chapterLabel, story, type Chapter } from '../../content/story';
 import ChapterHead from '../ChapterHead.astro';
+import { ruleMarks } from '../../content/rule-marks';
 const content = Astro.locals.content;
 // Ch 02 "Beyond the glass" (ANATOMY-OF-A-FRAME.md): Melody's own words about how she shoots,
 // one line per pair of lens elements. Same text as the About section, so it stays translated.
@@ -63,7 +64,7 @@ const chapters: { n: Chapter; id: string; to?: string }[] = [
   { n: '01', id: 'top' },
   { n: '02', id: 'glass' },
   { n: '03', id: 'optics', to: 'fees' },
-  { n: '04', id: 'protocol' },
+  { n: '04', id: 'dials', to: 'protocol' },
   first ? { n: '05', id: 'beyond', to: 'process' } : { n: '05', id: 'process' },
   ...(first ? [{ n: '06' as const, id: 'sensor' }] : []),
   ...(hasRetouch ? [{ n: '07' as const, id: 'finishing' }] : []),
@@ -201,6 +202,39 @@ const iris = Array.from({ length: 9 }, (_, i) => {
   </div>
 </section>
 <slot name="after-optics" />
+<section
+  class="ex-dials"
+  id="dials"
+  data-stage-scene
+  data-story-light="dawn"
+  aria-labelledby="dials-title"
+  data-photo-theme="dark"
+  data-stage-dials
+>
+  <div class="ex-dials__frame">
+    <ChapterHead chapter="04" heading id="dials-title" />
+    <div class="ex-dials__body">
+      <div class="ex-dials__camera" aria-hidden="true" data-dials-host></div>
+      <ol class="ex-dials__marks">
+        {
+          ruleMarks.map((mark, i) => (
+            <li class="ex-dials__mark" data-dial-mark>
+              <span class="ex-glass__index">{String(i + 1).padStart(2, '0')}</span>
+              <span class="ex-dials__label">{mark.label}</span>
+              <strong class="ex-dials__value">{mark.value}</strong>
+              <span class="ex-dials__unit">{mark.unit}</span>
+              <span class="ex-dials__note">{mark.note}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <a class="ex-dials__more" href="#protocol">
+      Đọc toàn bộ quy định <span aria-hidden="true">↓</span>
+    </a>
+  </div>
+</section>
+<slot name="after-dials" />
 {
   first && (
     <section

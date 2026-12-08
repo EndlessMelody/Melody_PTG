@@ -74,6 +74,8 @@ export interface StageDebug {
   through?: { q: number; masked: boolean; visible: boolean };
   /** Ch 02: glass chapter progress, camera inside the lens, line focus, camera fov/position. */
   glass?: ReturnType<typeof createHero>['glass'];
+  /** Ch 04: the dial chapter (progress, mark, dial angle). */
+  dials?: ReturnType<typeof createHero>['dials'];
   roll?: { planes: number; focused: string | null; biases: number[] };
   /** Ch 05: chapter progress, how far the photo has resolved, the step shown, the expansion. */
   sensor?: { p: number; resolve: number; step: number; expand: number; cell: number };
@@ -340,6 +342,7 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
         optics: document.querySelector<HTMLElement>('[data-stage-optics]'),
         roll: document.querySelector<HTMLElement>('[data-stage-roll]'),
         last: document.querySelector<HTMLElement>('[data-stage-last]'),
+        dials: document.querySelector<HTMLElement>('[data-stage-dials]'),
         quality: tier,
       });
       // Shots 2–4: the chapter photos become planes (the DOM keeps the links and layout).
@@ -552,6 +555,7 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
       again = hero.render({ width, height });
       state.hero!.progress = hero.progress;
       state.glass = hero.glass;
+      state.dials = hero.dials;
       if (lastFrame && continuous) {
         const frames = state.hero!.frames;
         frames.push(time - lastFrame);

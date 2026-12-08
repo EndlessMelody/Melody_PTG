@@ -1707,3 +1707,103 @@ html[data-stage-camera] .ex-sensor__still {
     font-size: var(--type-xs);
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Ch 04, "Set the dials" (STORY-PLAN.md phase 4): the camera seen from above; each click of its
+ * mode dial brings up one of the four marks to remember from the rules. Without the stage the
+ * four marks simply stand together; with it, the one the dial is on is sharp, the rest recede.
+ * ------------------------------------------------------------------------------------------- */
+.ex-dials {
+  position: relative;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+html[data-stage-camera] .ex-dials {
+  height: 300svh;
+}
+.ex-dials__frame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 16px;
+  min-height: 100svh;
+  padding: calc(var(--ex-header, 80px) + 8px) var(--page-pad) 24px;
+}
+.ex-dials__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(16px, 4vw, 64px);
+  align-items: center;
+  width: min(100%, 72rem);
+}
+.ex-dials__camera {
+  align-self: stretch;
+  min-height: 240px;
+}
+.ex-dials__marks {
+  display: grid;
+  gap: clamp(10px, 2.4svh, 22px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-dials__mark {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  align-items: baseline;
+  transition:
+    opacity 0.35s var(--ease-out, ease),
+    filter 0.35s var(--ease-out, ease);
+}
+.ex-dials__mark > :not(.ex-glass__index) {
+  grid-column: 2;
+}
+.ex-dials__label {
+  font: 500 var(--type-xs) / var(--leading-ui) var(--font-technical);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--story-ink, var(--photo-text-soft));
+}
+.ex-dials__value {
+  font: 400 var(--type-2xl) / var(--leading-display) var(--font-editorial);
+}
+.ex-dials__unit,
+.ex-dials__note {
+  font: 400 var(--type-sm) / 1.5 var(--font-ui);
+  color: var(--photo-text-soft);
+}
+.ex-dials__more {
+  font: 500 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text);
+}
+html[data-stage-camera] .ex-dials__mark:not([data-active]) {
+  opacity: 0.28;
+  filter: blur(1.5px);
+}
+@media (max-width: 760px) {
+  .ex-dials__body {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(160px, 30svh) auto;
+  }
+  .ex-dials__value {
+    font-size: var(--type-xl);
+  }
+  .ex-dials__note {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-dials__mark {
+    transition: none;
+  }
+}
+html:not([data-stage-camera]) .ex-dials__camera {
+  display: none;
+}
+html:not([data-stage-camera]) .ex-dials__body {
+  grid-template-columns: minmax(0, 36rem);
+  justify-content: center;
+}

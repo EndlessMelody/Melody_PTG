@@ -4,7 +4,8 @@ import SectionHeader from '../SectionHeader.astro';
 import { RulesAccordion } from '../RulesAccordion';
 import PreparationChecklist from '../PreparationChecklist.astro';
 import PolicyIndex from '../PolicyIndex.astro';
-// `story`: chapter 04 in the home story.
+import { ruleMarks } from '../../content/rule-marks';
+// `story`: chapter 04 in the home story, after the dials scene (which carries its narration).
 const { story } = Astro.props as { story?: boolean };
 ---
 
@@ -14,7 +15,6 @@ const { story } = Astro.props as { story?: boolean };
     code="SEC_02"
     eyebrow="02 / Quy định & chuẩn bị"
     chapter={story ? '04' : undefined}
-    narrate
     title="Rõ ràng từ đầu. Thoải mái về sau."
     description="Từ giữ lịch đến nhận ảnh. Những điều mình cần thống nhất trước buổi chụp."
   />
@@ -27,26 +27,20 @@ const { story } = Astro.props as { story?: boolean };
         </h3>
         <PolicyIndex />
         <div class="policy-highlights" role="group" aria-label="Những mốc cần nhớ">
-          <a href="#rule-booking"
-            ><span class="technical-copy">Đổi lịch</span><strong
-              >03 ngày<small> báo trước ít nhất</small></strong
-            ><span>Hỗ trợ đổi tối đa 01 lần <b aria-hidden="true">↗</b></span></a
-          >
-          <a href="#rule-retouch"
-            ><span class="technical-copy">Chỉnh sửa</span><strong
-              >02 lần<small> tối đa</small></strong
-            ><span>Trong phạm vi đã thống nhất <b aria-hidden="true">↗</b></span></a
-          >
-          <a href="#rule-delivery"
-            ><span class="technical-copy">Chọn ảnh retouch</span><strong
-              >03 ngày<small> sau khi nhận JPG</small></strong
-            ><span>Gửi danh sách ảnh bạn thích <b aria-hidden="true">↗</b></span></a
-          >
-          <a href="#rule-delivery"
-            ><span class="technical-copy">Lưu trữ trên Drive</span><strong
-              >01 tháng<small> từ ngày gửi link</small></strong
-            ><span>Nhớ tải về và sao lưu <b aria-hidden="true">↗</b></span></a
-          >
+          {
+            ruleMarks.map((mark) => (
+              <a href={mark.href}>
+                <span class="technical-copy">{mark.label}</span>
+                <strong>
+                  {mark.value}
+                  <small> {mark.unit}</small>
+                </strong>
+                <span>
+                  {mark.note} <b aria-hidden="true">↗</b>
+                </span>
+              </a>
+            ))
+          }
         </div>
         <details class="checklist-notes">
           <summary>5 điều cần chuẩn bị <span aria-hidden="true">+</span></summary

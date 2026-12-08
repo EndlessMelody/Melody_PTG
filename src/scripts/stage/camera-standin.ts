@@ -4,6 +4,7 @@
 //
 // Units: body width = 1 (124 mm). Origin at the lens mount centre; the lens points along +Z.
 import {
+  BoxGeometry,
   CylinderGeometry,
   Group,
   Mesh,
@@ -109,9 +110,22 @@ export function buildStandIn(quality: 'high' | 'low'): CameraModel {
     const mesh = new Mesh(keep(new CylinderGeometry(radius, radius, height, radial / 2)), metal);
     mesh.position.set(x, 2 * MM + (71.1 * MM) / 2 + height / 2, z);
     body.add(mesh);
+    return mesh;
   };
   dial(5 * MM, 3 * MM, -0.5 + 6 * MM, 2 * MM); // shutter button on the grip
-  dial(13 * MM, 6 * MM, 0.26, -shellDepth / 2); // mode dial
+  // The mode dial turns in ch 04 ("Set the dials"): knurled rim and an index line on its top.
+  const mode = dial(13 * MM, 6 * MM, 0.26, -shellDepth / 2);
+  mode.name = 'mode_dial';
+  const ridge = keep(new BoxGeometry(1.2 * MM, 5 * MM, 1.2 * MM));
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const r = new Mesh(ridge, rubber);
+    r.position.set(Math.cos(a) * 13 * MM, 0, Math.sin(a) * 13 * MM);
+    mode.add(r);
+  }
+  const index = new Mesh(keep(new BoxGeometry(9 * MM, 0.6 * MM, 1.6 * MM)), rubber);
+  index.position.set(4.5 * MM, 3 * MM, 0);
+  mode.add(index);
   dial(11 * MM, 5 * MM, 0.42 - 0.06, -shellDepth / 2); // exposure compensation
   const shoe = new Mesh(keep(new RoundedBoxGeometry(20 * MM, 3 * MM, 19 * MM, 2, 1 * MM)), metal);
   shoe.position.set(0.04, 2 * MM + (71.1 * MM) / 2 + 1.5 * MM, -shellDepth / 2);

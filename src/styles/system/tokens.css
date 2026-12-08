@@ -62,6 +62,13 @@
     --mel-lavender-300: #c4b5fd;
     --mel-lavender-350: #c1b6ff;
 
+    /* Story light (STORY-PLAN.md step 2): the shoot day's light, night to daylight. */
+    --mel-light-night: #c4b5fd;
+    --mel-light-dawn: #8fa9d8;
+    --mel-light-tungsten: #e3a857;
+    --mel-light-safelight: #c8463a;
+    --mel-light-daylight: #f2eee6;
+
     /* Status */
     --mel-mint-300: #a6dfcb;
     --mel-mint-400: #86d6bd;

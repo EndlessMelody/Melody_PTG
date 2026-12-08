@@ -32,6 +32,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { screenTransform, type CameraModel } from './camera-model';
+import { storyLightRgb } from '../story-light';
 import { createIris } from './iris';
 import { createLensInterior, INTERIOR } from './lens-interior';
 import { createPose, createRig, orient, type Key } from './rig';
@@ -180,6 +181,16 @@ export function createHero({
   const fill = new DirectionalLight(0xffffff, 0);
   fill.position.set(-0.5, -1.2, 2.5);
   scene.add(rim, key, fill);
+  // Light through the day (STORY-PLAN.md step 2): rim and key take on the chapter's light.
+  const rimBase = rim.color.clone();
+  const keyBase = key.color.clone();
+  const story = new Color();
+  const tintLights = () => {
+    const [r, g, b] = storyLightRgb();
+    story.setRGB(r, g, b, SRGBColorSpace);
+    rim.color.copy(rimBase).lerp(story, 0.6);
+    key.color.copy(keyBase).lerp(story, 0.25);
+  };
 
   const turntable = new Group();
   turntable.add(model.nodes.camera_root);
@@ -668,6 +679,7 @@ export function createHero({
     const shade = interior
       ? 1 - 0.7 * smooth(0.08, GLASS.pass, s)
       : 1 - 0.75 * smooth(0.3, 0.85, q);
+    tintLights();
     rim.intensity = 4.5 * smooth(preroll.rim[0], preroll.rim[1], t) * shade;
     key.intensity = 3.2 * smooth(preroll.key[0], preroll.key[1], t) * (0.4 + 0.6 * shade);
     const late = smooth(preroll.fill[0], preroll.fill[1], t);

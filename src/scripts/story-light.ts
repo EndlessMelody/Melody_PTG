@@ -1,0 +1,47 @@
+// Drives the story light (story-light-timeline.ts) on the home journey: writes the current light
+// to `--story-live` on <html> for CSS, and keeps it for the WebGL stage (storyLightRgb), which
+// tints its rim and key lights with it. Like the focus ring, nothing here reads layout while
+// scrolling: chapter offsets are measured only when the page's size changes.
+import { LIGHTS, isLight, storyLightAt, type LightBox, type Rgb } from './story-light-timeline';
+
+let current: Rgb = LIGHTS.night;
+
+/** The story light now, as sRGB 0–1 (for three.js Color.setRGB with SRGBColorSpace). */
+export const storyLightRgb = (): Rgb => [current[0] / 255, current[1] / 255, current[2] / 255];
+
+const journey =
+  typeof document === 'undefined' ? null : document.querySelector('[data-stage-journey]');
+if (journey) {
+  const root = document.documentElement;
+  const chapters = [...document.querySelectorAll<HTMLElement>('[data-story-light]')].filter(
+    (el) => isLight(el.dataset.storyLight),
+  );
+  let boxes: (LightBox & { el: HTMLElement })[] = [];
+  let frame = 0;
+  let written = '';
+  const update = () => {
+    frame = 0;
+    current = storyLightAt(
+      boxes.map((b) => ({ ...b, top: b.top - scrollY })),
+      innerHeight,
+    );
+    const value = `rgb(${current[0]} ${current[1]} ${current[2]})`;
+    if (value !== written) {
+      written = value;
+      root.style.setProperty('--story-live', value);
+    }
+  };
+  const queue = () => (frame ||= requestAnimationFrame(update));
+  const measure = () => {
+    boxes = chapters.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { el, top: r.top + scrollY, height: r.height, light: el.dataset.storyLight as never };
+    });
+    queue();
+  };
+  if (chapters.length) {
+    new ResizeObserver(measure).observe(document.body);
+    addEventListener('scroll', queue, { passive: true });
+    measure();
+  }
+}

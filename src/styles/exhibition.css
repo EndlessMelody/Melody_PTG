@@ -1567,3 +1567,61 @@ html[data-stage-camera] .ex-sensor__still {
     transition: none;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Story light (STORY-PLAN.md step 2): the home journey is lit like a shoot day, night → dawn →
+ * tungsten → safelight → daylight. Each chapter names its light (data-story-light); while
+ * scripts run, story-light.ts eases --story-live between them with scroll. The light only
+ * touches the chrome (eyebrows, indices, emphasis, the focus ring, brackets) and a faint glow;
+ * text keeps AA by mixing the light into --photo-text (--story-ink); pure light is for marks.
+ * ------------------------------------------------------------------------------------------- */
+[data-stage-journey] {
+  --story-light: var(--story-live, var(--mel-light-night));
+}
+[data-stage-journey] [data-story-light='night'] {
+  --story-light: var(--story-live, var(--mel-light-night));
+}
+[data-stage-journey] [data-story-light='dawn'] {
+  --story-light: var(--story-live, var(--mel-light-dawn));
+}
+[data-stage-journey] [data-story-light='tungsten'] {
+  --story-light: var(--story-live, var(--mel-light-tungsten));
+}
+[data-stage-journey] [data-story-light='safelight'] {
+  --story-light: var(--story-live, var(--mel-light-safelight));
+}
+[data-stage-journey] [data-story-light='daylight'] {
+  --story-light: var(--story-live, var(--mel-light-daylight));
+}
+[data-stage-journey],
+[data-stage-journey] [data-story-light] {
+  --story-ink: color-mix(in oklab, var(--story-light) 70%, var(--photo-text));
+}
+[data-stage-journey] [data-story-light] {
+  background-image: radial-gradient(
+    120% 70% at 50% 0%,
+    color-mix(in oklab, var(--story-light) 7%, transparent),
+    transparent 70%
+  );
+}
+[data-stage-journey] :is(
+    .ex-glass__eyebrow,
+    .ex-glass__index,
+    .ex-roll__eyebrow,
+    .ex-finder__label,
+    .ex-glass__line--title em,
+    .ex-last__line em,
+    .ex-ring__link[aria-current]
+  ) {
+  color: var(--story-ink);
+}
+[data-stage-journey] .ex-finder__corner {
+  border-color: color-mix(in oklab, var(--story-light) 60%, transparent);
+}
+[data-stage-journey] .ex-ring__index {
+  background: var(--story-light);
+}
+/* The focus brackets draw with --photo-text; hand them the light instead. */
+[data-stage-journey] :is(.ex-af, .ex-roll__photo)::after {
+  --photo-text: var(--story-light);
+}

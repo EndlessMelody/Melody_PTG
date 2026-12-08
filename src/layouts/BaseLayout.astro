@@ -20,6 +20,7 @@ import '../styles/experience.css';
 import '../styles/interactions.css';
 import '../styles/lobby.css';
 import '../styles/exhibition.css';
+import '../styles/transitions.css';
 import BookingDrawer from '../components/BookingDrawer.astro';
 import PageHead from '../components/PageHead.astro';
 
@@ -38,7 +39,10 @@ const bookingEnabled =
 
 <!doctype html>
 <html lang={language} data-area="promotion">
-  <head><PageHead title={title} description={description} /></head>
+  <head>
+    <PageHead title={title} description={description} />
+    <script is:inline src="/iris-transition.js"></script>
+  </head>
   <body class:list={{ 'editorial-surface': editorial }}>
     <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>

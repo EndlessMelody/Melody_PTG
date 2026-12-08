@@ -121,6 +121,16 @@ Reference: layered key-art promotion sites (Silver Palace): a loading screen, on
 - **Iris page transitions** (`src/styles/transitions.css`, `public/iris-transition.js`): between public pages the new page opens out of a nine-sided aperture (≈680 ms, turning 40°) centred where the visitor clicked, while the old page stops down into the dark; the header stays still and shared project photos move on the same clock. Cross-document View Transitions, so browsers without them just navigate; off with reduced motion. The keyframes are generated (polygons interpolate point by point), so change them by regenerating, not by hand.
 - **Hero depth** (`src/scripts/hero-depth.ts`, styles in `exhibition.css` "Hero depth"): a viewfinder layer (thirds, corner brackets, "Khung 01 / 36") far behind, the photograph in the middle (turns ≤2° toward the pointer), the words nearest and almost still. Only `--depth-x/y` are written; at rest every offset is 0. Fine pointers only; idle off screen; the photo layer stays put when the WebGL camera draws it. The brackets "lock focus" once the iris has opened.
 
+### One story through the shoot day (9 December 2026)
+
+The whole home page is one story in eleven chapters (00–10), told through one camera; plan and decisions in `STORY-PLAN.md`.
+
+- **Light through the day:** each section names its light (`data-story-light`: night, dawn, tungsten, safelight, daylight); `story-light.ts` eases between them with scroll and writes the blend only to the sections on screen and the ring (never `<html>`: that cost phones their frame rate). Chrome and the camera's rim/key lights take the light; text keeps AA through `--story-ink`.
+- **Chapters:** one number, name and approved narration line each (`src/content/story.ts`, `ChapterHead.astro`); flat sections sit between the 3D ones at the camera's cuts, and the canvas is clipped away from them.
+- **New scenes:** 04 the mode dial clicks once per rule; 07 the print develops in a tray under the safelight (pure `darkroomAt`, runs backwards); 09 the FAQ is the camera's rear-screen menu, sliding over the screen at the roll's handoff, then the camera pulls back in a clear band so the closing words arrive beside it at rest.
+- **Daylight ending:** from 08 the canvas is light (roll, band, last frame, contact); the menu and the booking card stay dark. On light, the story light is mixed toward the text, and the site's legacy colours follow the theme.
+- **Soft snap:** invisible hold marks (`Holds.astro`) with `scroll-snap-type: y proximity`, only with the stage; off with reduced motion and while keyboard focus is inside the journey. The verify scripts turn it off except in their snap check, because it also settles programmatic scrolls.
+
 ## UI/UX v2 — 28 November 2026
 
 - Public discovery adds mood filters, owner-authored project stories with permanent URLs, hero focal controls, calmer background behind a photo hero, and a three-step inquiry wizard carrying the selected concept. Empty real-content collections stay empty.

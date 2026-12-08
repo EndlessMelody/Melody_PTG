@@ -1,0 +1,8 @@
+---
+// Soft snap (STORY-PLAN.md, phase 5): one invisible mark per hold of a 3D chapter, as chapter
+// progress 0–1. With the stage, scrolling that comes to rest near one settles on it
+// (`scroll-snap-type: y proximity`, exhibition.css); never otherwise.
+const { at } = Astro.props as { at: readonly number[] };
+---
+
+{at.map((f) => <i class="ex-hold" aria-hidden="true" style={`--at:${f.toFixed(3)}`} />)}

@@ -30,7 +30,26 @@ const gpuArgs =
   (process.platform === 'win32'
     ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']
     : ['--enable-gpu', '--ignore-gpu-blocklist']);
-const browser = await chromium.launch({ args: gpuArgs });
+// Soft snap (STORY-PLAN.md, phase 5) settles programmatic scrolls on chapter holds; these checks
+// place the page exactly, so every context starts with it off (the snap check turns it back on
+// by removing #verify-no-snap).
+const noSnap = (b) => {
+  const open = b.newContext.bind(b);
+  b.newContext = async (options) => {
+    const context = await open(options);
+    await context.addInitScript(() =>
+      addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style');
+        style.id = 'verify-no-snap';
+        style.textContent = 'html { scroll-snap-type: none !important; }';
+        document.head.append(style);
+      }),
+    );
+    return context;
+  };
+  return b;
+};
+const browser = noSnap(await chromium.launch({ args: gpuArgs }));
 const admin = await browser.newContext();
 const checks = [];
 const only = process.env.CHAPTERS_ONLY?.split(',');
@@ -1074,6 +1093,46 @@ async function runChecks(projects, cookies) {
     });
   const topOf = (page, id) =>
     page.evaluate((id) => document.querySelector(id).getBoundingClientRect().top, id);
+
+  // Soft snap (STORY-PLAN.md, phase 5): a wheel scroll that stops near a hold settles on it;
+  // with reduced motion, or with keyboard focus inside the journey, the page stays put.
+  {
+    const settle = async (reduced, focus) => {
+      const { context, page, errors } = await page$({
+        viewport: { width: 1440, height: 900 },
+        reducedMotion: reduced ? 'reduce' : 'no-preference',
+      });
+      // Reduced motion keeps the stage off (and with it the snap); wait for it otherwise.
+      if (reduced) await page.waitForTimeout(1500);
+      else
+        await page.waitForFunction(() => window.__melodyStage?.hero, null, { timeout: 20000 });
+      await page.evaluate(() => document.getElementById('verify-no-snap')?.remove());
+      if (focus) await page.focus('#roll a');
+      const hold = await page.evaluate(() => {
+        const r = document.querySelector('#roll').getBoundingClientRect();
+        const top = r.top + scrollY;
+        const y = Math.round(top + 0.32 * (r.height - innerHeight));
+        scrollTo({ top: y - 260, behavior: 'instant' });
+        return y;
+      });
+      await page.mouse.move(700, 450);
+      await page.mouse.wheel(0, 160);
+      await page.waitForTimeout(1500);
+      const y = await page.evaluate(() => scrollY);
+      assert.deepEqual(errors, []);
+      await context.close();
+      return Math.round(y - hold);
+    };
+    const snapped = await settle(false, false);
+    const still = await settle(true, false);
+    const keyed = await settle(false, true);
+    assert.ok(Math.abs(snapped) <= 2, `snap: ${snapped} px from the roll's hold`);
+    assert.ok(Math.abs(still) >= 60, `reduced motion snapped (${still} px)`);
+    assert.ok(Math.abs(keyed) >= 60, `keyboard focus snapped (${keyed} px)`);
+    ok(
+      `soft snap: a wheel stop 100 px short of the roll's hold settles on it (${snapped} px); none with reduced motion (${still} px) or keyboard focus inside (${keyed} px)`,
+    );
+  }
 
   // Context loss mid-journey: the stage cleans up, the chapters return to one frame each, the
   // reader stays in the chapter they were in, and every photo is back in the DOM.

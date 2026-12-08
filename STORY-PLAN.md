@@ -139,12 +139,14 @@ words and prices are read standing still.
 | 1 | Light through the day: `--mel-light-*`, `data-story-light` per section, chrome and 3D rim/key take the light | done (9 Dec) |
 | 2 | Story order: flat sections slotted between the 3D chapters at the camera's cuts; canvas clipped away from them | done (9 Dec) |
 | 3 | Chapters share one number, name and narration (`src/content/story.ts`); About told by 02, Work by the roll; ring follows the story numbers | done (9 Dec) |
-| 4 | New 3D scenes: dials (04), darkroom tray (07), rear-screen menu (09) | next |
-| 5 | Daylight ending from 08, soft snap | |
+| 4 | New 3D scenes: dials (04: the mode dial clicks once per rule), darkroom tray (07: the print develops under the safelight), rear-screen menu (09: FAQ slides over the rear screen; the camera pulls back in a clear band before the last frame) | done (9 Dec) |
+| 5 | Daylight ending from 08 (light canvas on roll, band, last frame, contact; the menu and booking card stay dark), soft snap on chapter holds (proximity; off with reduced motion and keyboard focus) | done (9 Dec) |
 
-Order today: Hero (01) · Glass (02) · Optics + Pricing (03) · Rules (04) · The moment + Process
-(05) · Sensor (06) · Darkroom (07) · Roll (08; the Work grid only when there are no photos) ·
-Last frame + Contact (10) · FAQ (09). FAQ stays last, and off the focus ring, until the
-rear-screen menu (phase 4) exists: the roll → last handoff keeps the camera waiting for the
-last chapter, so nothing can sit between them yet. The About portrait now lives only on /about/
-(the glass chapter links there); client words moved into Contact.
+Order today: Hero (01) · Glass (02) · Optics + Pricing (03) · Dials + Rules (04) · The moment +
+Process (05) · Sensor (06) · Darkroom + before/after (07) · Roll (08; the Work grid only when
+there are no photos) · FAQ as the rear-screen menu (09) · pull-back band · Last frame + Contact
+(10). The About portrait lives only on /about/ (the glass chapter links there); client words
+moved into Contact.
+
+Known limits: the commissioned GLB must name its mode dial `mode_dial` for the dial to turn (the
+marks step either way); without roll photos the Work grid (08) keeps the dark canvas.

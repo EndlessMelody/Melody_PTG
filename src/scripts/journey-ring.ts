@@ -68,6 +68,8 @@ if (ring) {
       for (const [i, link] of links.entries())
         if (i === now) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
+      // The ring takes the canvas of the chapter it sits over (daylight from 08, STORY-PLAN.md).
+      ring.dataset.photoTheme = sections[now]?.start.dataset.photoTheme ?? 'dark';
     }
     const next = now < 0 ? 'away' : under.size ? 'blocked' : 'shown';
     if (next !== state) {

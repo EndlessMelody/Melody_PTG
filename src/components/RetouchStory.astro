@@ -17,6 +17,7 @@ const meta = Astro.locals.content?.photoMeta;
 // Ch 07's 3D scene (STORY-PLAN.md phase 4): the after photo develops in the tray under the
 // safelight, through the three baths, before the before/after pair below.
 const baths = ['Thuốc hiện', 'Thuốc ngừng', 'Thuốc định hình'];
+import Holds from './Holds.astro';
 ---
 
 {
@@ -30,6 +31,7 @@ const baths = ['Thuốc hiện', 'Thuốc ngừng', 'Thuốc định hình'];
       data-photo-theme="dark"
       data-stage-darkroom
     >
+      <Holds at={[0.96]} />
       <div class="ex-darkroom__frame">
         <ChapterHead chapter="07" heading id="darkroom-title" />
         <figure class="ex-darkroom__tray">

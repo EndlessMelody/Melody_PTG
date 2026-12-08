@@ -1972,3 +1972,109 @@ html:not([data-stage-camera]) .ex-darkroom__baths li {
     padding: 12px;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Daylight ending (STORY-PLAN.md, phase 5): from 08 the canvas is light (data-photo-theme
+ * "light" on the roll, the pull-back band, the last frame and the contact). The roll's top
+ * eases out of the darkroom's dark into daylight as it arrives. The menu (09) stays dark: it
+ * is the camera's screen. So does the booking card: a dark card on the daylight wall.
+ * Daylight itself is near-white, unreadable on a light canvas, so there the story light is
+ * mixed toward the text (marks and ink keep AA); the site's legacy colours follow the theme.
+ * ------------------------------------------------------------------------------------------- */
+[data-stage-journey] [data-photo-theme='light'] {
+  --photo-rule: color-mix(in srgb, var(--photo-text) 16%, transparent);
+  --color-text: var(--photo-text);
+  --white: var(--photo-text);
+  --muted: var(--photo-text-faint);
+  --text-primary: var(--photo-text);
+  --text-secondary: var(--photo-text-soft);
+  --blue: var(--photo-text);
+  --accent: var(--photo-text);
+  --line: var(--photo-rule);
+  --border-soft: var(--photo-rule);
+  --surface-glass: var(--photo-raised);
+  --void: var(--photo-canvas);
+}
+/* A dark card inside the light canvas takes the site's own colours back. */
+[data-stage-journey] [data-photo-theme='light'] [data-photo-theme='dark'] {
+  --photo-rule: color-mix(in srgb, var(--photo-text) 12%, transparent);
+  --color-text: var(--mel-gray-100);
+  --white: var(--color-text);
+  --muted: var(--color-text-muted);
+  --text-primary: var(--color-text-strong);
+  --text-secondary: var(--color-text-soft);
+  --blue: var(--color-accent);
+  --accent: var(--color-accent);
+  --line: var(--color-border);
+  --border-soft: var(--color-border-soft);
+  --surface-glass: var(--color-surface-glass);
+  --void: var(--color-canvas);
+  color: var(--white);
+}
+[data-stage-journey] [data-photo-theme='light'][data-story-light],
+[data-stage-journey] .ex-ring[data-photo-theme='light'] {
+  --story-light: color-mix(
+    in oklab,
+    var(--story-live, var(--mel-light-daylight)) 35%,
+    var(--photo-text)
+  );
+}
+html[data-stage-camera] .ex-roll[data-photo-theme='light'] {
+  background: linear-gradient(var(--mel-gray-950), var(--photo-canvas) 70svh) var(--photo-canvas);
+}
+[data-stage-journey] .contact[data-photo-theme='light'] {
+  --glow: transparent;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+[data-stage-journey] .contact[data-photo-theme='light'] .contact-panel[data-photo-theme='dark'] {
+  background: var(--photo-raised);
+}
+[data-stage-journey] .contact[data-photo-theme='light'] .contact-logo img {
+  filter: invert(1);
+}
+[data-stage-journey] [data-photo-theme='light'] .button--primary:not([data-photo-theme='dark'] *) {
+  background: var(--photo-text);
+  color: var(--photo-canvas);
+  box-shadow: none;
+}
+[data-stage-journey] [data-photo-theme='light'] .button--primary:not([data-photo-theme='dark'] *):hover {
+  background: var(--photo-text-soft);
+}
+[data-stage-journey] [data-photo-theme='light'] .button--outline:not([data-photo-theme='dark'] *) {
+  border-color: var(--photo-text-faint);
+}
+[data-stage-journey] [data-photo-theme='light'] .button--outline:not([data-photo-theme='dark'] *):hover {
+  background: var(--photo-raised);
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Soft snap (STORY-PLAN.md, phase 5): with the stage, scrolling that comes to rest near a hold
+ * settles on it (Holds.astro). Proximity only: never mandatory, no wheel hijacking; off with
+ * reduced motion and while a keyboard user is inside a chapter. A mark sits where the section
+ * is at that hold's progress, below the sticky header (the same scroll padding).
+ * ------------------------------------------------------------------------------------------- */
+.ex-hold {
+  display: none;
+}
+html[data-stage-camera] :is(.ex-glass, .ex-optics, .ex-dials, .ex-through, .ex-sensor, .ex-darkroom, .ex-roll, .ex-last) {
+  position: relative;
+}
+html[data-stage-camera] .ex-hold {
+  display: block;
+  position: absolute;
+  top: calc(var(--at) * (100% - 100svh) + var(--header-height) + 20px);
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-stage-camera]:has(main[data-stage-journey]) {
+    scroll-snap-type: y proximity;
+  }
+  html[data-stage-camera]:has(main[data-stage-journey] :focus-visible) {
+    scroll-snap-type: none;
+  }
+}

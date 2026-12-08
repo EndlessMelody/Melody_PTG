@@ -28,7 +28,26 @@ const gpuArgs =
   (process.platform === 'win32'
     ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']
     : ['--enable-gpu', '--ignore-gpu-blocklist']);
-const browser = await chromium.launch({ args: gpuArgs });
+// Soft snap (STORY-PLAN.md, phase 5) settles programmatic scrolls on chapter holds; these checks
+// place the page exactly, so every context starts with it off (the snap check turns it back on
+// by removing #verify-no-snap).
+const noSnap = (b) => {
+  const open = b.newContext.bind(b);
+  b.newContext = async (options) => {
+    const context = await open(options);
+    await context.addInitScript(() =>
+      addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style');
+        style.id = 'verify-no-snap';
+        style.textContent = 'html { scroll-snap-type: none !important; }';
+        document.head.append(style);
+      }),
+    );
+    return context;
+  };
+  return b;
+};
+const browser = noSnap(await chromium.launch({ args: gpuArgs }));
 const admin = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const checks = [];
 const ok = (label) => checks.push(label);
@@ -251,7 +270,7 @@ try {
 
   // Quality ladder: on a slow renderer (SwiftShader, the CPU) the pixel ratio steps down.
   if (part('ladder')) {
-    const slow = await chromium.launch();
+    const slow = noSnap(await chromium.launch());
     try {
       const context = await slow.newContext({
         viewport: { width: 1440, height: 900 },

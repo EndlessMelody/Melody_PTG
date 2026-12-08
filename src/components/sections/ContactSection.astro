@@ -21,7 +21,12 @@ const socials = settings
   : site.socials.filter((social) => social.href);
 ---
 
-<SectionShell class="contact" id="contact" aria-labelledby="contact-title">
+<SectionShell
+  class="contact"
+  id="contact"
+  aria-labelledby="contact-title"
+  data-photo-theme={story ? 'light' : undefined}
+>
   <div class="contact-top technical-copy">
     <span>Your next story starts here</span><a
       class="availability"
@@ -37,7 +42,12 @@ const socials = settings
       </p><h2 id="contact-title">Mình cùng <br />đi chụp<span> nhé.</span></h2><p>
         Một tin nhắn là bước đầu tiên.<br />Phần còn lại, tụi mình cùng chuẩn bị.
       </p><QuoteStrip />{story && <ClientQuotes />}
-    </div><div class="contact-panel" data-reveal data-reveal-delay="90">
+    </div><div
+      class="contact-panel"
+      data-reveal
+      data-reveal-delay="90"
+      data-photo-theme={story ? 'dark' : undefined}
+    >
       <p class="eyebrow">Ý tưởng của bạn / câu chuyện tiếp theo</p><h3>
         Kể mình nghe ý tưởng.
       </h3><div data-inline-booking>

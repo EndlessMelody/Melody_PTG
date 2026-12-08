@@ -9,6 +9,8 @@ import { profile } from '../../content/profile';
 import { site } from '../../content/site';
 import { chapterLabel, story, type Chapter } from '../../content/story';
 import ChapterHead from '../ChapterHead.astro';
+import Holds from '../Holds.astro';
+import { GLASS, OPTICS } from '../../scripts/stage/timeline';
 import { ruleMarks } from '../../content/rule-marks';
 const content = Astro.locals.content;
 // Ch 02 "Beyond the glass" (ANATOMY-OF-A-FRAME.md): Melody's own words about how she shoots,
@@ -72,6 +74,16 @@ const chapters: { n: Chapter; id: string; to?: string }[] = [
   { n: '09', id: 'faq' },
   first ? { n: '10', id: 'last', to: 'contact' } : { n: '10', id: 'contact' },
 ];
+// Soft snap: where each chapter holds (the middle of each hold in its timeline).
+const mid = ([a, b]: readonly [number, number]) => (a + b) / 2;
+const holds = {
+  glass: GLASS.holds.map(mid),
+  optics: OPTICS.holds.slice(0, Math.max(1, offers.length)).map(mid),
+  dials: ruleMarks.map((_, i) => (i + 0.5) / ruleMarks.length),
+  beyond: [0.9],
+  sensor: [0.7],
+  roll: [0.32],
+};
 // The iris opening as a CSS polygon (9 blades), for the static frame.
 const iris = Array.from({ length: 9 }, (_, i) => {
   const a = (i / 9) * Math.PI * 2 - Math.PI / 2;
@@ -109,6 +121,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
   data-photo-theme="dark"
   data-stage-glass
 >
+  <Holds at={holds.glass} />
   <div class="ex-glass__frame">
     <ChapterHead chapter="02" />
     <div class="ex-glass__lines">
@@ -145,6 +158,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
   data-photo-theme="dark"
   data-stage-optics
 >
+  <Holds at={holds.optics} />
   <div class="ex-optics__frame">
     <ChapterHead chapter="03" heading id="optics-title" />
     <ol class="ex-optics__list">
@@ -212,6 +226,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
   data-photo-theme="dark"
   data-stage-dials
 >
+  <Holds at={holds.dials} />
   <div class="ex-dials__frame">
     <ChapterHead chapter="04" heading id="dials-title" />
     <div class="ex-dials__body">
@@ -247,6 +262,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
       data-photo-theme="dark"
       data-stage-through
     >
+  <Holds at={holds.beyond} />
       <div class="ex-through__frame">
         <ChapterHead chapter="05" lineHeading id="beyond-title" class="ex-through__head" />
         <figure class="ex-through__still ex-af" style={`--iris:polygon(${iris})`}>
@@ -301,6 +317,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
       data-photo-theme="dark"
       data-stage-sensor
     >
+  <Holds at={holds.sensor} />
       <div class="ex-sensor__frame">
         <ChapterHead chapter="06" heading id="sensor-title" />
         <figure class="ex-sensor__still ex-af" data-sensor-still>
@@ -340,10 +357,11 @@ const iris = Array.from({ length: 9 }, (_, i) => {
       data-stage-scene
       data-story-light="daylight"
       aria-labelledby="roll-title"
-      data-photo-theme="dark"
+      data-photo-theme="light"
       data-stage-roll
       tabindex="-1"
     >
+  <Holds at={holds.roll} />
       <div class="ex-roll__stage" data-roll-stage>
         <header class="ex-roll__head">
           <p class="ex-roll__eyebrow">{chapterLabel('08')}</p>
@@ -386,7 +404,13 @@ const iris = Array.from({ length: 9 }, (_, i) => {
 <slot name="before-last" />
 {
   /* Ch 09 → 10: the clear band the camera pulls back out of its screen in, below the menu. */
-  first && <div class="ex-pullback" aria-hidden="true" data-story-light="daylight" data-stage-pullback />
+  first && <div
+      class="ex-pullback"
+      aria-hidden="true"
+      data-story-light="daylight"
+      data-photo-theme="light"
+      data-stage-pullback
+    />
 }
 {
   first && (
@@ -396,9 +420,10 @@ const iris = Array.from({ length: 9 }, (_, i) => {
       data-stage-scene
       data-story-light="daylight"
       aria-labelledby="last-title"
-      data-photo-theme="dark"
+      data-photo-theme="light"
       data-stage-last
     >
+      <Holds at={[0]} />
       <div class="ex-last__frame">
         <div class="ex-last__text">
           <p class="ex-glass__eyebrow">{chapterLabel('10')}</p>

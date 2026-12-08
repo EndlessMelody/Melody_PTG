@@ -313,11 +313,11 @@ async function runChecks(projects, cookies) {
     );
   };
 
-  // Without the switch the home page is unchanged.
+  // The journey is on by default; ?stage=off shows the page without it.
   {
-    const { context, page } = await page$({}, '/admin/preview/');
+    const { context, page } = await page$({}, '/admin/preview/?stage=off');
     assert.equal(await page.locator('#glass, #optics, #beyond, #sensor, #roll, #last').count(), 0);
-    ok('without ?stage=camera: no new chapters');
+    ok('with ?stage=off: no chapters');
     await context.close();
   }
 

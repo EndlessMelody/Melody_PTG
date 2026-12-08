@@ -270,6 +270,136 @@
   }
 }
 
+/* ── Hero depth: viewfinder + layered drift ─────────────────────────── */
+/* Three depths, like layered key art: the viewfinder far behind (drifts against the pointer),
+   the photograph in the middle, the words nearest and almost still so they stay easy to read.
+   --depth-x/y (−1…1) come from src/scripts/hero-depth.ts; at rest every offset is 0. */
+.hero.ex-hero {
+  --depth-x: 0;
+  --depth-y: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.hero.ex-hero > .ex-hero__photo,
+.hero.ex-hero > .ex-hero__text {
+  position: relative;
+  z-index: 1;
+}
+.hero.ex-hero > .ex-hero__photo {
+  translate: calc(var(--depth-x) * 12px) calc(var(--depth-y) * 8px);
+}
+/* A photograph turns a little toward the pointer, like a print in the hand (never text: it blurs). */
+.hero.ex-hero--photo > .ex-hero__photo {
+  rotate: y calc(var(--depth-x) * 2deg);
+}
+.hero.ex-hero > .ex-hero__text {
+  translate: calc(var(--depth-x) * 4px) calc(var(--depth-y) * 3px);
+}
+/* The WebGL camera draws the photo itself and has its own pointer response. */
+[data-stage-camera] .hero.ex-hero > .ex-hero__photo {
+  translate: none;
+  rotate: none;
+}
+.hero.ex-hero {
+  perspective: 1400px;
+}
+
+.ex-finder {
+  --finder-inset: clamp(10px, 1.6vw, 24px);
+  --finder-arm: clamp(18px, 2.4vw, 34px);
+  position: absolute;
+  inset: var(--finder-inset);
+  z-index: 0;
+  pointer-events: none;
+  translate: calc(var(--depth-x) * -18px) calc(var(--depth-y) * -12px);
+  animation: ex-finder-lock 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
+}
+/* While the loading screen plays, the brackets wait; they lock on once the iris has opened. */
+html[data-intro='play'] .ex-finder,
+html[data-intro='opening'] .ex-finder {
+  animation-play-state: paused;
+}
+@keyframes ex-finder-lock {
+  0% {
+    opacity: 0;
+    scale: 1.045;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.992;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.ex-finder__corner {
+  position: absolute;
+  width: var(--finder-arm);
+  height: var(--finder-arm);
+  border: 0 solid color-mix(in srgb, var(--photo-text) 42%, transparent);
+}
+.ex-finder__corner--tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.ex-finder__corner--tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.ex-finder__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.ex-finder__corner--br {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+/* Rule-of-thirds lines, barely there. */
+.ex-finder__grid {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--photo-rule), var(--photo-rule)) 33.333% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--photo-rule), var(--photo-rule)) 66.666% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--photo-rule), var(--photo-rule)) 0 33.333% / 100% 1px no-repeat,
+    linear-gradient(var(--photo-rule), var(--photo-rule)) 0 66.666% / 100% 1px no-repeat;
+  opacity: 0.55;
+}
+.ex-finder__label {
+  position: absolute;
+  top: 8px;
+  right: calc(var(--finder-arm) + 10px);
+  font: 400 var(--type-xs) / 1 var(--font-technical);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--photo-text-faint);
+}
+/* On a phone the title starts right under the header: only the brackets stay. */
+@media (max-width: 760px) {
+  .ex-finder__grid,
+  .ex-finder__label {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-finder {
+    animation: none;
+  }
+}
+html[data-motion='reduced'] .ex-finder {
+  animation: none;
+}
+
 /* ── Story (/work/[slug]/): book pacing on the photo canvas ───────────── */
 main.ex-story {
   width: auto;

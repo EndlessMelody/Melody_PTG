@@ -15,12 +15,14 @@ import FaqSection from '../components/sections/FaqSection.astro';
 import ContactSection from '../components/sections/ContactSection.astro';
 import RetouchStory from '../components/RetouchStory.astro';
 import StageChapters from '../components/sections/StageChapters.astro';
-// Shots 2–4 (IMMERSIVE-DIRECTION.md) are behind the same switch as the hero camera until launch.
-const stageChapters = Astro.url.searchParams.get('stage') === 'camera';
+import IrisIntro from '../components/IrisIntro.astro';
+// The "Anatomy of a Frame" journey is the home page's story. `?stage=off` shows the page without it.
+const stageChapters = Astro.url.searchParams.get('stage') !== 'off';
 const logoPath = existsSync(resolve('public/brand/melody-logo.png')) ? site.logoPath : undefined;
 ---
 
 <BaseLayout title={site.title} description={site.description}>
+  {stageChapters && !Astro.locals.preview && <IrisIntro />}
   <Header logoPath={logoPath} />
   {
     Astro.locals.preview && (
@@ -30,7 +32,7 @@ const logoPath = existsSync(resolve('public/brand/melody-logo.png')) ? site.logo
       </aside>
     )
   }
-  <main id="main">
+  <main id="main" data-stage-journey={stageChapters ? '' : undefined}>
     <HeroSection logoPath={logoPath} />
     {stageChapters && <StageChapters />}
     <WorkSection />

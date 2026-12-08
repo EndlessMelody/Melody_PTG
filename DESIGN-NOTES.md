@@ -100,7 +100,7 @@ The home retouch story combines a real comparison with feedback from the same pr
 
 The home page as a seven-chapter scroll film through the camera: hero → 02 beyond the glass → 03 optical universe (the four offers) → 04 the art of light (real EXIF) → 05 sensor → 06 the roll → 07 the next frame. Plan, measurements and open decisions: `ANATOMY-OF-A-FRAME.md`; direction: `IMMERSIVE-DIRECTION.md`.
 
-- **Still behind `?stage=camera`** (and the stand-in camera) until the commissioned GLB arrives. Without the switch the home page is unchanged.
+- **On by default since 8 December 2026** (still with the stand-in camera until the commissioned GLB arrives). `?stage=off` shows the home page without the chapters and without the loading screen.
 - **One canvas, the DOM stays the page:** a single fixed WebGL canvas draws the camera and mirrors the chapter photos as planes. Every word, link, price and photo stays in the DOM, so links, keyboard order, translation and screen readers do not depend on WebGL. Native scroll is the clock (pure functions in `src/scripts/stage/timeline.ts`).
 - **Fallback is a design, not an error:** reduced motion, Save-Data, 2G (`effectiveType`), no WebGL 2 or a weak GPU give one-frame chapters with the same content (the stage code is never downloaded).
 - **Hardening (Phase F):**
@@ -111,6 +111,14 @@ The home page as a seven-chapter scroll film through the camera: hero → 02 bey
 - **Navigation:** `nav.ex-ring` lists the chapters as real links (keyboard, `aria-current`); it steps aside over photographs and outside the journey. AF brackets confirm focus only when a photo is sharp and at rest.
 - **Verification:** `pnpm test:chapters` (all chapters, fallback at 1440×900 / 1366×768 / Pixel 7, ring, AF, context loss, late mount, 2G, GLB journey), `pnpm test:camera`, `pnpm test:stage`. They need the local dev server and a GPU (ANGLE D3D11 on Windows); frame-time checks are p90 < 20 ms and can miss on a hot laptop after back-to-back runs.
 - **Owner checks before switching it on publicly:** a real mid-range Android and an iPhone (scroll feel, heat, battery over the whole journey, the bottom chapter bar under the browser toolbar); a screen reader pass of the ring and chapters; the delivered GLB through `check-camera-model.mjs` and the journey; open decisions 1 and 3 in `ANATOMY-OF-A-FRAME.md` §9.
+
+### Game-promo layer (8 December 2026)
+
+Reference: layered key-art promotion sites (Silver Palace): a loading screen, one first screen, art in depth layers that answer the pointer.
+
+- **Iris loading screen** (`src/components/IrisIntro.astro`, `src/scripts/iris-intro.ts`, geometry and timing as pure functions in `iris-intro-timeline.ts`): a nine-blade iris stopped down to a pinhole while a 36-exposure counter fills the ring from real progress (fonts + hero photos; never faster than 1.1 s, never waits past 2.6 s), then it opens and the view rushes through it (≈1.1 s). Any click, key, wheel or touch skips it.
+- **When it plays:** decided before paint by the blocking `public/intro-gate.js` (CSP allows it: same origin). Once per tab session; never with reduced motion (system or the site toggle), a `#hash` deep link, `?stage=off`/`?intro=off`, the draft preview, or an automated browser (`navigator.webdriver`) unless the URL has `?intro=play`. Without JavaScript it never shows; if the module fails it fades out by itself after 6 s.
+- **Hero depth** (`src/scripts/hero-depth.ts`, styles in `exhibition.css` "Hero depth"): a viewfinder layer (thirds, corner brackets, "Khung 01 / 36") far behind, the photograph in the middle (turns ≤2° toward the pointer), the words nearest and almost still. Only `--depth-x/y` are written; at rest every offset is 0. Fine pointers only; idle off screen; the photo layer stays put when the WebGL camera draws it. The brackets "lock focus" once the iris has opened.
 
 ## UI/UX v2 — 28 November 2026
 

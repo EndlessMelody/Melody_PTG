@@ -37,7 +37,18 @@ const startingPrices = shootModes.map((mode) => ({
   id="top"
   aria-labelledby="hero-title"
   data-photo-theme="dark"
+  data-hero-depth
 >
+  {/* The viewfinder: frame 01 of the roll the loading screen counted, with focus brackets that
+      lock on as the page opens. Decorative depth layer (src/scripts/hero-depth.ts). */}
+  <div class="ex-finder" aria-hidden="true">
+    <span class="ex-finder__grid"></span>
+    <span class="ex-finder__corner ex-finder__corner--tl"></span>
+    <span class="ex-finder__corner ex-finder__corner--tr"></span>
+    <span class="ex-finder__corner ex-finder__corner--bl"></span>
+    <span class="ex-finder__corner ex-finder__corner--br"></span>
+    <span class="ex-finder__label"><span>Khung</span> 01 / 36</span>
+  </div>
   <div class="ex-hero__photo" data-stage-hero>
     {
       spotlight.length ? (
@@ -139,3 +150,7 @@ const startingPrices = shootModes.map((mode) => ({
     </nav>
   </div>
 </SectionShell>
+
+<script>
+  import '../../scripts/hero-depth';
+</script>

@@ -1,8 +1,9 @@
 // The WebGL stage (IMMERSIVE-DIRECTION.md §7). This file is tiny and runs on every public page;
 // three.js and the runtime load only when a page asks for the stage and the device can take it.
 //
-// Phase 1: nothing asks for it yet except `?stage=debug`, which mirrors every
-// `img[data-stage-photo]` as a WebGL plane and hides the DOM image, to check colour and memory.
+// The home page asks for the camera journey by rendering `main[data-stage-journey]`.
+// `?stage=debug` mirrors every `img[data-stage-photo]` as a WebGL plane instead, to check colour
+// and memory; `?stage=off` turns the stage off.
 import { motionPreference } from '../motion-preference';
 
 export type StageTier = 'off' | 'low' | 'high';
@@ -37,16 +38,16 @@ export function probeStage(): StageProbe {
   return { tier: 'high', reason: 'capable' };
 }
 
-/**
- * What this page asks of the stage. Until the commissioned camera model arrives, everything is
- * behind a query switch: `?stage=debug` (photo planes) and `?stage=camera` (hero camera).
- */
+/** What this page asks of the stage: the camera journey on the home page, photo planes on `?stage=debug`. */
 function request() {
   const mode = new URLSearchParams(location.search).get('stage');
   return {
     debug: mode === 'debug' && !!document.querySelector('img[data-stage-photo]'),
     camera:
-      mode === 'camera' && !!document.querySelector('[data-stage-hero] img[data-stage-photo]'),
+      mode !== 'debug' &&
+      mode !== 'off' &&
+      !!document.querySelector('[data-stage-journey]') &&
+      !!document.querySelector('[data-stage-hero] img[data-stage-photo]'),
   };
 }
 

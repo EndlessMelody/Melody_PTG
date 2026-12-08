@@ -1313,6 +1313,91 @@ html[data-stage-camera] .ex-roll[data-handoff] .ex-roll__stage:focus-within {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* ── Ch 09: the rear-screen menu (STORY-PLAN.md, phase 4) ──────────────────────────────────────
+   In the story the FAQ is the camera's own menu: a dark screen, menu tabs, rows with a mono
+   index, the open row lit in the story light. With the stage it slides up over the rear screen
+   at the roll's handoff (pulled up over the roll's tail: 0.45 of the roll's 240svh of travel);
+   the camera pulls back in the clear band after it, then the last frame arrives. */
+.faq.faq--menu {
+  z-index: 1;
+  border-top: 0;
+  background-color: var(--photo-matte);
+  color: var(--photo-text);
+  box-shadow: inset 0 1px 0 var(--photo-rule);
+}
+html[data-stage-camera] .ex-roll + .faq.faq--menu {
+  margin-top: -108svh;
+}
+/* The band the camera pulls back in, between the menu and the last frame (stage only). */
+.ex-pullback {
+  display: none;
+}
+html[data-stage-camera] .faq--menu + .ex-pullback {
+  display: block;
+  height: 100svh;
+  background: var(--photo-canvas)
+    linear-gradient(transparent 40%, color-mix(in oklab, var(--story-light) 7%, transparent));
+}
+.faq--menu .faq-mark {
+  display: none;
+}
+.faq--menu .faq-topics {
+  border-color: var(--photo-rule);
+  background: var(--photo-canvas);
+}
+.faq--menu .faq-topics button {
+  font: 500 var(--type-xs) / var(--leading-ui) var(--font-technical);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.faq--menu .faq-topics button[aria-pressed='true'] {
+  color: var(--photo-text);
+  background: var(--photo-raised);
+  box-shadow: inset 0 -2px 0 var(--story-light, var(--photo-text));
+}
+.faq--menu .accordion-item {
+  border-color: var(--photo-rule);
+}
+.faq--menu .accordion-item summary {
+  padding-inline: 10px;
+  box-shadow: inset 0 0 0 transparent;
+  transition:
+    background-color 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+.faq--menu .accordion-item summary .technical-copy {
+  font-family: var(--font-technical);
+  color: var(--photo-text-faint);
+}
+.faq--menu .accordion-item summary:hover,
+.faq--menu .accordion-item summary:focus-visible,
+.faq--menu .accordion-item[open] summary {
+  background: color-mix(in oklab, var(--story-light, var(--photo-text)) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--story-light, var(--photo-text));
+  color: var(--photo-text);
+}
+.faq--menu .accordion-item summary:hover strong,
+.faq--menu .accordion-item[open] summary strong {
+  color: var(--photo-text);
+}
+.faq--menu .accordion-item[open] summary .technical-copy {
+  color: var(--story-ink, var(--photo-text-soft));
+}
+.faq--menu .accordion-icon {
+  color: var(--photo-text-soft);
+  border-color: var(--photo-rule);
+}
+@media (max-width: 700px) {
+  .faq--menu .faq-topics button {
+    letter-spacing: 0.02em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq--menu .accordion-item summary {
+    transition: none;
+  }
+}
+
 /* ── Ch 07: the last frame ────────────────────────────────────────────────────────────────────
    Without the stage: the closing words and both ways to book, one frame. With it: the camera,
    pulled back out of its own screen, rests in the empty half (the hero's pose, mirrored). */

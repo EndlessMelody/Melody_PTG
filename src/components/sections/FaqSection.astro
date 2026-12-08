@@ -2,11 +2,18 @@
 import SectionShell from '../SectionShell.astro';
 import SectionHeader from '../SectionHeader.astro';
 import { FaqAccordion } from '../FaqAccordion';
-// `story`: chapter 09 in the home story.
+// `story`: chapter 09 in the home story, the camera's rear-screen menu (between the roll and
+// the last frame; with the stage it slides up over the rear screen as the roll hands off).
 const { story } = Astro.props as { story?: boolean };
 ---
 
-<SectionShell class="faq" id="faq" aria-labelledby="faq-title">
+<SectionShell
+  class={story ? 'faq faq--menu' : 'faq'}
+  id="faq"
+  aria-labelledby="faq-title"
+  data-stage-menu={story ? '' : undefined}
+  data-photo-theme={story ? 'dark' : undefined}
+>
   <div class="faq-layout">
     <div class="faq-intro sticky-panel" data-sticky-panel data-reveal>
       <SectionHeader

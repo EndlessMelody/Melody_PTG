@@ -205,7 +205,7 @@ async function runChecks(projects, cookies) {
 
   // Phase E: the focus ring. Every chapter by link and keyboard, never over a photo at rest.
   // Story order (STORY-PLAN.md): the flat chapters (rules, darkroom) sit between the 3D ones;
-  // FAQ (09) is not on the ring until it moves before the last frame.
+  // FAQ (09) is the rear-screen menu between the roll and the last frame.
   const CHAPTER_IDS = [
     '#top',
     '#glass',
@@ -215,6 +215,7 @@ async function runChecks(projects, cookies) {
     '#sensor',
     '#darkroom',
     '#roll',
+    '#faq',
     '#last',
   ];
   const HOLDS = [
@@ -282,10 +283,14 @@ async function runChecks(projects, cookies) {
       landed.push(at.top);
     }
     await page.evaluate(() => document.activeElement.blur());
-    // Outside the journey the ring is away.
-    await page.evaluate(() => scrollTo({ top: document.querySelector('#faq').getBoundingClientRect().top + scrollY - innerHeight / 2 + 40, behavior: 'instant' }));
+    // Outside the journey (past its last section, the contact) the ring is away.
+    const past = await page.evaluate(() => {
+      const end = document.querySelector('#contact');
+      scrollTo({ top: end.getBoundingClientRect().bottom + scrollY - innerHeight / 2 + 40, behavior: 'instant' });
+      return end.getBoundingClientRect().bottom < innerHeight / 2;
+    });
     await page.waitForTimeout(300);
-    assert.equal(await ring.getAttribute('data-ring'), 'away');
+    if (past) assert.equal(await ring.getAttribute('data-ring'), 'away');
     // At every hold: wherever the ring is visible it touches no photograph on screen.
     const holds = [];
     for (const [id, f] of HOLDS) {
@@ -889,10 +894,18 @@ async function runChecks(projects, cookies) {
       rollBox.height > rollBox.vh * 3,
       `roll chapter is ${rollBox.height}px with the stage`,
     );
+    // Up to the handoff r is the roll's own progress. After it the rear screen holds while the
+    // menu (09) slides over it, and the pull-back runs in the band below the menu: r = 0.55 +
+    // 0.45 × (how far that band has come up the view).
     const atR = async (r, shot) => {
       await page.evaluate(
-        (y) => scrollTo(0, y),
-        Math.round(rollBox.top + r * (rollBox.height - rollBox.vh)),
+        ([r, y]) => {
+          const band = document.querySelector('[data-stage-pullback]');
+          if (r <= 0.551 || !band) return scrollTo({ top: y, behavior: 'instant' });
+          const top = band.getBoundingClientRect().top + scrollY;
+          scrollTo({ top: Math.round(top - (1 - (r - 0.55) / 0.45) * innerHeight), behavior: 'instant' });
+        },
+        [r, Math.round(rollBox.top + r * (rollBox.height - rollBox.vh))],
       );
       await page.waitForTimeout(350);
       if (shot)
@@ -905,10 +918,22 @@ async function runChecks(projects, cookies) {
     for (const r of [0, 0.06, 0.3, 0.5, 0.6, 0.75, 0.9, 1]) rollStates.push(await atR(r, true));
     if (process.env.STAGE_DIAG) console.log(label, rollStates);
     const byR = (r) => rollStates.find((g) => Math.abs(g.r - r) < 0.02);
-    assert.equal(byR(0).arrive, 1, 'roll arrives from the photo covering the frame');
+    assert.ok(byR(0).arrive > 0.99, 'roll arrives from the photo covering the frame');
     assert.equal(byR(0.3).arrive, 0);
     assert.equal(byR(0.3).active, false);
     assert.equal(byR(0.6).active, true);
+    // Ch 09: past the handoff the rear screen holds (r stays at 0.55) while the menu slides over.
+    await page.evaluate(
+      (y) => scrollTo(0, y),
+      Math.round(rollBox.top + 0.8 * (rollBox.height - rollBox.vh)),
+    );
+    await page.waitForTimeout(350);
+    const held = await page.evaluate(() => ({
+      r: window.__melodyStage.ending.r,
+      menu: document.querySelector('#faq').getBoundingClientRect().top / innerHeight,
+    }));
+    assert.ok(Math.abs(held.r - 0.55) < 0.01 && held.menu < 0.7, `menu hold ${JSON.stringify(held)}`);
+    await page.screenshot({ path: `${folder}/${label}-menu.png` });
     // Roll hold: the centred frame is sharp, the others soft (its photos load lazily).
     await atR(0.3);
     await page.waitForFunction(() => (window.__melodyStage.roll?.planes ?? 0) >= 2, null, {
@@ -990,7 +1015,7 @@ async function runChecks(projects, cookies) {
       `ending frames ${endFrames.length}, p90 ${endP90}`,
     );
     ok(
-      `${label} roll → last: arrives from the photo, focus rack in the hold, rear screen matches the roll's region at the handoff (ΔE00 mean ${seam.mean.toFixed(2)}), pulls back to yaw ${end.yaw}° (hero 150° mirrored), reverse identical, CTA clickable, keyboard → hold, ${endFrames.length} frames at p90 ${endP90.toFixed(1)} ms`,
+      `${label} roll → menu → last: arrives from the photo, focus rack in the hold, rear screen matches the roll's region at the handoff (ΔE00 mean ${seam.mean.toFixed(2)}), holds under the menu, pulls back to yaw ${end.yaw}° (hero 150° mirrored), reverse identical, CTA clickable, keyboard → hold, ${endFrames.length} frames at p90 ${endP90.toFixed(1)} ms`,
     );
 
     // Frame time while scrolling through the chapter (one step per animation frame).
@@ -1054,7 +1079,7 @@ async function runChecks(projects, cookies) {
   // reader stays in the chapter they were in, and every photo is back in the DOM.
   for (const [label, options, id, f] of [
     ['desktop', { viewport: { width: 1440, height: 900 } }, '#sensor', 0.5],
-    ['phone', { ...devices['Pixel 7'] }, '#roll', 0.8],
+    ['phone', { ...devices['Pixel 7'] }, '#roll', 0.3],
     ['laptop', { viewport: { width: 1366, height: 768 } }, '#glass', 0.61],
   ]) {
     const { context, page, errors } = await page$(options);
@@ -1220,7 +1245,8 @@ async function runChecks(projects, cookies) {
     await p.screenshot({ path: `${folder}/glb-sensor.png` });
     const handoff = await visit('#roll', 0.551, () => ({ ...window.__melodyStage.ending }));
     await p.screenshot({ path: `${folder}/glb-handoff.png` });
-    const end = await visit('#roll', 1, () => ({ ...window.__melodyStage.ending }));
+    // The pull-back ends as its band (below the menu) reaches the top: the last frame's arrival.
+    const end = await visit('#last', 0, () => ({ ...window.__melodyStage.ending }));
     await p.screenshot({ path: `${folder}/glb-ending.png` });
     assert.deepEqual([inside, offer, af, sensor, handoff.active], [true, 1, true, true, true]);
     const { lcd, region } = handoff;

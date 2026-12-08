@@ -42,6 +42,7 @@ import {
   chapterProgress,
   explodeAt,
   lineState,
+  ROLL,
   rollAt,
   screenRegion,
 } from './timeline';
@@ -258,6 +259,9 @@ export function createHero({
 
   // ---- Ch 06 → 07: the roll on the rear screen, and the pull-back out of it ----------------
   const lastHost = closing?.querySelector<HTMLElement>('[data-last-host]') ?? null;
+  // Ch 09: the FAQ as the rear-screen menu, between the roll and the last frame (story mode).
+  const menu = document.querySelector<HTMLElement>('[data-stage-menu]');
+  const pullback = menu ? document.querySelector<HTMLElement>('[data-stage-pullback]') : null;
   // The mesh that shows the picture (the stand-in's screen, or the GLB's `screen_display`).
   let display: Mesh | undefined;
   model.nodes.rear_screen.traverse((object) => {
@@ -549,14 +553,23 @@ export function createHero({
   ) {
     const rollRect = roll!.getBoundingClientRect();
     const lastRect = closing!.getBoundingClientRect();
-    const r = chapterProgress(rollRect, viewport.height);
+    let r = chapterProgress(rollRect, viewport.height);
+    // Ch 09, the rear-screen menu: from the handoff the screen holds while the menu (FAQ) slides
+    // over it; the pull-back runs in the clear band that comes up from under the menu, so the
+    // camera is at rest before the closing words arrive.
+    const menuRect = pullback ? menu?.getBoundingClientRect() : undefined;
+    const bandRect = menuRect ? pullback!.getBoundingClientRect() : undefined;
+    if (bandRect && r >= ROLL.pull[0])
+      r = ROLL.pull[0] + (1 - ROLL.pull[0]) * clamp(1 - bandRect.top / viewport.height);
     const state = rollAt(r);
     ending.r = r;
-    if (!state.handoff || (!visible(rollRect) && !visible(lastRect))) {
+    if (!state.handoff || (!visible(rollRect) && !visible(bandRect) && !visible(lastRect))) {
       ending.active = false;
       return false;
     }
     ending.active = true;
+    // The menu covers the whole view: nothing of the stage shows (the canvas is clipped there).
+    if (menuRect && menuRect.top <= 0 && menuRect.bottom >= viewport.height) return true;
     // Lights as in the hero at rest; the lens interior is gone, the body is whole again.
     rim.intensity = 4.5;
     key.intensity = 3.2;

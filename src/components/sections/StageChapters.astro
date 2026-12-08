@@ -58,7 +58,7 @@ const first = roll[0];
 // The focus ring (ANATOMY-OF-A-FRAME.md, Phase E): one link per story chapter, in page order.
 // A chapter told by a 3D scene and a flat section together (optics + pricing) spans both: `to`
 // is the last section it covers. Without photos the flat section carries the chapter alone.
-// FAQ (09) joins once the rear-screen menu puts it before the last frame (STORY-PLAN.md).
+// FAQ (09) is the camera's rear-screen menu, between the roll and the last frame.
 const hasRetouch = projects.some((p) => p.comparisons.length > 0);
 const chapters: { n: Chapter; id: string; to?: string }[] = [
   { n: '01', id: 'top' },
@@ -69,6 +69,7 @@ const chapters: { n: Chapter; id: string; to?: string }[] = [
   ...(first ? [{ n: '06' as const, id: 'sensor' }] : []),
   ...(hasRetouch ? [{ n: '07' as const, id: 'darkroom', to: 'finishing' }] : []),
   first ? { n: '08', id: 'roll' } : { n: '08', id: 'work' },
+  { n: '09', id: 'faq' },
   first ? { n: '10', id: 'last', to: 'contact' } : { n: '10', id: 'contact' },
 ];
 // The iris opening as a CSS polygon (9 blades), for the static frame.
@@ -381,6 +382,11 @@ const iris = Array.from({ length: 9 }, (_, i) => {
       </div>
     </section>
   )
+}
+<slot name="before-last" />
+{
+  /* Ch 09 → 10: the clear band the camera pulls back out of its screen in, below the menu. */
+  first && <div class="ex-pullback" aria-hidden="true" data-story-light="daylight" data-stage-pullback />
 }
 {
   first && (

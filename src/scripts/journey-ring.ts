@@ -84,6 +84,12 @@ if (ring) {
       const bottom = end ? Math.max(r.bottom, end.getBoundingClientRect().bottom) : r.bottom;
       return { top: r.top + scrollY, height: bottom - r.top };
     });
+    // A chapter runs until the next begins: the menu (09) slides up over the roll's tail, and
+    // the camera's pull-back band sits between the menu and the last frame.
+    for (const [i, box] of boxes.entries()) {
+      const next = boxes[i + 1];
+      if (next) box.height = Math.max(1, next.top - box.top);
+    }
     // The observer's root is the viewport shrunk to the ring's box (plus a small margin).
     const b = ring.getBoundingClientRect();
     const m = 4;

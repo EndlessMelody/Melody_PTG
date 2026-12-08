@@ -47,7 +47,9 @@ function request() {
       mode !== 'debug' &&
       mode !== 'off' &&
       !!document.querySelector('[data-stage-journey]') &&
-      !!document.querySelector('[data-stage-hero] img[data-stage-photo]'),
+      !!document.querySelector(
+        '[data-stage-hero] img[data-stage-photo], [data-stage-hero] [data-stage-standby]',
+      ),
   };
 }
 

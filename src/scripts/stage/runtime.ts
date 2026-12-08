@@ -272,13 +272,20 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
   const heroPhoto = cameraMode
     ? document.querySelector<HTMLImageElement>('[data-stage-hero] img[data-stage-photo]')
     : null;
-  if (heroPhoto) {
-    const host = heroPhoto.closest<HTMLElement>('.ex-frame') ?? heroPhoto;
+  // Without a hero photo the camera still comes: it frames itself in the standby box and its
+  // rear screen stays dark until the owner publishes one.
+  const standby = cameraMode && !heroPhoto
+    ? document.querySelector<HTMLElement>('[data-stage-hero] [data-stage-standby]')
+    : null;
+  if (heroPhoto || standby) {
+    const host = heroPhoto ? (heroPhoto.closest<HTMLElement>('.ex-frame') ?? heroPhoto) : standby!;
     const section = host.closest<HTMLElement>('section') ?? document.body;
-    const screen = heroPhoto.decode().then(
-      () => photoTexture(heroPhoto),
-      () => undefined,
-    );
+    const screen = heroPhoto
+      ? heroPhoto.decode().then(
+          () => photoTexture(heroPhoto),
+          () => undefined,
+        )
+      : Promise.resolve(undefined);
     const url = modelUrl(tier);
     const model: Promise<CameraModel> = url
       ? loadCameraModel(renderer, url).catch((error: unknown) => {

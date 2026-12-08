@@ -33,7 +33,7 @@ const logoPath = existsSync(resolve('public/brand/melody-logo.png')) ? site.logo
     )
   }
   <main id="main" data-stage-journey={stageChapters ? '' : undefined}>
-    <HeroSection logoPath={logoPath} />
+    <HeroSection logoPath={logoPath} journey={stageChapters} />
     {stageChapters && <StageChapters />}
     <WorkSection />
     <RetouchStory />

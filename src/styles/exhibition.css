@@ -270,6 +270,22 @@
   }
 }
 
+/* No hero photo yet: once the WebGL camera is running it takes the photo's place (framed in the
+   standby box, rear screen dark), and the three booking steps step aside; their links are all
+   in the words beside it. Without the camera the steps stay. */
+.ex-standby {
+  display: none;
+}
+[data-stage-camera] .hero.ex-hero:not(.ex-hero--photo) .ex-standby {
+  display: block;
+  width: min(100%, calc(var(--ex-photo-h) * 0.8));
+  aspect-ratio: 4 / 5;
+  margin-inline: auto;
+}
+[data-stage-camera] .hero.ex-hero:not(.ex-hero--photo) .ex-guide {
+  display: none;
+}
+
 /* ── Hero depth: viewfinder + layered drift ─────────────────────────── */
 /* Three depths, like layered key art: the viewfinder far behind (drifts against the pointer),
    the photograph in the middle, the words nearest and almost still so they stay easy to read.

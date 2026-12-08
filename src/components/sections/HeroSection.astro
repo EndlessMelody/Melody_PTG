@@ -9,7 +9,10 @@ import { heroProjects } from '../../lib/promotion';
 import { photoAttrs } from '../../lib/photo-size';
 interface Props {
   logoPath?: string;
+  /** The camera journey is on: without a photo the 3D camera stands in the photo's place. */
+  journey?: boolean;
 }
+const { journey = false } = Astro.props;
 const content = Astro.locals.content;
 const pricing = content?.pricing || originalPricing;
 const spotlight = content ? heroProjects(content) : [];
@@ -39,8 +42,10 @@ const startingPrices = shootModes.map((mode) => ({
   data-photo-theme="dark"
   data-hero-depth
 >
-  {/* The viewfinder: frame 01 of the roll the loading screen counted, with focus brackets that
-      lock on as the page opens. Decorative depth layer (src/scripts/hero-depth.ts). */}
+  {
+    /* The viewfinder: frame 01 of the roll the loading screen counted, with focus brackets that
+      lock on as the page opens. Decorative depth layer (src/scripts/hero-depth.ts). */
+  }
   <div class="ex-finder" aria-hidden="true">
     <span class="ex-finder__grid"></span>
     <span class="ex-finder__corner ex-finder__corner--tl"></span>
@@ -86,26 +91,29 @@ const startingPrices = shootModes.map((mode) => ({
           </span>
         </figure>
       ) : (
-        <ol class="ex-guide" aria-label="Ba bước cùng Melody">
-          <li>
-            <a href="#fees">
-              <strong>Chọn không gian chụp</strong>
-              <span>FES, Studio hoặc Outdoor, mỗi gói một mức giá rõ ràng.</span>
-            </a>
-          </li>
-          <li>
-            <a href="#protocol">
-              <strong>Chuẩn bị trước buổi chụp</strong>
-              <span>Đặt cọc, giữ lịch và những gì cần mang theo.</span>
-            </a>
-          </li>
-          <li>
-            <a href="#contact">
-              <strong>Kể mình nghe ý tưởng</strong>
-              <span>Nhân vật, concept và ngày bạn muốn chụp.</span>
-            </a>
-          </li>
-        </ol>
+        <>
+          {journey && <div class="ex-standby" data-stage-standby aria-hidden="true" />}
+          <ol class="ex-guide" aria-label="Ba bước cùng Melody">
+            <li>
+              <a href="#fees">
+                <strong>Chọn không gian chụp</strong>
+                <span>FES, Studio hoặc Outdoor, mỗi gói một mức giá rõ ràng.</span>
+              </a>
+            </li>
+            <li>
+              <a href="#protocol">
+                <strong>Chuẩn bị trước buổi chụp</strong>
+                <span>Đặt cọc, giữ lịch và những gì cần mang theo.</span>
+              </a>
+            </li>
+            <li>
+              <a href="#contact">
+                <strong>Kể mình nghe ý tưởng</strong>
+                <span>Nhân vật, concept và ngày bạn muốn chụp.</span>
+              </a>
+            </li>
+          </ol>
+        </>
       )
     }
   </div>

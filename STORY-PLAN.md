@@ -131,3 +131,18 @@ words and prices are read standing still.
 | 08 | A thousand worlds | Mỗi bộ ảnh là một thế giới mình từng cùng ai đó bước vào. | Each set is a world I stepped into with someone. |
 | 09 | The fine print | Còn điều gì băn khoăn? Mình trả lời ở đây. | Still wondering? I answer here. |
 | 10 | The next frame | Câu chuyện của bạn. Ống kính của mình. Khung hình tiếp theo của chúng ta. | approved 6 Dec |
+
+## Build progress
+
+| Phase | What | Status |
+| --- | --- | --- |
+| 1 | Light through the day: `--mel-light-*`, `data-story-light` per section, chrome and 3D rim/key take the light | done (9 Dec) |
+| 2 | Story order: flat sections slotted between the 3D chapters at the camera's cuts; canvas clipped away from them | done (9 Dec) |
+| 3 | Merge content into chapters (About→02, Pricing→03, Process→05, Contact→10), narration lines, ring to 11 chapters | next |
+| 4 | New 3D scenes: dials (04), darkroom tray (07), rear-screen menu (09) | |
+| 5 | Daylight ending from 08, soft snap | |
+
+Order today: Hero · Glass · Optics · Pricing · About · Rules · The moment · Process · Sensor ·
+Retouch · Work · Roll · Last frame · Contact · FAQ. FAQ stays after Contact until the
+rear-screen menu (phase 4) exists: the roll → last handoff keeps the camera waiting for the
+last chapter, so nothing can sit between them yet.

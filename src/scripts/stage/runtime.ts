@@ -114,6 +114,27 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
   });
   document.body.append(canvas);
 
+  // The story interleaves flat sections (pricing, rules, process…) with the 3D chapters. The
+  // canvas never draws over them: each frame it is clipped to the view minus the flat bands, so
+  // a chapter's exit (the lens interior, the sensor photo covering the view) ends at its edge.
+  const flats = [...document.querySelectorAll<HTMLElement>('main > section:not([data-stage-scene])')];
+  let clip = '';
+  const clipFlats = (width: number, height: number) => {
+    let bands = '';
+    for (const el of flats) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= height) continue;
+      const top = Math.max(0, Math.floor(r.top));
+      const bottom = Math.min(height, Math.ceil(r.bottom));
+      bands += ` M0 ${top}H${width}V${bottom}H0Z`;
+    }
+    const next = bands ? `path(evenodd, 'M0 0H${width}V${height}H0Z${bands}')` : '';
+    if (next !== clip) {
+      clip = next;
+      canvas.style.clipPath = next;
+    }
+  };
+
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
@@ -521,6 +542,7 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
     const height = canvas.clientHeight;
     if (canvas.width !== Math.round(width * renderer.getPixelRatio()))
       renderer.setSize(width, height, false);
+    clipFlats(width, height);
     renderer.autoClear = false;
     renderer.clear();
     let again = false;

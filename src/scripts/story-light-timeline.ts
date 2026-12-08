@@ -18,6 +18,8 @@ export const isLight = (v: string | undefined): v is LightName => !!v && v in LI
 
 /** Share of a chapter (its last part) spent easing into the next chapter's light. */
 export const BLEND = 0.35;
+/** The ease moves in this many steps: invisible, and each step restyles only on a change. */
+export const STEPS = 32;
 
 export interface LightBox {
   top: number;
@@ -63,5 +65,6 @@ export function storyLightAt(boxes: LightBox[], viewportHeight: number): Rgb {
   const next = boxes[current + 1];
   if (!next || next.light === box.light) return here;
   const p = (middle - box.top) / Math.max(1, box.height);
-  return mixLight(here, LIGHTS[next.light], smooth((p - (1 - BLEND)) / BLEND));
+  const t = Math.round(smooth((p - (1 - BLEND)) / BLEND) * STEPS) / STEPS;
+  return mixLight(here, LIGHTS[next.light], t);
 }

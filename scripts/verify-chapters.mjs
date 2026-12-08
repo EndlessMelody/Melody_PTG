@@ -371,22 +371,21 @@ async function runChecks(projects, cookies) {
     for (const [i, p] of projects.entries()) assert.ok(names[i].startsWith(p.title), names[i]);
     assert.match(names.at(-1), /Xem toàn bộ ảnh mẫu/);
 
-    // Keyboard: the skip link comes before the roll and moves focus into it; Tab then walks the
-    // frames left to right, each scrolled into view with a visible focus ring.
+    // Keyboard: the skip link leaves the chapter for the next section in story order.
     await page.focus('.ex-through__skip');
     await page.keyboard.press('Enter');
     await page.waitForTimeout(400);
     const afterSkip = await page.evaluate(() => ({
       hash: location.hash,
-      rollTop: Math.round(document.querySelector('#roll').getBoundingClientRect().top),
+      top: Math.round(document.querySelector('#process').getBoundingClientRect().top),
     }));
     // The admin preview keeps the URL (promotion-preview.ts) and only scrolls; public pages jump.
-    assert.ok(['#roll', ''].includes(afterSkip.hash), afterSkip.hash);
+    assert.ok(['#process', ''].includes(afterSkip.hash), afterSkip.hash);
     // Lands at the top, below the sticky header (scroll-padding).
-    assert.ok(
-      afterSkip.rollTop >= -2 && afterSkip.rollTop <= 120,
-      `roll top after skip: ${afterSkip.rollTop}`,
-    );
+    assert.ok(afterSkip.top >= -2 && afterSkip.top <= 120, `process top after skip: ${afterSkip.top}`);
+    // Tab walks the roll's frames left to right, each scrolled into view with a focus ring.
+    await page.focus('#roll a');
+    await page.keyboard.press('Shift+Tab');
     const order = [];
     for (let i = 0; i < projects.length; i++) {
       await page.keyboard.press('Tab');
@@ -454,7 +453,7 @@ async function runChecks(projects, cookies) {
     await page.screenshot({ path: `${folder}/${label}-glass-static.png` });
     assert.deepEqual(errors, []);
     ok(
-      `${label} fallback: chapters fit ${vw}×${vh} (glass ${Math.round(fit.glass)}, optics ${Math.round(fit.optics)}, through ${Math.round(fit.through)}, sensor ${Math.round(fit.sensor)}, roll ${Math.round(fit.roll)}, last ${Math.round(fit.last)} px), closing CTA → #contact, no overflow, skip link → roll, Tab in visual order with focus ring, axe 0 serious/critical`,
+      `${label} fallback: chapters fit ${vw}×${vh} (glass ${Math.round(fit.glass)}, optics ${Math.round(fit.optics)}, through ${Math.round(fit.through)}, sensor ${Math.round(fit.sensor)}, roll ${Math.round(fit.roll)}, last ${Math.round(fit.last)} px), closing CTA → #contact, no overflow, skip link → next section, Tab in visual order with focus ring, axe 0 serious/critical`,
     );
     await context.close();
   }

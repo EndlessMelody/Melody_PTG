@@ -92,6 +92,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
 <section
   class="ex-glass"
   id="glass"
+  data-stage-scene
   data-story-light="dawn"
   aria-labelledby="glass-title"
   data-photo-theme="dark"
@@ -120,6 +121,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
 <section
   class="ex-optics"
   id="optics"
+  data-stage-scene
   data-story-light="dawn"
   aria-labelledby="optics-title"
   data-photo-theme="dark"
@@ -182,182 +184,200 @@ const iris = Array.from({ length: 9 }, (_, i) => {
     </ol>
   </div>
 </section>
+<slot name="after-optics" />
 {
   first && (
-    <>
-      <section
-        class="ex-through"
-        id="beyond"
-        data-story-light="tungsten"
-        aria-labelledby="beyond-title"
-        data-photo-theme="dark"
-        data-stage-through
-      >
-        <div class="ex-through__frame">
-          <h2 class="ex-through__line" id="beyond-title">
-            Phía sau ống kính
-          </h2>
-          <figure class="ex-through__still ex-af" style={`--iris:polygon(${iris})`}>
-            <img
-              {...photoAttrs(
-                meta,
-                first.cover,
-                { width: 1000, height: 1250 },
-                '(max-width: 760px) 80vw, 50vw',
-              )}
-              alt=""
-              style={`object-position:${first.focal.x}% ${first.focal.y}%`}
-              data-stage-photo
-              data-stage-through-photo
-              loading="lazy"
-            />
-          </figure>
-          <div class="ex-through__foot">
-            <ol class="ex-through__scale" aria-hidden="true" data-stop-scale>
-              {STOPS.map((stop) => (
-                <li data-stop={stop}>{stop}</li>
-              ))}
-            </ol>
-            {exposure(first).length > 0 && (
-              <p class="ex-through__exif">
-                <span class="ex-through__exif-label">Thông số thật của ảnh</span>
-                {exposure(first).map((part) => (
-                  <>
-                    {' '}
-                    <span class="ex-through__exif-value">{part.text}</span>
-                  </>
-                ))}
-              </p>
+    <section
+      class="ex-through"
+      id="beyond"
+      data-stage-scene
+      data-story-light="tungsten"
+      aria-labelledby="beyond-title"
+      data-photo-theme="dark"
+      data-stage-through
+    >
+      <div class="ex-through__frame">
+        <h2 class="ex-through__line" id="beyond-title">
+          Phía sau ống kính
+        </h2>
+        <figure class="ex-through__still ex-af" style={`--iris:polygon(${iris})`}>
+          <img
+            {...photoAttrs(
+              meta,
+              first.cover,
+              { width: 1000, height: 1250 },
+              '(max-width: 760px) 80vw, 50vw',
             )}
-            <a class="ex-through__skip" href="#roll">
-              Bỏ qua
+            alt=""
+            style={`object-position:${first.focal.x}% ${first.focal.y}%`}
+            data-stage-photo
+            data-stage-through-photo
+            loading="lazy"
+          />
+        </figure>
+        <div class="ex-through__foot">
+          <ol class="ex-through__scale" aria-hidden="true" data-stop-scale>
+            {STOPS.map((stop) => (
+              <li data-stop={stop}>{stop}</li>
+            ))}
+          </ol>
+          {exposure(first).length > 0 && (
+            <p class="ex-through__exif">
+              <span class="ex-through__exif-label">Thông số thật của ảnh</span>
+              {exposure(first).map((part) => (
+                <>
+                  {' '}
+                  <span class="ex-through__exif-value">{part.text}</span>
+                </>
+              ))}
+            </p>
+          )}
+          <a class="ex-through__skip" href="#process">
+            Bỏ qua
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+<slot name="after-beyond" />
+{
+  first && (
+    <section
+      class="ex-sensor"
+      id="sensor"
+      data-stage-scene
+      data-story-light="tungsten"
+      aria-labelledby="sensor-title"
+      data-photo-theme="dark"
+      data-stage-sensor
+    >
+      <div class="ex-sensor__frame">
+        <h2 class="ex-glass__eyebrow" id="sensor-title">
+          05 · Nơi ánh sáng thành ký ức
+        </h2>
+        <figure class="ex-sensor__still ex-af" data-sensor-still>
+          <img
+            {...photoAttrs(
+              meta,
+              first.cover,
+              { width: 1000, height: 1250 },
+              '(max-width: 760px) 90vw, 60vw',
+            )}
+            alt=""
+            style={`object-position:${first.focal.x}% ${first.focal.y}%`}
+            data-stage-photo
+            data-stage-sensor-photo
+            loading="lazy"
+          />
+        </figure>
+        <ol class="ex-sensor__steps">
+          {sensorSteps.map((step, i) => (
+            <li data-sensor-step>
+              <span class="ex-glass__index">{String(i + 1).padStart(2, '0')}</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+<slot name="after-sensor" />
+{
+  first && (
+    <section
+      class="ex-roll"
+      id="roll"
+      data-stage-scene
+      data-story-light="daylight"
+      aria-labelledby="roll-title"
+      data-photo-theme="dark"
+      data-stage-roll
+      tabindex="-1"
+    >
+      <div class="ex-roll__stage" data-roll-stage>
+        <header class="ex-roll__head">
+          <p class="ex-roll__eyebrow">06 · Bộ ảnh nổi bật</p>
+          <h2 id="roll-title">Những câu chuyện bằng hình.</h2>
+        </header>
+        <ol class="ex-roll__track" data-roll-track>
+          {roll.map((p) => (
+            <li class="ex-roll__item" data-roll-item>
+              <a class="ex-roll__frame" href={`/work/${p.slug}/`}>
+                <span class="ex-roll__photo">
+                  <img
+                    {...photoAttrs(
+                      meta,
+                      p.cover,
+                      { width: 800, height: 1000 },
+                      '(max-width: 760px) 64vw, 30vw',
+                    )}
+                    alt=""
+                    style={`object-position:${p.focal.x}% ${p.focal.y}%`}
+                    data-stage-photo
+                    data-stage-roll-photo
+                    loading="lazy"
+                  />
+                </span>
+                <span class="ex-roll__title">{p.title}</span>
+                <span class="ex-roll__meta">
+                  {p.mood || p.category} · {p.photos.length} <span>ảnh</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <a class="ex-roll__all" href="/sample/">
+          Xem toàn bộ ảnh mẫu <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  )
+}
+{
+  first && (
+    <section
+      class="ex-last"
+      id="last"
+      data-stage-scene
+      data-story-light="daylight"
+      aria-labelledby="last-title"
+      data-photo-theme="dark"
+      data-stage-last
+    >
+      <div class="ex-last__frame">
+        <div class="ex-last__text">
+          <p class="ex-glass__eyebrow">07 · Khung hình tiếp theo</p>
+          <h2 class="ex-last__line" id="last-title">
+            Câu chuyện của bạn.
+            <br />
+            Ống kính của mình.
+            <>
+              <br />
+              <em>Khung hình tiếp theo của chúng ta.</em>
+            </>
+          </h2>
+          <div class="ex-last__actions">
+            <a class="button button--primary" href="#contact">
+              Gửi yêu cầu đặt chụp
+            </a>
+            <a
+              class="button button--outline"
+              href={facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Nhắn qua Facebook
             </a>
           </div>
         </div>
-      </section>
-      <section
-        class="ex-sensor"
-        id="sensor"
-        data-story-light="tungsten"
-        aria-labelledby="sensor-title"
-        data-photo-theme="dark"
-        data-stage-sensor
-      >
-        <div class="ex-sensor__frame">
-          <h2 class="ex-glass__eyebrow" id="sensor-title">
-            05 · Nơi ánh sáng thành ký ức
-          </h2>
-          <figure class="ex-sensor__still ex-af" data-sensor-still>
-            <img
-              {...photoAttrs(
-                meta,
-                first.cover,
-                { width: 1000, height: 1250 },
-                '(max-width: 760px) 90vw, 60vw',
-              )}
-              alt=""
-              style={`object-position:${first.focal.x}% ${first.focal.y}%`}
-              data-stage-photo
-              data-stage-sensor-photo
-              loading="lazy"
-            />
-          </figure>
-          <ol class="ex-sensor__steps">
-            {sensorSteps.map((step, i) => (
-              <li data-sensor-step>
-                <span class="ex-glass__index">{String(i + 1).padStart(2, '0')}</span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-      <section
-        class="ex-roll"
-        id="roll"
-        data-story-light="daylight"
-        aria-labelledby="roll-title"
-        data-photo-theme="dark"
-        data-stage-roll
-        tabindex="-1"
-      >
-        <div class="ex-roll__stage" data-roll-stage>
-          <header class="ex-roll__head">
-            <p class="ex-roll__eyebrow">06 · Bộ ảnh nổi bật</p>
-            <h2 id="roll-title">Những câu chuyện bằng hình.</h2>
-          </header>
-          <ol class="ex-roll__track" data-roll-track>
-            {roll.map((p) => (
-              <li class="ex-roll__item" data-roll-item>
-                <a class="ex-roll__frame" href={`/work/${p.slug}/`}>
-                  <span class="ex-roll__photo">
-                    <img
-                      {...photoAttrs(
-                        meta,
-                        p.cover,
-                        { width: 800, height: 1000 },
-                        '(max-width: 760px) 64vw, 30vw',
-                      )}
-                      alt=""
-                      style={`object-position:${p.focal.x}% ${p.focal.y}%`}
-                      data-stage-photo
-                      data-stage-roll-photo
-                      loading="lazy"
-                    />
-                  </span>
-                  <span class="ex-roll__title">{p.title}</span>
-                  <span class="ex-roll__meta">
-                    {p.mood || p.category} · {p.photos.length} <span>ảnh</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-          <a class="ex-roll__all" href="/sample/">
-            Xem toàn bộ ảnh mẫu <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
-      <section
-        class="ex-last"
-        id="last"
-        data-story-light="daylight"
-        aria-labelledby="last-title"
-        data-photo-theme="dark"
-        data-stage-last
-      >
-        <div class="ex-last__frame">
-          <div class="ex-last__text">
-            <p class="ex-glass__eyebrow">07 · Khung hình tiếp theo</p>
-            <h2 class="ex-last__line" id="last-title">
-              Câu chuyện của bạn.
-              <br />
-              Ống kính của mình.
-              <>
-                <br />
-                <em>Khung hình tiếp theo của chúng ta.</em>
-              </>
-            </h2>
-            <div class="ex-last__actions">
-              <a class="button button--primary" href="#contact">
-                Gửi yêu cầu đặt chụp
-              </a>
-              <a
-                class="button button--outline"
-                href={facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Nhắn qua Facebook
-              </a>
-            </div>
-          </div>
-          <div class="ex-last__camera" aria-hidden="true" data-last-host />
-        </div>
-      </section>
-    </>
+        <div class="ex-last__camera" aria-hidden="true" data-last-host />
+      </div>
+    </section>
   )
 }
+<slot name="after-last" />
 
 <script>
   import '../../scripts/journey-ring';

@@ -34,15 +34,33 @@ const logoPath = existsSync(resolve('public/brand/melody-logo.png')) ? site.logo
   }
   <main id="main" data-stage-journey={stageChapters ? '' : undefined}>
     <HeroSection logoPath={logoPath} journey={stageChapters} />
-    {stageChapters && <StageChapters />}
-    <WorkSection />
-    <RetouchStory />
-    <PricingSection />
-    <ProcessSection />
-    <AboutSection logoPath={logoPath} />
-    <RulesSection />
-    <FaqSection />
-    <ContactSection logoPath={logoPath} />
+    {
+      /* Story order (STORY-PLAN.md): the visitor's shoot day. The flat sections sit between
+         the 3D chapters where the camera has a cut, never inside a continuous shot. */
+      stageChapters ? (
+        <StageChapters>
+          <PricingSection slot="after-optics" />
+          <AboutSection slot="after-optics" logoPath={logoPath} />
+          <RulesSection slot="after-optics" />
+          <ProcessSection slot="after-beyond" />
+          <RetouchStory slot="after-sensor" />
+          <WorkSection slot="after-sensor" />
+          <ContactSection slot="after-last" logoPath={logoPath} />
+          <FaqSection slot="after-last" />
+        </StageChapters>
+      ) : (
+        <>
+          <PricingSection />
+          <AboutSection logoPath={logoPath} />
+          <RulesSection />
+          <ProcessSection />
+          <RetouchStory />
+          <WorkSection />
+          <ContactSection logoPath={logoPath} />
+          <FaqSection />
+        </>
+      )
+    }
   </main>
   <Footer logoPath={logoPath} />
 </BaseLayout>

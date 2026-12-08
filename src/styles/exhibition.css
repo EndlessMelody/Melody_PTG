@@ -1571,11 +1571,13 @@ html[data-stage-camera] .ex-sensor__still {
 /* ---------------------------------------------------------------------------------------------
  * Story light (STORY-PLAN.md step 2): the home journey is lit like a shoot day, night → dawn →
  * tungsten → safelight → daylight. Each chapter names its light (data-story-light); while
- * scripts run, story-light.ts eases --story-live between them with scroll. The light only
+ * scripts run, story-light.ts eases --story-live between them with scroll (written to the
+ * chapters on screen and the ring only). The light only
  * touches the chrome (eyebrows, indices, emphasis, the focus ring, brackets) and a faint glow;
  * text keeps AA by mixing the light into --photo-text (--story-ink); pure light is for marks.
  * ------------------------------------------------------------------------------------------- */
-[data-stage-journey] {
+[data-stage-journey],
+[data-stage-journey] .ex-ring {
   --story-light: var(--story-live, var(--mel-light-night));
 }
 [data-stage-journey] [data-story-light='night'] {
@@ -1594,10 +1596,11 @@ html[data-stage-camera] .ex-sensor__still {
   --story-light: var(--story-live, var(--mel-light-daylight));
 }
 [data-stage-journey],
+[data-stage-journey] .ex-ring,
 [data-stage-journey] [data-story-light] {
   --story-ink: color-mix(in oklab, var(--story-light) 70%, var(--photo-text));
 }
-[data-stage-journey] [data-story-light] {
+[data-stage-journey] :is(.ex-hero, .ex-glass, .ex-optics, .ex-through, .ex-sensor, .ex-roll, .ex-last)[data-story-light] {
   background-image: radial-gradient(
     120% 70% at 50% 0%,
     color-mix(in oklab, var(--story-light) 7%, transparent),

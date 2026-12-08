@@ -1,6 +1,6 @@
 // Drives the story light (story-light-timeline.ts) on the home journey: writes the current light
-// to `--story-live` on <html> for CSS, and keeps it for the WebGL stage (storyLightRgb), which
-// tints its rim and key lights with it. Like the focus ring, nothing here reads layout while
+// to `--story-live` on the chapters on screen for CSS, and keeps it for the WebGL stage
+// (storyLightRgb), which tints its rim and key lights with it. Like the focus ring, nothing here reads layout while
 // scrolling: chapter offsets are measured only when the page's size changes.
 import { LIGHTS, isLight, storyLightAt, type LightBox, type Rgb } from './story-light-timeline';
 
@@ -12,24 +12,27 @@ export const storyLightRgb = (): Rgb => [current[0] / 255, current[1] / 255, cur
 const journey =
   typeof document === 'undefined' ? null : document.querySelector('[data-stage-journey]');
 if (journey) {
-  const root = document.documentElement;
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-story-light]')].filter(
     (el) => isLight(el.dataset.storyLight),
   );
+  const ring = document.querySelector<HTMLElement>('[data-ring]');
   let boxes: (LightBox & { el: HTMLElement })[] = [];
   let frame = 0;
-  let written = '';
+  // The light is written only to the chapters on screen (and the ring), never to <html>: a
+  // custom property on the root restyles the whole page, every frame of a blend.
+  const written = new Map<HTMLElement, string>();
+  const write = (el: HTMLElement, value: string) => {
+    if (written.get(el) === value) return;
+    written.set(el, value);
+    el.style.setProperty('--story-live', value);
+  };
   const update = () => {
     frame = 0;
-    current = storyLightAt(
-      boxes.map((b) => ({ ...b, top: b.top - scrollY })),
-      innerHeight,
-    );
+    const view = boxes.map((b) => ({ ...b, top: b.top - scrollY }));
+    current = storyLightAt(view, innerHeight);
     const value = `rgb(${current[0]} ${current[1]} ${current[2]})`;
-    if (value !== written) {
-      written = value;
-      root.style.setProperty('--story-live', value);
-    }
+    for (const b of view) if (b.top < innerHeight && b.top + b.height > 0) write(b.el, value);
+    if (ring) write(ring, value);
   };
   const queue = () => (frame ||= requestAnimationFrame(update));
   const measure = () => {

@@ -4,10 +4,23 @@ import Ambient from './Ambient.astro';
 import { site } from '../content/site';
 type Props = HTMLAttributes<'section'>;
 const { class: className, ...attributes } = Astro.props;
+// Light through the day (STORY-PLAN.md step 2): the home sections' place in the shoot day.
+// Only read inside the home journey ([data-stage-journey]); inert on other pages.
+const storyLight: Record<string, string> = {
+  fees: 'dawn',
+  about: 'dawn',
+  protocol: 'dawn',
+  process: 'tungsten',
+  finishing: 'safelight',
+  work: 'daylight',
+  contact: 'daylight',
+  faq: 'daylight',
+};
 ---
 
 <section
   {...attributes}
+  data-story-light={storyLight[attributes.id ?? '']}
   data-section-label={site.nav.find((item) => item.href === `#${attributes.id}`)?.label ??
     (attributes.id === 'contact' ? 'Đặt lịch chụp' : 'Booking guide')}
   class:list={['section-shell', className]}

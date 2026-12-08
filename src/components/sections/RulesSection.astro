@@ -4,6 +4,8 @@ import SectionHeader from '../SectionHeader.astro';
 import { RulesAccordion } from '../RulesAccordion';
 import PreparationChecklist from '../PreparationChecklist.astro';
 import PolicyIndex from '../PolicyIndex.astro';
+// `story`: chapter 04 in the home story.
+const { story } = Astro.props as { story?: boolean };
 ---
 
 <SectionShell class="protocol" id="protocol" aria-labelledby="protocol-title">
@@ -11,6 +13,8 @@ import PolicyIndex from '../PolicyIndex.astro';
     id="protocol-title"
     code="SEC_02"
     eyebrow="02 / Quy định & chuẩn bị"
+    chapter={story ? '04' : undefined}
+    narrate
     title="Rõ ràng từ đầu. Thoải mái về sau."
     description="Từ giữ lịch đến nhận ảnh. Những điều mình cần thống nhất trước buổi chụp."
   />

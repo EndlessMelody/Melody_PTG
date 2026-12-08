@@ -39,14 +39,14 @@ const logoPath = existsSync(resolve('public/brand/melody-logo.png')) ? site.logo
          the 3D chapters where the camera has a cut, never inside a continuous shot. */
       stageChapters ? (
         <StageChapters>
-          <PricingSection slot="after-optics" />
-          <AboutSection slot="after-optics" logoPath={logoPath} />
-          <RulesSection slot="after-optics" />
-          <ProcessSection slot="after-beyond" />
-          <RetouchStory slot="after-sensor" />
-          <WorkSection slot="after-sensor" />
-          <ContactSection slot="after-last" logoPath={logoPath} />
-          <FaqSection slot="after-last" />
+          {/* About is told by the glass chapter (02); Work by the roll (08) when it exists. */}
+          <PricingSection slot="after-optics" story />
+          <RulesSection slot="after-optics" story />
+          <ProcessSection slot="after-beyond" story />
+          <RetouchStory slot="after-sensor" story />
+          <WorkSection slot="no-roll" story />
+          <ContactSection slot="after-last" logoPath={logoPath} story />
+          <FaqSection slot="after-last" story />
         </StageChapters>
       ) : (
         <>

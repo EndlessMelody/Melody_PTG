@@ -3,11 +3,14 @@ import SectionShell from '../SectionShell.astro';
 import BrandLogo from '../BrandLogo.astro';
 import BookingBrief from '../BookingBrief.astro';
 import QuoteStrip from '../QuoteStrip.astro';
+import ClientQuotes from '../ClientQuotes.astro';
 import { site } from '../../content/site';
 interface Props {
   logoPath?: string;
+  /** Part of chapter 10 in the home story; carries the client words About had. */
+  story?: boolean;
 }
-const { logoPath } = Astro.props;
+const { logoPath, story } = Astro.props;
 const settings = Astro.locals.content?.settings;
 const socials = settings
   ? [
@@ -33,7 +36,7 @@ const socials = settings
         Đã có nhân vật trong đầu?
       </p><h2 id="contact-title">Mình cùng <br />đi chụp<span> nhé.</span></h2><p>
         Một tin nhắn là bước đầu tiên.<br />Phần còn lại, tụi mình cùng chuẩn bị.
-      </p><QuoteStrip />
+      </p><QuoteStrip />{story && <ClientQuotes />}
     </div><div class="contact-panel" data-reveal data-reveal-delay="90">
       <p class="eyebrow">Ý tưởng của bạn / câu chuyện tiếp theo</p><h3>
         Kể mình nghe ý tưởng.

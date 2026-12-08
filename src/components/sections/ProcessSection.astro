@@ -2,6 +2,8 @@
 import SectionShell from '../SectionShell.astro';
 import SectionHeader from '../SectionHeader.astro';
 import { workflow, workflowResponsibilities } from '../../content/site';
+// `story`: part of chapter 05 in the home story, after the moment.
+const { story } = Astro.props as { story?: boolean };
 ---
 
 <SectionShell class="workflow" id="process" aria-labelledby="workflow-title">
@@ -9,6 +11,7 @@ import { workflow, workflowResponsibilities } from '../../content/site';
     id="workflow-title"
     code="SEC_03"
     eyebrow="From a thought to a frame"
+    chapter={story ? '05' : undefined}
     title="Mình cùng làm nên bộ ảnh."
     description="Từ ý tưởng đến bộ ảnh: 5 bước cùng Melody."
   />

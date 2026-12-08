@@ -1,0 +1,28 @@
+---
+// A story chapter's head (src/content/story.ts): its number and name, then its narration line.
+// `heading` makes the eyebrow the chapter's heading (with `id` for aria-labelledby); `lineHeading`
+// makes the narration line the heading instead.
+import { chapterLabel, story, type Chapter } from '../content/story';
+interface Props {
+  chapter: Chapter;
+  id?: string;
+  heading?: boolean;
+  lineHeading?: boolean;
+  line?: boolean;
+  class?: string;
+}
+const { chapter, id, heading, lineHeading, line = true, class: className } = Astro.props;
+const Eyebrow = heading ? 'h2' : 'p';
+const Line = lineHeading ? 'h2' : 'p';
+---
+
+<div class:list={['ex-chapter-head', className]}>
+  <Eyebrow class="ex-glass__eyebrow" id={heading ? id : undefined}>{chapterLabel(chapter)}</Eyebrow>
+  {
+    line && (
+      <Line class="ex-story-line" id={lineHeading ? id : undefined}>
+        {story[chapter].line}
+      </Line>
+    )
+  }
+</div>

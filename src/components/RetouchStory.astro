@@ -1,6 +1,10 @@
 ---
 import SectionShell from './SectionShell.astro';
 import ImageComparison from './ImageComparison';
+import ChapterHead from './ChapterHead.astro';
+import { story as chapters } from '../content/story';
+// `story`: chapter 07 in the home story.
+const { story } = Astro.props as { story?: boolean };
 const projects = Astro.locals.content?.projects || [];
 const featured = Astro.locals.content?.featuredProjectIds || [];
 const project = [...projects]
@@ -15,6 +19,11 @@ const quote = project?.feedback[0];
     <SectionShell class="retouch-story" id="finishing" aria-labelledby="finishing-title">
       <>
         <div class="retouch-story-copy">
+          {story ? (
+            <ChapterHead chapter="07" lineHeading id="finishing-title" />
+          ) : (
+            <h2 class="retouch-story-title" id="finishing-title">{chapters['07'].line}</h2>
+          )}
           <p>{pair.note || 'Khám phá khung hình trước và sau bước hoàn thiện của Melody.'}</p>
           {quote && (
             <figure class="retouch-quote">

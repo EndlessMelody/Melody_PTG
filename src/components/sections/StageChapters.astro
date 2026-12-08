@@ -7,6 +7,8 @@
 import { photoAttrs } from '../../lib/photo-size';
 import { profile } from '../../content/profile';
 import { site } from '../../content/site';
+import { chapterLabel, story, type Chapter } from '../../content/story';
+import ChapterHead from '../ChapterHead.astro';
 const content = Astro.locals.content;
 // Ch 02 "Beyond the glass" (ANATOMY-OF-A-FRAME.md): Melody's own words about how she shoots,
 // one line per pair of lens elements. Same text as the About section, so it stays translated.
@@ -52,19 +54,21 @@ const featured = (content?.featuredProjectIds ?? [])
 const roll = (featured.length ? featured : projects).slice(0, 8);
 const meta = content?.photoMeta;
 const first = roll[0];
-// The focus ring (ANATOMY-OF-A-FRAME.md, Phase E): one link per chapter, in journey order.
-const chapters = [
-  { id: 'top', name: 'Mở đầu' },
-  { id: 'glass', name: 'Sau lớp kính' },
-  { id: 'optics', name: 'Vũ trụ quang học' },
-  ...(first
-    ? [
-        { id: 'beyond', name: 'Phía sau ống kính' },
-        { id: 'sensor', name: 'Nơi ánh sáng thành ký ức' },
-        { id: 'roll', name: 'Bộ ảnh nổi bật' },
-        { id: 'last', name: 'Khung hình tiếp theo' },
-      ]
-    : []),
+// The focus ring (ANATOMY-OF-A-FRAME.md, Phase E): one link per story chapter, in page order.
+// A chapter told by a 3D scene and a flat section together (optics + pricing) spans both: `to`
+// is the last section it covers. Without photos the flat section carries the chapter alone.
+// FAQ (09) joins once the rear-screen menu puts it before the last frame (STORY-PLAN.md).
+const hasRetouch = projects.some((p) => p.comparisons.length > 0);
+const chapters: { n: Chapter; id: string; to?: string }[] = [
+  { n: '01', id: 'top' },
+  { n: '02', id: 'glass' },
+  { n: '03', id: 'optics', to: 'fees' },
+  { n: '04', id: 'protocol' },
+  first ? { n: '05', id: 'beyond', to: 'process' } : { n: '05', id: 'process' },
+  ...(first ? [{ n: '06' as const, id: 'sensor' }] : []),
+  ...(hasRetouch ? [{ n: '07' as const, id: 'finishing' }] : []),
+  first ? { n: '08', id: 'roll' } : { n: '08', id: 'work' },
+  first ? { n: '10', id: 'last', to: 'contact' } : { n: '10', id: 'contact' },
 ];
 // The iris opening as a CSS polygon (9 blades), for the static frame.
 const iris = Array.from({ length: 9 }, (_, i) => {
@@ -76,11 +80,16 @@ const iris = Array.from({ length: 9 }, (_, i) => {
 <nav class="ex-ring" aria-label="Các chương" data-photo-theme="dark" data-ring>
   <ol class="ex-ring__scale">
     {
-      chapters.map((chapter, i) => (
+      chapters.map((chapter) => (
         <li>
-          <a class="ex-ring__link" href={`#${chapter.id}`} data-ring-link>
-            <span class="ex-ring__num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="ex-ring__name">{chapter.name}</span>
+          <a
+            class="ex-ring__link"
+            href={`#${chapter.id}`}
+            data-ring-link
+            data-ring-to={chapter.to}
+          >
+            <span class="ex-ring__num">{chapter.n}</span>
+            <span class="ex-ring__name">{story[chapter.n].name}</span>
           </a>
         </li>
       ))
@@ -99,12 +108,19 @@ const iris = Array.from({ length: 9 }, (_, i) => {
   data-stage-glass
 >
   <div class="ex-glass__frame">
-    <p class="ex-glass__eyebrow">02 · Sau lớp kính</p>
+    <ChapterHead chapter="02" />
     <div class="ex-glass__lines">
       <h2 class="ex-glass__line ex-glass__line--title" id="glass-title" data-glass-line>
         Bạn tập trung<br />vào nhân vật.<br /><em>Mình lo phần<br />khung hình.</em>
       </h2>
-      <p class="ex-glass__line ex-glass__line--text" data-glass-line>{introduction}</p>
+      <div class="ex-glass__line ex-glass__line--text" data-glass-line>
+        <p>{introduction}</p>
+        <p class="ex-glass__meta">
+          {site.location}{profile.travelCoverage && ` · ${profile.travelCoverage}`}
+          {profile.availability && ` · ${profile.availability}`} ·{' '}
+          <a href="/about/">Tìm hiểu thêm về Melody & thiết bị <span aria-hidden="true">↗</span></a>
+        </p>
+      </div>
       <ol class="ex-glass__line ex-glass__line--steps" data-glass-line>
         {
           approach.map((step, i) => (
@@ -128,7 +144,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
   data-stage-optics
 >
   <div class="ex-optics__frame">
-    <h2 class="ex-glass__eyebrow" id="optics-title">03 · Vũ trụ quang học</h2>
+    <ChapterHead chapter="03" heading id="optics-title" />
     <ol class="ex-optics__list">
       {
         offers.map((offer, i) => (
@@ -197,9 +213,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
       data-stage-through
     >
       <div class="ex-through__frame">
-        <h2 class="ex-through__line" id="beyond-title">
-          Phía sau ống kính
-        </h2>
+        <ChapterHead chapter="05" lineHeading id="beyond-title" class="ex-through__head" />
         <figure class="ex-through__still ex-af" style={`--iris:polygon(${iris})`}>
           <img
             {...photoAttrs(
@@ -253,9 +267,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
       data-stage-sensor
     >
       <div class="ex-sensor__frame">
-        <h2 class="ex-glass__eyebrow" id="sensor-title">
-          05 · Nơi ánh sáng thành ký ức
-        </h2>
+        <ChapterHead chapter="06" heading id="sensor-title" />
         <figure class="ex-sensor__still ex-af" data-sensor-still>
           <img
             {...photoAttrs(
@@ -284,6 +296,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
   )
 }
 <slot name="after-sensor" />
+{!first && <slot name="no-roll" />}
 {
   first && (
     <section
@@ -298,8 +311,8 @@ const iris = Array.from({ length: 9 }, (_, i) => {
     >
       <div class="ex-roll__stage" data-roll-stage>
         <header class="ex-roll__head">
-          <p class="ex-roll__eyebrow">06 · Bộ ảnh nổi bật</p>
-          <h2 id="roll-title">Những câu chuyện bằng hình.</h2>
+          <p class="ex-roll__eyebrow">{chapterLabel('08')}</p>
+          <h2 id="roll-title">{story['08'].line}</h2>
         </header>
         <ol class="ex-roll__track" data-roll-track>
           {roll.map((p) => (
@@ -348,7 +361,7 @@ const iris = Array.from({ length: 9 }, (_, i) => {
     >
       <div class="ex-last__frame">
         <div class="ex-last__text">
-          <p class="ex-glass__eyebrow">07 · Khung hình tiếp theo</p>
+          <p class="ex-glass__eyebrow">{chapterLabel('10')}</p>
           <h2 class="ex-last__line" id="last-title">
             Câu chuyện của bạn.
             <br />

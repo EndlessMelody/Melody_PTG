@@ -4,13 +4,16 @@ import SectionHeader from '../SectionHeader.astro';
 import { PricingOverview } from '../PricingOverview';
 import PricingComparison from '../PricingComparison.astro';
 import PackageChooser from '../PackageChooser.astro';
+// `story`: part of chapter 03 in the home story, after the optics scene.
+const { story } = Astro.props as { story?: boolean };
 ---
 
 <SectionShell class="fees" id="fees" aria-labelledby="fees-title">
   <SectionHeader
     id="fees-title"
     code="SEC_01"
-    eyebrow="01 / SHOOT OPTIONS"
+    eyebrow={story ? 'SHOOT OPTIONS' : '01 / SHOOT OPTIONS'}
+    chapter={story ? '03' : undefined}
     title="Chọn cách mình sẽ chụp."
     description="Fes, studio hay outdoor. Xem mức giá, số ảnh và chọn format hợp với concept của bạn nhất."
   />

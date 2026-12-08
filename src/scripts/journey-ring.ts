@@ -41,9 +41,13 @@ const ring =
   typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-ring]');
 if (ring) {
   const links = [...ring.querySelectorAll<HTMLAnchorElement>('[data-ring-link]')];
+  // A chapter may span a 3D scene and the flat section after it (data-ring-to: its last one).
   const sections = links
-    .map((link) => document.getElementById(link.hash.slice(1)))
-    .filter((s): s is HTMLElement => !!s);
+    .map((link) => ({
+      start: document.getElementById(link.hash.slice(1)),
+      end: link.dataset.ringTo ? document.getElementById(link.dataset.ringTo) : null,
+    }))
+    .filter((s): s is { start: HTMLElement; end: HTMLElement | null } => !!s.start);
   // Nothing here reads layout while scrolling (the stage writes transforms every frame; a read
   // would force a second layout). Section offsets are measured only when the page's size
   // changes; photos under the ring are reported by an observer clipped to the ring's own box.
@@ -75,9 +79,10 @@ if (ring) {
 
   let observer: IntersectionObserver | undefined;
   const measure = () => {
-    boxes = sections.map((s) => {
-      const r = s.getBoundingClientRect();
-      return { top: r.top + scrollY, height: r.height };
+    boxes = sections.map(({ start, end }) => {
+      const r = start.getBoundingClientRect();
+      const bottom = end ? Math.max(r.bottom, end.getBoundingClientRect().bottom) : r.bottom;
+      return { top: r.top + scrollY, height: bottom - r.top };
     });
     // The observer's root is the viewport shrunk to the ring's box (plus a small margin).
     const b = ring.getBoundingClientRect();
@@ -97,7 +102,7 @@ if (ring) {
         },
         { rootMargin: margin },
       );
-      for (const img of document.querySelectorAll('[data-photo-theme] img, #top img'))
+      for (const img of document.querySelectorAll('main img'))
         observer.observe(img);
     }
     queue();

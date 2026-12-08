@@ -204,7 +204,19 @@ async function runChecks(projects, cookies) {
   };
 
   // Phase E: the focus ring. Every chapter by link and keyboard, never over a photo at rest.
-  const CHAPTER_IDS = ['#top', '#glass', '#optics', '#beyond', '#sensor', '#roll', '#last'];
+  // Story order (STORY-PLAN.md): the flat chapters (rules, darkroom) sit between the 3D ones;
+  // FAQ (09) is not on the ring until it moves before the last frame.
+  const CHAPTER_IDS = [
+    '#top',
+    '#glass',
+    '#optics',
+    '#protocol',
+    '#beyond',
+    '#sensor',
+    '#finishing',
+    '#roll',
+    '#last',
+  ];
   const HOLDS = [
     ['#top', 0],
     ['#glass', 0.41],
@@ -271,7 +283,7 @@ async function runChecks(projects, cookies) {
     }
     await page.evaluate(() => document.activeElement.blur());
     // Outside the journey the ring is away.
-    await page.evaluate(() => document.querySelector('#contact').scrollIntoView());
+    await page.evaluate(() => scrollTo({ top: document.querySelector('#faq').getBoundingClientRect().top + scrollY - innerHeight / 2 + 40, behavior: 'instant' }));
     await page.waitForTimeout(300);
     assert.equal(await ring.getAttribute('data-ring'), 'away');
     // At every hold: wherever the ring is visible it touches no photograph on screen.
@@ -309,7 +321,7 @@ async function runChecks(projects, cookies) {
     assert.ok(shown >= 1, `${label} ${mode}: ring never shown at a hold (${holds.join(', ')})`);
     await page.screenshot({ path: `${folder}/${label}-${mode}-ring.png` });
     ok(
-      `${label} ${mode} ring: 7 chapter links in order, Tab + Enter → each chapter top (${landed.join('/')} px) with aria-current, shown while focused, away past the journey; ${shown}/${holds.length} holds shown, none over a photo`,
+      `${label} ${mode} ring: ${CHAPTER_IDS.length} chapter links in order, Tab + Enter → each chapter top (${landed.join('/')} px) with aria-current, shown while focused, away past the journey; ${shown}/${holds.length} holds shown, none over a photo`,
     );
   };
 

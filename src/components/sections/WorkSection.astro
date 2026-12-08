@@ -5,6 +5,8 @@ import Gallery from '../Gallery.astro';
 import ProjectStories from '../ProjectStories.astro';
 import PublishedPortfolio from '../PublishedPortfolio.astro';
 import ProjectCollection from '../ProjectCollection.astro';
+// `story`: chapter 08 in the home story when there is no roll of photos to tell it.
+const { story } = Astro.props as { story?: boolean };
 ---
 
 <SectionShell class="work" id="work" aria-labelledby="work-title">
@@ -12,6 +14,8 @@ import ProjectCollection from '../ProjectCollection.astro';
     id="work-title"
     code="SEC_04"
     eyebrow="The selected collection"
+    chapter={story ? '08' : undefined}
+    narrate
     title="Những câu chuyện bằng hình."
     description="Ánh mắt, chuyển động và khoảnh khắc đúng chất nhân vật."
   />

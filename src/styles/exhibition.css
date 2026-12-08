@@ -1628,3 +1628,82 @@ html[data-stage-camera] .ex-sensor__still {
 [data-stage-journey] :is(.ex-af, .ex-roll__photo)::after {
   --photo-text: var(--story-light);
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Story chapters (STORY-PLAN.md, phase 3): every chapter opens with its number and name, then
+ * the narration line the owner approved (src/content/story.ts, ChapterHead.astro). The line is
+ * set in the editorial face and takes the story light where it can (--story-ink).
+ * ------------------------------------------------------------------------------------------- */
+.ex-chapter-head {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.ex-story-line {
+  max-width: 36rem;
+  margin: 0;
+  font: italic 400 var(--type-md) / 1.4 var(--font-editorial);
+  color: var(--story-ink, var(--photo-text-soft));
+  text-wrap: balance;
+}
+/* The moment (05) and the darkroom (07): the line is the chapter's heading. */
+.ex-through__head .ex-story-line,
+.retouch-story-copy .ex-story-line,
+.retouch-story-title {
+  max-width: 30ch;
+  margin: 0;
+  font: 400 var(--type-2xl) / var(--leading-display) var(--font-editorial);
+  font-style: normal;
+  color: var(--photo-text);
+}
+.retouch-story-copy .ex-chapter-head {
+  justify-items: start;
+  margin-bottom: 12px;
+  text-align: start;
+}
+.ex-glass__line--text p {
+  margin: 0;
+}
+.ex-glass__line--text .ex-glass__meta {
+  margin-top: 14px;
+  font: 400 var(--type-sm) / 1.6 var(--font-ui);
+  color: var(--photo-text-soft);
+}
+.ex-glass__meta a {
+  color: var(--story-ink, var(--photo-text));
+}
+.ex-roll__head h2 {
+  max-width: 48ch;
+  font-size: var(--type-2xl);
+  text-wrap: balance;
+}
+/* Flat sections that are a chapter of their own (rules, FAQ). */
+.story-line {
+  margin: 10px 0 0;
+  font: italic 400 var(--type-lg) / 1.4 var(--font-editorial);
+  color: var(--story-ink, var(--photo-text-soft));
+  text-wrap: balance;
+}
+/* Short screens (laptops): the glass chapter's head and three lines must still fit one view. */
+@media (max-height: 820px) {
+  .ex-glass__lines {
+    gap: clamp(12px, 2.5svh, 24px);
+  }
+}
+@media (max-width: 760px) {
+  .ex-story-line {
+    font-size: var(--type-sm);
+  }
+  /* Optics and sensor fill a phone with photo and words; the lens rim would cross the line. */
+  :is(.ex-optics, .ex-sensor) .ex-story-line {
+    display: none;
+  }
+  .ex-roll__head h2 {
+    font-size: var(--type-xl);
+  }
+  .ex-glass__line--text .ex-glass__meta {
+    margin-top: 8px;
+    font-size: var(--type-xs);
+  }
+}

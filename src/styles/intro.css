@@ -105,6 +105,14 @@ html[data-intro='opening'] .iris-intro {
   color: var(--photo-text-soft);
 }
 
+.iris-intro__line {
+  max-width: min(80vw, 28rem);
+  font: italic 400 0.95rem / 1.4 var(--font-editorial);
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--photo-text-soft);
+}
+
 html[data-intro='opening'] .iris-intro__meta {
   opacity: 0;
 }

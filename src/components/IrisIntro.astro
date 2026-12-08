@@ -5,6 +5,7 @@
 // (public/intro-gate.js), and src/scripts/iris-intro.ts drives it from real loading progress.
 // Decorative: aria-hidden, and any click, key, wheel or touch skips it.
 import '../styles/intro.css';
+import { story } from '../content/story';
 import { INTRO, irisBody, irisGeometry } from '../scripts/iris-intro-timeline';
 const rest = irisGeometry(INTRO.REST_DEG);
 const FRAMES = 36;
@@ -41,7 +42,8 @@ const tick = (i: number) => {
   </svg>
   <div class="iris-intro__meta" data-iris-meta>
     <span class="iris-intro__count" data-iris-count>00</span>
-    <span class="iris-intro__label">Đang lên phim</span>
+    <span class="iris-intro__label">{story['00'].name}</span>
+    <span class="iris-intro__line">{story['00'].line}</span>
   </div>
 </div>
 <script>

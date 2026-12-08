@@ -2,6 +2,8 @@
 import SectionShell from '../SectionShell.astro';
 import SectionHeader from '../SectionHeader.astro';
 import { FaqAccordion } from '../FaqAccordion';
+// `story`: chapter 09 in the home story.
+const { story } = Astro.props as { story?: boolean };
 ---
 
 <SectionShell class="faq" id="faq" aria-labelledby="faq-title">
@@ -11,6 +13,8 @@ import { FaqAccordion } from '../FaqAccordion';
         id="faq-title"
         code="SEC_05"
         eyebrow="Before we begin"
+        chapter={story ? '09' : undefined}
+        narrate
         title="Bạn hỏi, mình trả lời."
         description="Một vài thắc mắc trước buổi chụp đầu tiên, từ cách tạo dáng đến kế hoạch chụp ngoài trời."
       /><a class="text-link" href="#contact"

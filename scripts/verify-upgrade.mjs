@@ -1,7 +1,7 @@
 import { chromium, expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const base = process.env.MELODY_VERIFY_URL ?? 'http://127.0.0.1:4321/';
+const base = new URL(process.env.MELODY_VERIFY_URL ?? 'http://127.0.0.1:4321/').href;
 const browser = await chromium.launch();
 const errors = [];
 await mkdir('artifacts/visual', { recursive: true });

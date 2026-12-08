@@ -10,6 +10,7 @@ import { z } from 'zod';
 import type { ContentHistory } from './lib/portal/types';
 import { languageFromPath, publicPath } from './lib/i18n';
 import { localizeHtml } from './lib/server/localize-html';
+import { stageDecodersAllowed } from './lib/stage-csp';
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   ctx.locals.language = languageFromPath(ctx.url.pathname);
@@ -102,9 +103,10 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   } catch {
     /* Local setup has no external image origin. */
   }
+  const stageDecoders = stageDecodersAllowed(path);
   response.headers.set(
     'Content-Security-Policy',
-    `default-src 'self'; base-uri 'self'; connect-src 'self'${path.startsWith('/admin') ? ' https://www.googleapis.com' : ''}${import.meta.env.DEV ? ' ws: wss:' : ''}; font-src 'self' data:; form-action 'self'; frame-src 'self'; frame-ancestors ${embeddedPreview ? "'self'" : "'none'"}; img-src 'self' data: blob:${storage ? ` ${storage}` : ''}; media-src 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src ${import.meta.env.DEV ? "'self' blob:" : "'none'"}`,
+    `default-src 'self'; base-uri 'self'; connect-src 'self'${path.startsWith('/admin') ? ' https://www.googleapis.com' : ''}${import.meta.env.DEV ? ' ws: wss:' : ''}; font-src 'self' data:; form-action 'self'; frame-src 'self'; frame-ancestors ${embeddedPreview ? "'self'" : "'none'"}; img-src 'self' data: blob:${storage ? ` ${storage}` : ''}; media-src 'self'; object-src 'none'; script-src 'self'${stageDecoders ? " 'wasm-unsafe-eval'" : ''}; style-src 'self' 'unsafe-inline'; worker-src ${import.meta.env.DEV || stageDecoders ? "'self' blob:" : "'none'"}`,
   );
   response.headers.set('X-Frame-Options', embeddedPreview ? 'SAMEORIGIN' : 'DENY');
   response.headers.set('X-Content-Type-Options', 'nosniff');

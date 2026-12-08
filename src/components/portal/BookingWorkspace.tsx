@@ -25,6 +25,7 @@ import {
 } from './ui';
 import { Badge, Button, Card } from '../system/ui';
 import { statusTone } from './statusTone';
+import DarkroomCull from './DarkroomCull';
 import PhotoPicker from './PhotoPicker';
 import SessionCompanion from './SessionCompanion';
 import DeliveryExperience from './DeliveryExperience';
@@ -113,6 +114,17 @@ export default function BookingWorkspace({
         : templateKind === 'selection'
           ? `Chào ${b.name}, hạn chọn ảnh booking ${b.code}: ${dateTime(b.selection_due)}. Nếu cần thêm thời gian hãy nhắn Melody nhé.`
           : `Chào ${b.name}, album ${b.code}: ${b.drive_url || '[thêm link Drive]'}. Bạn nhớ tải về và sao lưu trong khoảng 01 tháng từ ngày bàn giao nhé.`;
+  // The client's next-step card points at one tab; on that tab it would only push the work down.
+  const nextTab =
+    (
+      {
+        awaiting_deposit: 'payments',
+        confirmed: 'prepare',
+        selecting: 'photos',
+        delivered: 'delivery',
+        completed: 'delivery',
+      } as Record<string, string>
+    )[b.status] || 'messages';
   return (
     <div
       className={`p-stack p-workspace ${!admin ? 'is-client' : ''} ${tab === 'photos' ? 'is-photo-focus' : ''}`}
@@ -134,40 +146,28 @@ export default function BookingWorkspace({
             </div>
             <Badge tone={statusTone[b.status]}>{statusLabels[b.status]}</Badge>
           </header>
-          <div className="p-next">
-            <span aria-hidden="true">✦</span>
-            <div>
-              <strong>{admin ? 'Bước tiếp theo' : 'Một chút chuẩn bị cho bước tiếp theo'}</strong>
-              <p>{nextSteps[b.status]}</p>
-              {!admin ? (
-                <Button
-                  onClick={() =>
-                    setTab(
-                      (
-                        {
-                          awaiting_deposit: 'payments',
-                          confirmed: 'prepare',
-                          selecting: 'photos',
-                          delivered: 'delivery',
-                          completed: 'delivery',
-                        } as Record<string, string>
-                      )[b.status] || 'messages',
-                    )
-                  }
-                >
-                  {(
-                    {
-                      awaiting_deposit: 'Xem thông tin cọc',
-                      confirmed: 'Chuẩn bị buổi chụp',
-                      selecting: 'Chọn ảnh retouch',
-                      delivered: 'Nhận ảnh & xem bản duyệt',
-                      completed: 'Mở album đã bàn giao',
-                    } as Record<string, string>
-                  )[b.status] || 'Trao đổi với Melody'}
-                </Button>
-              ) : null}
+          {nextTab === tab ? null : (
+            <div className="p-next">
+              <span aria-hidden="true">✦</span>
+              <div>
+                <strong>{admin ? 'Bước tiếp theo' : 'Một chút chuẩn bị cho bước tiếp theo'}</strong>
+                <p>{nextSteps[b.status]}</p>
+                {!admin ? (
+                  <Button onClick={() => setTab(nextTab)}>
+                    {(
+                      {
+                        awaiting_deposit: 'Xem thông tin cọc',
+                        confirmed: 'Chuẩn bị buổi chụp',
+                        selecting: 'Chọn ảnh retouch',
+                        delivered: 'Nhận ảnh & xem bản duyệt',
+                        completed: 'Mở album đã bàn giao',
+                      } as Record<string, string>
+                    )[b.status] || 'Trao đổi với Melody'}
+                  </Button>
+                ) : null}
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
       {admin ? (
@@ -719,6 +719,7 @@ export default function BookingWorkspace({
       {tab === 'photos' ? (
         <CompanionPanel detail={detail} admin={admin} command={command} refresh={refresh} />
       ) : null}
+      {tab === 'cull' && admin ? <DarkroomCull detail={detail} command={command} /> : null}
       {tab === 'retouch' && admin ? (
         <>
           {Object.values(detail.upgrade?.preferences || {}).some(Boolean) ? (

@@ -28,7 +28,6 @@ try {
       });
     };
     await page.goto(base, { waitUntil: 'networkidle' });
-    await expect(page.locator('.ghost-fibers-container')).toHaveAttribute('data-renderer', 'webgl');
     await audit('collapsed');
     await page.locator('[data-expand-rules]').click();
     await page.locator('.pricing-comparison > summary').click();

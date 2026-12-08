@@ -1,20 +1,19 @@
 ---
 import SectionShell from '../SectionShell.astro';
-import LensMark from '../LensMark.astro';
 import { Picture } from 'astro:assets';
 import { heroImage, portfolioPhotos } from '../../lib/media';
-import EditorialFrame from '../EditorialFrame.astro';
 import { site } from '../../content/site';
 import { pricing as originalPricing, type ShootMode } from '../../content/pricing';
 import ConceptSpotlight from '../ConceptSpotlight.astro';
 import { heroProjects } from '../../lib/promotion';
+import { photoAttrs } from '../../lib/photo-size';
 interface Props {
   logoPath?: string;
 }
 const content = Astro.locals.content;
 const pricing = content?.pricing || originalPricing;
 const spotlight = content ? heroProjects(content) : [];
-const hasHero = !!(spotlight.length || content?.heroImage || heroImage);
+const hasPhoto = !!(spotlight.length || content?.heroImage || heroImage);
 const hasPortfolio = !!(
   content?.projects.length ||
   content?.portfolio.length ||
@@ -25,206 +24,118 @@ const banner = content?.banner;
 const bannerLive =
   !!banner?.text && Date.parse(banner.start) <= Date.now() && Date.parse(banner.end) > Date.now();
 const shootModes: ShootMode[] = ['fes', 'studio', 'outdoor'];
-const heroStartingPrices = shootModes.map((mode) => ({
+const startingPrices = shootModes.map((mode) => ({
   mode,
   label: pricing[mode].label.replace('Shoot ', ''),
   price: pricing[mode].packages[0]!.price,
 }));
 ---
 
-<SectionShell class="hero" id="top" aria-labelledby="hero-title">
-  <div class="hero-layout">
-    <div class="hero-copy" data-reveal>
-      {
-        bannerLive && (
-          <a class="hero-banner" href="#contact">
-            <span aria-hidden="true">✦</span> {banner!.text}
-          </a>
-        )
-      }
-      <p class="eyebrow hero-kicker"><span></span> COSPLAY & PORTRAIT / BOOKING GUIDE</p>
-      <h1 id="hero-title">
-        {content?.heroTitle || 'Để mỗi khung hình kể nên câu chuyện của bạn.'}
-      </h1>
-      <p class="hero-description">
-        {
-          content?.heroDescription ||
-            'Chọn nhân vật bạn muốn trở thành. Mình sẽ cùng bạn chuẩn bị concept, góc chụp và những gì cần thiết cho một buổi chụp thật trọn vẹn.'
-        }
-      </p>
-      <div class="hero-actions">
-        <a class="button button--primary" href="#contact"
-          >Gửi yêu cầu đặt chụp <span aria-hidden="true">→</span></a
-        ><a class="button button--outline" href={facebook} target="_blank" rel="noopener noreferrer"
-          >Nhắn qua Facebook <span aria-hidden="true">↗</span></a
-        >
-      </div>
-      <p class="hero-links">
-        <a class="text-link" href="#fees">Xem các gói chụp <span aria-hidden="true">↓</span></a>
-        <a class="text-link" href={hasPortfolio ? '#work' : '#protocol'}
-          >{hasPortfolio ? 'Xem bộ ảnh' : 'Trước khi đặt lịch'} <span aria-hidden="true">↓</span></a
-        >
-        <a class="text-link hero-links__demo" href="/demo/"
-          >Thử trải nghiệm chọn ảnh của khách hàng</a
-        >
-      </p>
-      <p class="hero-reassurance">
-        <span aria-hidden="true">✧</span> Chưa biết pose cũng không sao. Mình sẽ dẫn bạn từng chút một.
-      </p>
-    </div>
-    <div
-      class:list={['hero-scene', { 'has-photo': hasHero, 'has-spotlight': spotlight.length > 0 }]}
-      role="group"
-      aria-label="Hướng dẫn cho buổi chụp cùng Melody"
-    >
-      <div class="scene-outline" aria-hidden="true" data-parallax-layer></div>
-      <EditorialFrame class="scene-photo" data-parallax-layer>
-        {
-          spotlight.length ? (
-            <ConceptSpotlight projects={spotlight} />
-          ) : content?.heroImage ? (
+{/* Exhibition home: one photograph first, at its own proportions, with the words beside it. */}
+<SectionShell
+  class={hasPhoto ? 'hero ex-hero ex-hero--photo' : 'hero ex-hero'}
+  id="top"
+  aria-labelledby="hero-title"
+  data-photo-theme="dark"
+>
+  <div class="ex-hero__photo" data-stage-hero>
+    {
+      spotlight.length ? (
+        <ConceptSpotlight projects={spotlight} />
+      ) : content?.heroImage ? (
+        <figure class="ex-hero__single">
+          <span class="ex-frame">
             <img
-              src={content.heroImage}
+              {...photoAttrs(
+                content.photoMeta,
+                content.heroImage,
+                { width: 1200, height: 1500 },
+                '(max-width: 760px) 92vw, 55vw',
+              )}
               alt="Ảnh cosplay nổi bật của Melody"
-              width="1200"
-              height="1500"
+              data-stage-photo
               loading="eager"
               fetchpriority="high"
-              style={`object-position:${content.heroFocal.x}% ${content.heroFocal.y}%`}
             />
-          ) : heroImage ? (
+          </span>
+        </figure>
+      ) : heroImage ? (
+        <figure class="ex-hero__single">
+          <span class="ex-frame">
             <Picture
               src={heroImage}
               alt="Ảnh cosplay nổi bật của Melody"
-              widths={[480, 800, 1200]}
-              sizes="(max-width: 700px) 90vw, 40vw"
+              widths={[480, 800, 1200, 1600]}
+              sizes="(max-width: 760px) 92vw, 55vw"
               formats={['avif', 'webp']}
               loading="eager"
               fetchpriority="high"
               quality={88}
             />
-          ) : (
-            <details class="shoot-guide" data-compact-details open>
-              <summary class="guide-mobile-summary">
-                Hướng dẫn / 3 bước cùng Melody <span aria-hidden="true">+</span>
-              </summary>
-              <div class="guide-inner">
-                <div class="guide-topline technical-copy">
-                  <>
-                    <span>The session guide</span>
-                    <span>{site.location}</span>
-                  </>
-                </div>
-                <div class="guide-heading">
-                  <>
-                    <LensMark class="guide-star" />
-                    <h2>
-                      Bắt đầu từ
-                      <br />
-                      câu chuyện của bạn.
-                    </h2>
-                    <p>Hiểu concept trước. Bấm máy sau.</p>
-                  </>
-                </div>
-                <nav class="guide-chapters" aria-label="Bắt đầu tìm hiểu">
-                  <a href="#fees">
-                    <>
-                      <span class="technical-copy">01</span>
-                      <span>
-                        Chọn không gian phù hơp<small>Booth / Studio / Outdoor</small>
-                      </span>
-                      <span aria-hidden="true">↗</span>
-                    </>
-                  </a>
-                  <a href="#protocol">
-                    <>
-                      <span class="technical-copy">02</span>
-                      <span>
-                        Chuẩn bị trước buổi chụp
-                        <small>Booking / Prep / Delivery</small>
-                      </span>
-                      <span aria-hidden="true">↗</span>
-                    </>
-                  </a>
-                  <a href="#contact">
-                    <>
-                      <span class="technical-copy">03</span>
-                      <span>
-                        Kể mình nghe ý tưởng<small>Character / Concept / Date</small>
-                      </span>
-                      <span aria-hidden="true">↗</span>
-                    </>
-                  </a>
-                </nav>
-                <p class="guide-footer technical-copy">Your character. Our next story.</p>
-              </div>
-            </details>
-          )
-        }
-        {
-          hasHero && !spotlight.length && (
-            <span class="media-watermark" aria-hidden="true">
-              MELODY / PREVIEW
-            </span>
-          )
-        }
-        {
-          hasHero && !spotlight.length && (
-            <>
-              <span class="scene-frame-label technical-copy">MELODY / FRAME 001</span>
-              <div class="scene-caption">
-                <>
-                  <span class="technical-copy">The art of becoming</span>
-                  <p>
-                    Một nhân vật.
-                    <br />
-                    Một thế giới riêng.
-                  </p>
-                </>
-              </div>
-            </>
-          )
-        }
-        <span class="scene-cross scene-cross--top" aria-hidden="true">+</span><span
-          class="scene-cross scene-cross--bottom"
-          aria-hidden="true">+</span
-        >
-      </EditorialFrame>
-    </div>
-    {
-      heroImage && portfolioPhotos.length > 0 && (
-        <div class="hero-contact-sheet" role="group" aria-label="Selected work">
-          {portfolioPhotos.slice(0, 3).map((photo) => (
-            <a href="#work" aria-label={photo.alt}>
-              <Picture
-                src={photo.image}
-                alt=""
-                widths={[120, 240]}
-                sizes="80px"
-                formats={['webp']}
-                loading="lazy"
-              />
+          </span>
+        </figure>
+      ) : (
+        <ol class="ex-guide" aria-label="Ba bước cùng Melody">
+          <li>
+            <a href="#fees">
+              <strong>Chọn không gian chụp</strong>
+              <span>FES, Studio hoặc Outdoor, mỗi gói một mức giá rõ ràng.</span>
             </a>
-          ))}
-        </div>
+          </li>
+          <li>
+            <a href="#protocol">
+              <strong>Chuẩn bị trước buổi chụp</strong>
+              <span>Đặt cọc, giữ lịch và những gì cần mang theo.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#contact">
+              <strong>Kể mình nghe ý tưởng</strong>
+              <span>Nhân vật, concept và ngày bạn muốn chụp.</span>
+            </a>
+          </li>
+        </ol>
       )
     }
   </div>
-  <div class="hero-bottom">
-    <nav class="hero-starting-price" aria-label="Giá chụp khởi điểm">
+  <div class="ex-hero__text">
+    {
+      bannerLive && (
+        <a class="ex-hero__banner" href="#contact">
+          {banner!.text}
+        </a>
+      )
+    }
+    <h1 id="hero-title">
+      {content?.heroTitle || 'Để mỗi khung hình kể nên câu chuyện của bạn.'}
+    </h1>
+    <p class="ex-hero__lead">
       {
-        heroStartingPrices.map((item) => (
+        content?.heroDescription ||
+          'Chọn nhân vật bạn muốn trở thành. Mình sẽ cùng bạn chuẩn bị concept, góc chụp và những gì cần thiết cho một buổi chụp thật trọn vẹn.'
+      }
+    </p>
+    <div class="ex-hero__actions">
+      <a class="button button--primary" href="#contact">Gửi yêu cầu đặt chụp</a>
+      <a class="button button--outline" href={facebook} target="_blank" rel="noopener noreferrer"
+        >Nhắn qua Facebook</a
+      >
+    </div>
+    <p class="ex-hero__links">
+      <a href={hasPortfolio ? '#work' : '#protocol'}
+        >{hasPortfolio ? 'Xem các bộ ảnh' : 'Trước khi đặt lịch'}</a
+      >
+      <a href="/demo/">Thử trải nghiệm chọn ảnh của khách hàng</a>
+    </p>
+    <nav class="ex-hero__prices" aria-label="Giá chụp khởi điểm">
+      {
+        startingPrices.map((item) => (
           <a href={`#shoot-${item.mode}`}>
-            <span class="technical-copy">{item.label}</span>
+            <span>{item.label}</span>
             <strong>từ {item.price}</strong>
-            <span class="price-arrow" aria-hidden="true">
-              ↘
-            </span>
           </a>
         ))
       }
-    </nav><a class="technical-copy scroll-cue" href="#fees"
-      >Cuộn để khám phá <span aria-hidden="true">↓</span></a
-    >
+    </nav>
   </div>
 </SectionShell>

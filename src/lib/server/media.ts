@@ -4,6 +4,8 @@ import { requireAdmin, requireClient } from './auth';
 import { store } from './store';
 import { AppError } from './config';
 import { endpoint } from './http';
+import { variantWidth } from '../photo-size';
+import { publicMediaBytes, resizeVariant } from './photo-variants';
 export const mediaEndpoint = (scope: 'public' | 'admin' | 'client') =>
   endpoint(async (ctx: APIContext) => {
     const db = await store();
@@ -27,6 +29,21 @@ export const mediaEndpoint = (scope: 'public' | 'admin' | 'client') =>
           : await db.photoPath(id, bookingId, scope === 'admin');
       if (!photoPath) throw new AppError(404, 'NOT_FOUND');
       path = photoPath;
+    }
+    const width = scope === 'public' ? variantWidth(ctx.url.searchParams.get('w')) : undefined;
+    const format = ctx.url.searchParams.get('fm') === 'avif' ? 'avif' : 'webp';
+    if (width) {
+      // A resized copy of a public file. The source never changes, so the copy may be cached
+      // for good; the query string is part of the CDN cache key.
+      const bytes = await resizeVariant(await publicMediaBytes(path), width, format);
+      return new Response(new Uint8Array(bytes), {
+        headers: {
+          'Cache-Control': 'public, max-age=86400, s-maxage=31536000, immutable',
+          'Content-Type': `image/${format}`,
+          'X-Content-Type-Options': 'nosniff',
+          'Referrer-Policy': 'no-referrer',
+        },
+      });
     }
     const asset = await db.media(path);
     const headers = {

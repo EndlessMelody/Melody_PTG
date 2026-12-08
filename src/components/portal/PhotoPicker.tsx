@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Action } from '../../lib/portal/validation';
 import type { BookingDetail, Photo, Selection } from '../../lib/portal/types';
 import { money } from '../../lib/portal/types';
@@ -18,6 +18,17 @@ import { useAutosave } from './useAutosave';
 import { OriginalUploadError, uploadOriginal } from './original-upload';
 import AutosaveNotice from './AutosaveNotice';
 import { selectionPricing } from '../../lib/portal/operations';
+import { ChinagraphMark, Photo as PhotoFrame, ratioOf, type MarkKind } from '../photo/Photo';
+import { GalleryCover } from '../photo/GalleryCover';
+import { Loupe, type LoupeMarkAction } from '../photo/Loupe';
+const COVER_KEY = 'melody-gallery-cover';
+const modeNames = { fes: 'Shoot FES', studio: 'Studio', outdoor: 'Outdoor' } as const;
+const coverDate = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
 type Command = (action: Action, data?: unknown) => Promise<unknown>;
 export default function PhotoPicker({
   detail,
@@ -121,14 +132,24 @@ export default function PhotoPicker({
   useEffect(() => {
     setPage(0);
   }, [search, group, filter]);
+  // The cover opens the gallery once per browser tab; the Studio never sees it.
+  const [coverSeen, setCoverSeen] = useState(() => {
+    try {
+      return admin || sessionStorage.getItem(COVER_KEY) === 'seen';
+    } catch {
+      return true;
+    }
+  });
+  // The mark a person just made, drawn once instead of appearing.
+  const [fresh, setFresh] = useState<{ id: string; kind: MarkKind }>();
   const [uploadStatus, setUploadStatus] = useState(''),
     [uploadErrors, setUploadErrors] = useState<string[]>([]),
     [originalRetries, setOriginalRetries] = useState<OriginalUploadError[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (focus || review || comparing) dialog.current?.showModal();
+    if (review || comparing) dialog.current?.showModal();
     else dialog.current?.close();
-  }, [focus, review, comparing]);
+  }, [review, comparing]);
   const photoMap = new Map(photos.map((p) => [p.id, p]));
   const selectedMap = new Map(selected.map((s) => [s.photo_id, s]));
   const counts = { solo: 0, couple: 0 };
@@ -177,12 +198,25 @@ export default function PhotoPicker({
   }
   const imageUrl = (p: Photo) => `/api/${admin ? 'admin' : 'client'}/media/${p.id}?booking=${b.id}`;
   function close() {
-    setFocus(null);
     setReview(false);
     setComparing(false);
   }
+  const favoriteLocked = !editable || !favorites.ready || favorites.blocked || !!favorites.recovery;
+  function toggleFavorite(id: string) {
+    if (favoriteLocked) return;
+    const on = favorites.value.includes(id);
+    if (!on) setFresh({ id, kind: 'favorite' });
+    favorites.change(on ? favorites.value.filter((f) => f !== id) : [...favorites.value, id]);
+  }
+  const isUncertain = (id: string) => progress.some((s) => s.photo_id === id && s.uncertain);
+  const marksOf = (p: Photo): MarkKind[] => [
+    ...(favorites.value.includes(p.id) ? (['favorite'] as const) : []),
+    ...(selectedMap.has(p.id) ? (['pick'] as const) : []),
+    ...(isUncertain(p.id) ? (['uncertain'] as const) : []),
+  ];
   function setPhoto(id: string, checked: boolean) {
     if (!editable || autosave.blocked || autosave.recovery) return;
+    if (checked) setFresh({ id, kind: 'pick' });
     changeSelection(
       checked
         ? [...selected.filter((s) => s.photo_id !== id), { photo_id: id, note: '' }]
@@ -228,6 +262,13 @@ export default function PhotoPicker({
     );
   }
   const readOnly = !editable || !autosave.ready || autosave.blocked || !!autosave.recovery;
+  // The loupe moves through the photos the filters show; a photo filtered out while open stays.
+  const loupeList = focus && !visible.some((p) => p.id === focus.id) ? [focus] : visible;
+  const loupeActions: LoupeMarkAction[] = [
+    { kind: 'favorite', key: 'f', label: 'Yêu thích', disabled: favoriteLocked },
+    { kind: 'pick', key: 'p', label: 'Chọn retouch', disabled: readOnly },
+    { kind: 'uncertain', key: 'u', label: 'Đang phân vân', disabled: !editable },
+  ];
   function summary() {
     return (
       <>
@@ -439,367 +480,364 @@ export default function PhotoPicker({
           </div>
         </section>
       ) : null}
-      <section className="ui-card">
-        <div className="p-proof-phases" role="group" aria-label="Hai vòng chọn ảnh">
-          <button
-            className="ui-button ui-button--quiet"
-            aria-pressed={phase === 'discover'}
-            onClick={() => {
-              setPhase('discover');
-              setFilter('all');
-            }}
-          >
-            Khám phá · {favorites.value.length} yêu thích
-          </button>
-          <button
-            className="ui-button ui-button--quiet"
-            aria-pressed={phase === 'retouch'}
-            onClick={() => {
-              setPhase('retouch');
-              setFilter(favorites.value.length ? 'favorites' : 'all');
-            }}
-          >
-            Chọn retouch · {selected.length} ảnh
-          </button>
-        </div>
-        <p>
-          {phase === 'discover'
-            ? 'Đánh dấu yêu thích để lọc dần. Bạn cũng có thể chọn retouch trực tiếp; chỉ ảnh retouch mới tính vào gói.'
-            : 'Xem lại ảnh yêu thích hoặc toàn album để quyết định retouch. Đánh dấu yêu thích không làm phát sinh phí.'}
-        </p>
-        <small role="status">Yêu thích: {favorites.state}</small>
-        {admin && editable ? (
-          <Notice>
-            Chỉ chọn/chốt thay khách sau khi đã trao đổi hoặc theo điều khoản quá hạn. Thao tác chốt
-            ghi nhận người thực hiện là Melody.
-          </Notice>
-        ) : null}
-        <div className="p-section-head">
-          <div>
-            <h3>{admin ? 'Ảnh và lựa chọn của khách' : 'Những frame bạn muốn giữ lại'}</h3>
-            <p>
-              Trong gói: {b.quote.solo} solo{b.quote.couple ? ` + ${b.quote.couple} couple` : ''}.
-              Chọn thêm: {money(b.quote.extraRate)}/ảnh.
-            </p>
-          </div>
-          <span className="ui-badge">{b.selection_locked ? 'Đã chốt' : 'Bản nháp'}</span>
-        </div>
-        <div className="p-selection-summary">{summary()}</div>
-        {extras ? (
-          <Notice>
-            Phí ảnh thêm sẽ tự cập nhật vào hóa đơn khi bạn xác nhận chốt danh sách. Thả tim và lưu
-            bản nháp chưa phát sinh phí.
-          </Notice>
-        ) : null}
-        <Field label="Lưu ý chung khi chọn ảnh">
-          <textarea
-            rows={3}
-            maxLength={3000}
-            disabled={readOnly}
-            value={autosave.value.note}
-            onChange={(event) => autosave.change({ ...autosave.value, note: event.target.value })}
-          />
-        </Field>
-        <div className="p-form-grid">
-          <Field label="Tìm tên file ảnh">
-            <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" />
-          </Field>
-          <Field label="Outfit / concept">
-            <select value={group} onChange={(e) => setGroup(e.target.value)}>
-              <option value="*">Tất cả các nhóm</option>
-              {[...new Set(photos.map((p) => p.group_name || ''))].map((g) => (
-                <option key={g} value={g}>
-                  {g || 'Nhóm chung'}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        {lastPhoto && photos.some((p) => p.id === lastPhoto) ? (
-          <button
-            type="button"
-            className="ui-button ui-button--quiet"
-            onClick={() => openPhoto(photos.find((p) => p.id === lastPhoto)!)}
-          >
-            Tiếp tục ảnh đang xem
-          </button>
-        ) : null}
-        {progressError ? <Notice kind="error">{progressError}</Notice> : null}
-        {admin && visible.length ? (
-          <details>
-            <summary>Gán nhóm cho ảnh đang lọc ({visible.length})</summary>
-            <Form
-              label="Gán nhóm cho ảnh đang lọc"
-              onSave={(f) =>
-                command('photo_group', {
-                  photos: visible.map((p) => p.id),
-                  group: value(f, 'group'),
-                })
-              }
-            >
-              <Field label="Tên outfit hoặc concept">
-                <input name="group" maxLength={100} placeholder="Để trống để dùng Nhóm chung" />
-              </Field>
-            </Form>
-          </details>
-        ) : null}
-        <div className="p-filter" role="group" aria-label="Lọc ảnh">
-          {[
-            ['all', 'Tất cả'],
-            ['favorites', 'Yêu thích'],
-            ['selected', 'Đã chọn'],
-            ['solo', 'Solo'],
-            ['couple', 'Couple'],
-            ['seen', 'Đã xem'],
-            ['unseen', 'Chưa xem'],
-            ['uncertain', 'Đang phân vân'],
-          ].map(([id, label]) => (
+      {!coverSeen && b.album_published && photos.length ? (
+        <GalleryCover
+          title={b.concept || 'Album của bạn'}
+          details={[
+            b.starts_at ? coverDate.format(new Date(b.starts_at)) : '',
+            modeNames[b.mode],
+            b.location,
+          ].filter(Boolean)}
+          count={photos.length}
+          photo={{
+            src: imageUrl(photos[0]!),
+            alt: `Ảnh mở đầu album: ${photos[0]!.filename}`,
+            width: photos[0]!.width,
+            height: photos[0]!.height,
+            color: photos[0]!.dominant_color,
+          }}
+          onEnter={() => {
+            try {
+              sessionStorage.setItem(COVER_KEY, 'seen');
+            } catch {}
+            setCoverSeen(true);
+          }}
+        />
+      ) : (
+        <section className="ui-card">
+          <div className="p-proof-phases" role="group" aria-label="Hai vòng chọn ảnh">
             <button
-              type="button"
-              key={id}
-              aria-pressed={filter === id}
-              onClick={() => setFilter(id!)}
+              className="ui-button ui-button--quiet"
+              aria-pressed={phase === 'discover'}
+              onClick={() => {
+                setPhase('discover');
+                setFilter('all');
+              }}
             >
-              {label}
-            </button>
-          ))}
-        </div>
-        {visible.length ? (
-          <div className={`p-photo-grid ${compact ? 'is-compact' : ''}`}>
-            {visible.slice(currentPage * 24, currentPage * 24 + 24).map((p) => {
-              const s = selectedMap.get(p.id);
-              return (
-                <article key={p.id} className={`p-photo ${s ? 'is-selected' : ''}`}>
-                  <button
-                    type="button"
-                    className="p-photo-open"
-                    onClick={() => openPhoto(p)}
-                    aria-label={`Xem ${p.filename}`}
-                  >
-                    <img
-                      src={imageUrl(p)}
-                      alt={p.filename}
-                      loading="lazy"
-                      width="640"
-                      height="800"
-                    />
-                  </button>
-                  <div className="p-photo-caption">
-                    <button
-                      type="button"
-                      className="p-favorite-button"
-                      aria-label={`${favorites.value.includes(p.id) ? 'Bỏ yêu thích' : 'Yêu thích'} ${p.filename}`}
-                      aria-pressed={favorites.value.includes(p.id)}
-                      disabled={
-                        !editable || !favorites.ready || favorites.blocked || !!favorites.recovery
-                      }
-                      onClick={() =>
-                        favorites.change(
-                          favorites.value.includes(p.id)
-                            ? favorites.value.filter((id) => id !== p.id)
-                            : [...favorites.value, p.id],
-                        )
-                      }
-                    >
-                      {favorites.value.includes(p.id) ? '♥ Yêu thích' : '♡ Yêu thích'}
-                    </button>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={!!s}
-                        disabled={readOnly}
-                        onChange={(e) => setPhoto(p.id, e.target.checked)}
-                      />
-                      <span>{p.filename}</span>
-                    </label>
-                    <span className="p-muted">{p.kind === 'solo' ? 'Solo' : 'Couple'}</span>
-                    {admin && p.original_path ? (
-                      <a
-                        className="p-muted"
-                        href={`/api/admin/originals/open?booking=${b.id}&target=photo&id=${p.id}`}
-                        target="_blank"
-                        rel="noopener"
-                      >
-                        Bản gốc trên Drive ↗
-                      </a>
-                    ) : null}
-                    <small>
-                      {p.group_name || 'Nhóm chung'} ·{' '}
-                      {progress.some((s) => s.photo_id === p.id && s.seen) ? 'Đã xem' : 'Chưa xem'}
-                    </small>
-                    {detail.upgrade?.votes.find((v) => v.photo_id === p.id)?.count ? (
-                      <span className="ui-badge">
-                        {detail.upgrade.votes.find((v) => v.photo_id === p.id)!.count} bình chọn
-                      </span>
-                    ) : null}
-                    <ActionButton
-                      disabled={!editable}
-                      aria-pressed={progress.some((s) => s.photo_id === p.id && s.uncertain)}
-                      onClick={() =>
-                        markPhoto(p, !progress.some((s) => s.photo_id === p.id && s.uncertain))
-                      }
-                    >
-                      {progress.some((s) => s.photo_id === p.id && s.uncertain)
-                        ? 'Bỏ phân vân'
-                        : 'Đang phân vân'}
-                    </ActionButton>
-                    {s ? (
-                      <button
-                        type="button"
-                        className="ui-button ui-button--quiet"
-                        onClick={() => openPhoto(p)}
-                      >
-                        {s.note ? 'Xem / sửa ghi chú' : 'Thêm ghi chú'}
-                      </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      className="p-compare-toggle"
-                      aria-pressed={compare.includes(p.id)}
-                      disabled={!compare.includes(p.id) && compare.length === 2}
-                      onClick={() =>
-                        setCompare((a) =>
-                          a.includes(p.id) ? a.filter((id) => id !== p.id) : [...a, p.id],
-                        )
-                      }
-                    >
-                      {compare.includes(p.id) ? 'Bỏ so sánh' : 'So sánh ảnh'}
-                    </button>
-                    {admin && !b.selection_locked ? (
-                      <details>
-                        <summary>Quản lý ảnh</summary>
-                        <Form
-                          label="Lưu ảnh"
-                          onSave={async (f) => {
-                            await autosave.flush();
-                            await command('photo_update', {
-                              id: p.id,
-                              kind: value(f, 'kind'),
-                              sort_order: number(f, 'order'),
-                            });
-                          }}
-                        >
-                          <Field label="Thứ tự">
-                            <input
-                              name="order"
-                              type="number"
-                              min="0"
-                              max="100000"
-                              defaultValue={p.sort_order}
-                            />
-                          </Field>
-                          <Field label="Loại ảnh">
-                            <select name="kind" defaultValue={p.kind}>
-                              <option value="solo">Solo</option>
-                              <option value="couple">Couple</option>
-                            </select>
-                          </Field>
-                        </Form>
-                        {detail.proofs.some((proof) => proof.photo_id === p.id) ? (
-                          <p className="p-muted">Giữ frame gốc để đối chiếu các bản duyệt đã có.</p>
-                        ) : (
-                          <ActionButton
-                            danger
-                            onClick={async () => {
-                              await autosave.flush();
-                              await command('photo_remove', { id: p.id });
-                            }}
-                          >
-                            Gỡ khỏi album
-                          </ActionButton>
-                        )}
-                      </details>
-                    ) : null}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <Empty
-            title={photos.length ? 'Không có ảnh trong bộ lọc này.' : 'Album đang được chuẩn bị.'}
-          >
-            Melody sẽ thông báo khi preview sẵn sàng.
-          </Empty>
-        )}
-        {visible.length > 24 ? (
-          <div className="p-pagination">
-            <button
-              type="button"
-              className="ui-button"
-              disabled={!currentPage}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              Trang trước
-            </button>
-            <span>
-              {currentPage + 1}/{Math.ceil(visible.length / 24)} · {visible.length} ảnh
-            </span>
-            <button
-              type="button"
-              className="ui-button"
-              disabled={(currentPage + 1) * 24 >= visible.length}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Trang sau
-            </button>
-          </div>
-        ) : null}
-        <div className="p-selection-dock">
-          <div className="p-dock-summary">
-            {summary()}
-            <small role="status">{b.selection_locked ? 'Đã chốt' : autosave.state}</small>
-          </div>
-          <div className="p-actions">
-            <button className="ui-button ui-button--quiet" onClick={() => setCompact(!compact)}>
-              {compact ? 'Ảnh lớn' : 'Lưới gọn'}
+              Khám phá · {favorites.value.length} yêu thích
             </button>
             <button
               className="ui-button ui-button--quiet"
-              disabled={compare.length !== 2}
-              onClick={() => setComparing(true)}
+              aria-pressed={phase === 'retouch'}
+              onClick={() => {
+                setPhase('retouch');
+                setFilter(favorites.value.length ? 'favorites' : 'all');
+              }}
             >
-              So sánh {compare.length}/2
+              Chọn retouch · {selected.length} ảnh
             </button>
-            {editable ? (
-              <>
-                <ActionButton onClick={() => save()}>Lưu nháp lựa chọn</ActionButton>
-                <button
-                  className="ui-button"
-                  aria-label="Xem lại & chốt ảnh"
-                  disabled={!selected.length || readOnly}
-                  onClick={() => setReview(true)}
-                >
-                  <span className="p-dock-label-long">Xem lại & chốt ảnh</span>
-                  <span className="p-dock-label-short">Xem & chốt</span>
-                </button>
-              </>
-            ) : null}
           </div>
-        </div>
-      </section>
+          <p>
+            {phase === 'discover'
+              ? 'Đánh dấu yêu thích để lọc dần. Bạn cũng có thể chọn retouch trực tiếp; chỉ ảnh retouch mới tính vào gói.'
+              : 'Xem lại ảnh yêu thích hoặc toàn album để quyết định retouch. Đánh dấu yêu thích không làm phát sinh phí.'}
+          </p>
+          <small role="status">Yêu thích: {favorites.state}</small>
+          {admin && editable ? (
+            <Notice>
+              Chỉ chọn/chốt thay khách sau khi đã trao đổi hoặc theo điều khoản quá hạn. Thao tác
+              chốt ghi nhận người thực hiện là Melody.
+            </Notice>
+          ) : null}
+          <div className="p-section-head">
+            <div>
+              <h3>{admin ? 'Ảnh và lựa chọn của khách' : 'Những frame bạn muốn giữ lại'}</h3>
+              <p>
+                Trong gói: {b.quote.solo} solo{b.quote.couple ? ` + ${b.quote.couple} couple` : ''}.
+                Chọn thêm: {money(b.quote.extraRate)}/ảnh.
+              </p>
+            </div>
+            <span className="ui-badge">{b.selection_locked ? 'Đã chốt' : 'Bản nháp'}</span>
+          </div>
+          <div className="p-selection-summary">{summary()}</div>
+          {extras ? (
+            <Notice>
+              Phí ảnh thêm sẽ tự cập nhật vào hóa đơn khi bạn xác nhận chốt danh sách. Thả tim và
+              lưu bản nháp chưa phát sinh phí.
+            </Notice>
+          ) : null}
+          <Field label="Lưu ý chung khi chọn ảnh">
+            <textarea
+              rows={3}
+              maxLength={3000}
+              disabled={readOnly}
+              value={autosave.value.note}
+              onChange={(event) => autosave.change({ ...autosave.value, note: event.target.value })}
+            />
+          </Field>
+          <div className="p-form-grid">
+            <Field label="Tìm tên file ảnh">
+              <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" />
+            </Field>
+            <Field label="Outfit / concept">
+              <select value={group} onChange={(e) => setGroup(e.target.value)}>
+                <option value="*">Tất cả các nhóm</option>
+                {[...new Set(photos.map((p) => p.group_name || ''))].map((g) => (
+                  <option key={g} value={g}>
+                    {g || 'Nhóm chung'}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          {lastPhoto && photos.some((p) => p.id === lastPhoto) ? (
+            <button
+              type="button"
+              className="ui-button ui-button--quiet"
+              onClick={() => openPhoto(photos.find((p) => p.id === lastPhoto)!)}
+            >
+              Tiếp tục ảnh đang xem
+            </button>
+          ) : null}
+          {progressError ? <Notice kind="error">{progressError}</Notice> : null}
+          {admin && visible.length ? (
+            <details>
+              <summary>Gán nhóm cho ảnh đang lọc ({visible.length})</summary>
+              <Form
+                label="Gán nhóm cho ảnh đang lọc"
+                onSave={(f) =>
+                  command('photo_group', {
+                    photos: visible.map((p) => p.id),
+                    group: value(f, 'group'),
+                  })
+                }
+              >
+                <Field label="Tên outfit hoặc concept">
+                  <input name="group" maxLength={100} placeholder="Để trống để dùng Nhóm chung" />
+                </Field>
+              </Form>
+            </details>
+          ) : null}
+          <div className="p-filter" role="group" aria-label="Lọc ảnh">
+            {[
+              ['all', 'Tất cả'],
+              ['favorites', 'Yêu thích'],
+              ['selected', 'Đã chọn'],
+              ['solo', 'Solo'],
+              ['couple', 'Couple'],
+              ['seen', 'Đã xem'],
+              ['unseen', 'Chưa xem'],
+              ['uncertain', 'Đang phân vân'],
+            ].map(([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                aria-pressed={filter === id}
+                onClick={() => setFilter(id!)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {visible.length ? (
+            <div className="sheet-panel" data-photo-theme="dark">
+              <ul
+                className="contact-sheet sheet-grid"
+                aria-label="Ảnh trong album"
+                style={{ '--sheet-row-base': compact ? '130px' : '230px' } as CSSProperties}
+              >
+                {visible.slice(currentPage * 24, currentPage * 24 + 24).map((p) => {
+                  const s = selectedMap.get(p.id);
+                  const favorite = favorites.value.includes(p.id);
+                  const votes = detail.upgrade?.votes.find((v) => v.photo_id === p.id)?.count;
+                  return (
+                    <li
+                      key={p.id}
+                      className="contact-sheet__item sheet-frame"
+                      data-selected={!!s}
+                      style={{ '--ratio': ratioOf(p.width, p.height) } as CSSProperties}
+                    >
+                      <button
+                        type="button"
+                        className="contact-sheet__open"
+                        onClick={() => openPhoto(p)}
+                        aria-label={`Xem ${p.filename}`}
+                      >
+                        <PhotoFrame
+                          src={imageUrl(p)}
+                          alt=""
+                          width={p.width}
+                          height={p.height}
+                          color={p.dominant_color}
+                        >
+                          {marksOf(p).map((mark) => (
+                            <ChinagraphMark
+                              key={mark}
+                              kind={mark}
+                              draw={fresh?.id === p.id && fresh.kind === mark}
+                            />
+                          ))}
+                        </PhotoFrame>
+                      </button>
+                      <div className="sheet-caption">
+                        <label className="sheet-select">
+                          <input
+                            type="checkbox"
+                            checked={!!s}
+                            disabled={readOnly}
+                            onChange={(e) => setPhoto(p.id, e.target.checked)}
+                          />
+                          <span className="sheet-filename">{p.filename}</span>
+                        </label>
+                        <button
+                          type="button"
+                          className="sheet-favorite"
+                          aria-label={`${favorite ? 'Bỏ yêu thích' : 'Yêu thích'} ${p.filename}`}
+                          aria-pressed={favorite}
+                          disabled={favoriteLocked}
+                          onClick={() => toggleFavorite(p.id)}
+                        >
+                          {favorite ? 'Đã thích' : 'Thích'}
+                        </button>
+                        {s || votes ? (
+                          <p className="sheet-meta">
+                            {s ? (
+                              <button
+                                type="button"
+                                className="sheet-note"
+                                onClick={() => openPhoto(p)}
+                              >
+                                {s.note ? 'Xem / sửa ghi chú' : 'Thêm ghi chú'}
+                              </button>
+                            ) : null}
+                            {votes ? <span>{votes} bình chọn</span> : null}
+                          </p>
+                        ) : null}
+                        {admin ? (
+                          <div className="sheet-admin">
+                            <small>
+                              {p.kind === 'solo' ? 'Solo' : 'Couple'},{' '}
+                              {p.group_name || 'Nhóm chung'},{' '}
+                              {progress.some((x) => x.photo_id === p.id && x.seen)
+                                ? 'khách đã xem'
+                                : 'khách chưa xem'}
+                            </small>
+                            {!b.selection_locked ? (
+                              <details>
+                                <summary>Quản lý ảnh</summary>
+                                <Form
+                                  label="Lưu ảnh"
+                                  onSave={async (f) => {
+                                    await autosave.flush();
+                                    await command('photo_update', {
+                                      id: p.id,
+                                      kind: value(f, 'kind'),
+                                      sort_order: number(f, 'order'),
+                                    });
+                                  }}
+                                >
+                                  <Field label="Thứ tự">
+                                    <input
+                                      name="order"
+                                      type="number"
+                                      min="0"
+                                      max="100000"
+                                      defaultValue={p.sort_order}
+                                    />
+                                  </Field>
+                                  <Field label="Loại ảnh">
+                                    <select name="kind" defaultValue={p.kind}>
+                                      <option value="solo">Solo</option>
+                                      <option value="couple">Couple</option>
+                                    </select>
+                                  </Field>
+                                </Form>
+                                {detail.proofs.some((proof) => proof.photo_id === p.id) ? (
+                                  <p className="p-muted">
+                                    Giữ frame gốc để đối chiếu các bản duyệt đã có.
+                                  </p>
+                                ) : (
+                                  <ActionButton
+                                    danger
+                                    onClick={async () => {
+                                      await autosave.flush();
+                                      await command('photo_remove', { id: p.id });
+                                    }}
+                                  >
+                                    Gỡ khỏi album
+                                  </ActionButton>
+                                )}
+                              </details>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : (
+            <Empty
+              title={photos.length ? 'Không có ảnh trong bộ lọc này.' : 'Album đang được chuẩn bị.'}
+            >
+              Melody sẽ thông báo khi preview sẵn sàng.
+            </Empty>
+          )}
+          {visible.length > 24 ? (
+            <div className="p-pagination">
+              <button
+                type="button"
+                className="ui-button"
+                disabled={!currentPage}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                Trang trước
+              </button>
+              <span>
+                {currentPage + 1}/{Math.ceil(visible.length / 24)} · {visible.length} ảnh
+              </span>
+              <button
+                type="button"
+                className="ui-button"
+                disabled={(currentPage + 1) * 24 >= visible.length}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Trang sau
+              </button>
+            </div>
+          ) : null}
+          <div className="p-selection-dock">
+            <div className="p-dock-summary">
+              {summary()}
+              <small role="status">{b.selection_locked ? 'Đã chốt' : autosave.state}</small>
+            </div>
+            <div className="p-actions">
+              <button className="ui-button ui-button--quiet" onClick={() => setCompact(!compact)}>
+                {compact ? 'Ảnh lớn' : 'Lưới gọn'}
+              </button>
+              <button
+                className="ui-button ui-button--quiet"
+                disabled={compare.length !== 2}
+                onClick={() => setComparing(true)}
+              >
+                So sánh {compare.length}/2
+              </button>
+              {editable ? (
+                <>
+                  <ActionButton onClick={() => save()}>Lưu nháp lựa chọn</ActionButton>
+                  <button
+                    className="ui-button"
+                    aria-label="Xem lại & chốt ảnh"
+                    disabled={!selected.length || readOnly}
+                    onClick={() => setReview(true)}
+                  >
+                    <span className="p-dock-label-long">Xem lại & chốt ảnh</span>
+                    <span className="p-dock-label-short">Xem & chốt</span>
+                  </button>
+                </>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      )}
       <dialog
         ref={dialog}
         className="p-lightbox"
-        aria-label="Xem ảnh của booking"
+        aria-label="Xem lại và so sánh ảnh"
         onClose={close}
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
-        }}
-        onKeyDown={(e) => {
-          if (
-            !focus ||
-            (e.target !== e.currentTarget &&
-              ['INPUT', 'TEXTAREA', 'BUTTON'].includes((e.target as HTMLElement).tagName))
-          )
-            return;
-          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            const i = visible.findIndex((p) => p.id === focus.id);
-            setFocus(
-              visible[(i + (e.key === 'ArrowRight' ? 1 : visible.length - 1)) % visible.length]!,
-            );
-          }
         }}
       >
         <button type="button" className="ui-button p-dialog-close" onClick={close}>
@@ -875,21 +913,39 @@ export default function PhotoPicker({
             </div>
           </section>
         ) : null}
-        {focus ? (
-          <>
-            <img src={imageUrl(focus)} alt={focus.filename} />
-            <p>{focus.filename}</p>
-            {editable ? (
-              <label className="p-compare-select">
-                <input
-                  type="checkbox"
-                  checked={selectedMap.has(focus.id)}
-                  disabled={readOnly}
-                  onChange={(e) => setPhoto(focus.id, e.target.checked)}
-                />{' '}
-                Chọn frame này
-              </label>
-            ) : null}
+      </dialog>
+      {focus ? (
+        <Loupe
+          title={b.concept || 'Album của bạn'}
+          photos={loupeList.map((p) => ({
+            id: p.id,
+            src: imageUrl(p),
+            alt: p.filename,
+            width: p.width,
+            height: p.height,
+            color: p.dominant_color,
+            filename: p.filename,
+            exif: p.exif,
+            takenAt: p.taken_at,
+            marks: marksOf(p),
+          }))}
+          index={Math.max(
+            0,
+            loupeList.findIndex((p) => p.id === focus.id),
+          )}
+          onIndexChange={(i) => openPhoto(loupeList[i]!)}
+          onClose={() => setFocus(null)}
+          actions={loupeActions}
+          onToggleMark={(photo, kind) => {
+            if (kind === 'favorite') toggleFavorite(photo.id);
+            else if (kind === 'pick') setPhoto(photo.id, !selectedMap.has(photo.id));
+            else if (kind === 'uncertain') {
+              const p = photoMap.get(photo.id);
+              if (p) void markPhoto(p, !isUncertain(p.id));
+            }
+          }}
+        >
+          <div className="loupe__extra">
             {selectedMap.has(focus.id) ? (
               <Field label="Ghi chú frame">
                 <textarea
@@ -906,30 +962,35 @@ export default function PhotoPicker({
                   }
                 />
               </Field>
+            ) : editable ? (
+              <p className="loupe__hint">Chọn retouch để thêm ghi chú cho hậu kỳ.</p>
             ) : null}
-            <div className="p-actions">
-              <button
-                className="ui-button ui-button--quiet"
-                onClick={() => {
-                  const i = visible.findIndex((p) => p.id === focus.id);
-                  setFocus(visible[(i - 1 + visible.length) % visible.length]!);
-                }}
+            <button
+              type="button"
+              className="loupe__button"
+              aria-pressed={compare.includes(focus.id)}
+              disabled={!compare.includes(focus.id) && compare.length === 2}
+              onClick={() =>
+                setCompare((a) =>
+                  a.includes(focus.id) ? a.filter((id) => id !== focus.id) : [...a, focus.id],
+                )
+              }
+            >
+              {compare.includes(focus.id) ? 'Bỏ so sánh' : `So sánh ảnh (${compare.length}/2)`}
+            </button>
+            {admin && focus.original_path ? (
+              <a
+                className="loupe__link"
+                href={`/api/admin/originals/open?booking=${b.id}&target=photo&id=${focus.id}`}
+                target="_blank"
+                rel="noopener"
               >
-                Ảnh trước
-              </button>
-              <button
-                className="ui-button ui-button--quiet"
-                onClick={() => {
-                  const i = visible.findIndex((p) => p.id === focus.id);
-                  setFocus(visible[(i + 1) % visible.length]!);
-                }}
-              >
-                Ảnh tiếp
-              </button>
-            </div>
-          </>
-        ) : null}
-      </dialog>
+                Mở bản gốc trên Google Drive
+              </a>
+            ) : null}
+          </div>
+        </Loupe>
+      ) : null}
     </div>
   );
 }

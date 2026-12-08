@@ -1,0 +1,314 @@
+/* Process: workflow, delivery, protocol and checklist. Loaded in order from ../site.css. */
+.delivery-strip {
+  justify-content: space-between;
+  align-items: center;
+  display: flex;
+}
+.delivery-strip .eyebrow {
+  margin: 0;
+}
+.delivery-strip p {
+  color: var(--muted);
+}
+.delivery-strip strong {
+  color: var(--white);
+  margin-top: 4px;
+  font-weight: 500;
+  display: block;
+}
+.protocol-layout {
+  grid-template-columns: 0.85fr 1.15fr;
+  display: grid;
+}
+.essentials {
+  border: 1px solid #414141;
+  padding: 26px 30px;
+}
+.essentials h3 {
+  letter-spacing: -0.035em;
+}
+.essentials ol {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.essentials li {
+  border-top: 1px solid #393939;
+  gap: 14px;
+  padding: 9px 0;
+  font-size: 11px;
+  display: flex;
+}
+.essentials li > span {
+  color: var(--blue);
+  flex-shrink: 0;
+  padding-top: 2px;
+  font-size: 9px;
+}
+@media (min-width: 960px) and (max-height: 800px) {
+  .essentials {
+    padding: 20px 24px;
+  }
+}
+@media (max-width: 959px) {
+  .essentials {
+    padding: 22px;
+  }
+}
+@media (max-width: 700px) {
+  .delivery-strip {
+    display: grid;
+  }
+  .delivery-strip .eyebrow {
+    font-size: 9px;
+  }
+  .essentials {
+    padding: 22px;
+  }
+  .essentials li {
+    font-size: 11px;
+  }
+}
+.protocol {
+  --glow: #64646430;
+}
+.essentials {
+  border: 1px solid #474747;
+}
+.eyebrow,
+.technical-copy {
+  letter-spacing: 0.12em;
+  font-size: 10px;
+}
+.section-header .eyebrow {
+  font-size: 10px;
+}
+.hero-copy > .eyebrow {
+  letter-spacing: 0.08em;
+  margin-bottom: 22px;
+  font-size: 10px;
+}
+.hero-starting-price > a > span:first-child {
+  font-size: 10px;
+}
+.scroll-cue {
+  font-size: 9px;
+}
+.package-row .package-meta {
+  font-size: 10px;
+}
+.essentials {
+  border-color: var(--line);
+  padding: 28px;
+}
+.essentials > .eyebrow {
+  font-size: 9px;
+}
+.essentials h3 {
+  font-weight: 400;
+}
+.essentials li {
+  border-color: var(--line);
+  padding: 13px 0;
+  font-size: 12px;
+  line-height: 1.85;
+}
+.essentials li p {
+  color: var(--muted);
+}
+.essentials li > span {
+  color: #b6b6b6;
+  font-size: 10px;
+}
+.essentials-link {
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+.accordion-item summary .technical-copy {
+  font-size: 10px;
+}
+.delivery-strip {
+  background: #222222;
+  border: 1px solid #424242;
+  flex-wrap: wrap;
+}
+.delivery-strip p {
+  font-size: 13px;
+}
+.delivery-strip strong {
+  font-size: 15px;
+}
+.delivery-strip small {
+  font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .essentials {
+    padding: 24px;
+  }
+}
+@media (max-width: 1023px) {
+  .hero-copy > .eyebrow {
+    font-size: 9px;
+  }
+  .essentials ol {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+    display: grid;
+  }
+}
+@media (max-width: 700px) {
+  .essentials {
+    padding: 24px;
+  }
+  .essentials ol {
+    grid-template-columns: 1fr;
+  }
+  .essentials li {
+    font-size: 13px;
+  }
+  .delivery-strip {
+    align-items: start;
+  }
+}
+.price-panel-header .eyebrow {
+  margin-bottom: 8px;
+  font-size: 9px;
+}
+.protocol-layout,
+.faq-layout {
+  align-items: stretch;
+  gap: clamp(28px, 4vw, 64px);
+}
+.essentials {
+  border-color: #90909040;
+  padding: 22px;
+}
+.essentials h3 {
+  font-size: 22px;
+  line-height: 1.4;
+}
+.essentials ol {
+  margin-top: 14px;
+}
+.essentials li {
+  padding-block: 8px;
+  font-size: 11px;
+  line-height: 1.75;
+}
+.essentials-link {
+  padding-top: 13px;
+  font-size: 11px;
+}
+.delivery-strip {
+  gap: 18px;
+  padding: 18px 22px;
+}
+@media (max-width: 1023px) and (min-width: 701px) {
+  .essentials ol {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .essentials-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .section-header .eyebrow {
+    margin-bottom: 8px;
+    font-size: 9px;
+  }
+  .package-row .package-meta {
+    font-size: 9px;
+  }
+  .protocol-layout,
+  .faq-layout {
+    gap: 20px;
+  }
+  .essentials {
+    padding: 0;
+  }
+  .essentials-details[open] {
+    padding: 0 18px 18px;
+  }
+  .essentials ol {
+    display: block;
+  }
+  .essentials li {
+    font-size: 12px;
+  }
+  .delivery-strip {
+    gap: 12px;
+    padding: 16px;
+  }
+  .delivery-strip p,
+  .delivery-strip .text-link {
+    font-size: 12px;
+  }
+}
+.essentials .policy-highlights strong {
+  font-size: 22px;
+}
+.essentials .policy-highlights .technical-copy {
+  font-size: 8px;
+}
+.essentials .policy-highlights a > span:last-child {
+  display: none;
+}
+.checklist-notes > summary {
+  min-height: 48px;
+  color: var(--blue);
+  cursor: pointer;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  list-style: none;
+  display: flex;
+}
+.checklist-notes > summary::-webkit-details-marker {
+  display: none;
+}
+.checklist-notes[open] > summary > span {
+  transform: rotate(45deg);
+}
+@media (max-width: 700px) {
+  .hero-copy > .hero-kicker {
+    letter-spacing: 0.045em;
+    font-size: 8px;
+  }
+  .delivery-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .delivery-strip > .eyebrow,
+  .delivery-strip > .text-link {
+    grid-column: 1/-1;
+  }
+  .delivery-strip p {
+    line-height: 1.5;
+  }
+  .delivery-strip strong {
+    font-size: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .price-panel-header .eyebrow {
+    letter-spacing: 0.06em;
+  }
+}
+@media (max-width: 700px) and (max-height: 800px) {
+  .price-panel-header .eyebrow {
+    margin-bottom: 4px;
+    font-size: 8px;
+  }
+  .protocol-layout,
+  .faq-layout {
+    gap: 14px;
+  }
+}
+@media (max-width: 1023px) and (min-width: 701px) {
+  .essentials {
+    padding: 0;
+  }
+  .essentials-details[open] {
+    padding: 0 18px 18px;
+  }
+}

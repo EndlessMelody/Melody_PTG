@@ -1,5 +1,6 @@
 import { env, AppError } from './config';
 import type { PromotionContent, Mode } from '../portal/types';
+import type { DriveImageMetadata } from '../exposure';
 
 export interface DriveFile {
   id: string;
@@ -8,6 +9,8 @@ export interface DriveFile {
   modifiedTime?: string;
   size?: string;
   resourceKey?: string;
+  /** Pixel size as stored; `rotation` counts quarter turns clockwise. */
+  imageMediaMetadata?: { width?: number; height?: number; rotation?: number } & DriveImageMetadata;
 }
 export interface DrivePhoto {
   id: string;
@@ -19,6 +22,9 @@ export interface DrivePhoto {
   credit: string;
   modes: string[];
   moods: string[];
+  /** Displayed size, after rotation; absent when Drive has not measured the file. */
+  width?: number;
+  height?: number;
 }
 export interface DriveSnapshot {
   folders: Record<string, string>;
@@ -73,7 +79,8 @@ export class DriveEngine {
         {
           q: `'${parent}' in parents and trashed = false`,
           pageSize: '1000',
-          fields: 'nextPageToken,files(id,name,mimeType,modifiedTime,size,resourceKey)',
+          fields:
+            'nextPageToken,files(id,name,mimeType,modifiedTime,size,resourceKey,imageMediaMetadata(width,height,rotation,cameraModel,exposureTime,aperture,focalLength,isoSpeed,lens))',
           ...(pageToken ? { pageToken } : {}),
         },
         { id: parent, key: this.resourceKeys.get(parent) },
@@ -181,6 +188,11 @@ export function driveSnapshot(force = false) {
   return promise;
 }
 export const drivePhotoUrl = (id: string) => `/api/public/drive/media/${id}.webp`;
+function driveSize(file: DriveFile) {
+  const { width, height, rotation = 0 } = file.imageMediaMetadata || {};
+  if (!width || !height) return {};
+  return rotation % 2 ? { width: height, height: width } : { width, height };
+}
 export function drivePhotos(snapshot: DriveSnapshot, content?: PromotionContent): DrivePhoto[] {
   return snapshot.sample.map((file) => {
     const detail = content?.drivePhotoDetails?.[file.id];
@@ -200,6 +212,7 @@ export function drivePhotos(snapshot: DriveSnapshot, content?: PromotionContent)
       category: file.mode === 'fes' ? 'FES' : file.mode === 'studio' ? 'Studio' : 'Outdoor',
       modes: [file.mode],
       moods: [],
+      ...driveSize(file),
     };
   });
 }

@@ -1,62 +1,53 @@
 ---
 import type { PortfolioProject } from '../lib/portal/types';
+import { photoAttrs } from '../lib/photo-size';
 interface Props {
   projects: PortfolioProject[];
 }
 const { projects } = Astro.props;
+const meta = Astro.locals.content?.photoMeta;
 ---
 
-<div class="concept-spotlight" data-concept-spotlight>
-  <div class="spotlight-panels">
-    {
-      projects.map((project, index) => (
-        <div class="spotlight-panel" data-spotlight-panel={project.id} hidden={index !== 0}>
+<div class="ex-spotlight" data-concept-spotlight>
+  {
+    projects.map((project, index) => (
+      <figure class="ex-spotlight__panel" data-spotlight-panel={project.id} hidden={index !== 0}>
+        <a
+          class="ex-frame"
+          href={`/work/${project.slug}/`}
+          aria-label={`Xem bộ ảnh ${project.title}`}
+        >
+          <img
+            {...photoAttrs(
+              meta,
+              project.cover,
+              { width: 1000, height: 1250 },
+              '(max-width: 760px) 92vw, 55vw',
+            )}
+            alt={project.title}
+            data-stage-photo
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'auto'}
+          />
+        </a>
+        <figcaption class="ex-caption">
+          <strong>{project.title}</strong>
+          <span>{[project.category, project.mood].filter(Boolean).join(', ')}</span>
+          <a href={`/work/${project.slug}/`}>Xem bộ ảnh</a>
           <a
-            class="spotlight-image"
-            href={`/work/${project.slug}/`}
-            aria-label={`Khám phá ${project.title}`}
+            class="spotlight-book"
+            href={`/?concept=${encodeURIComponent(project.title)}&mode=${project.recommended}#contact`}
+            data-booking-project={project.id}
           >
-            <img
-              src={project.cover}
-              alt={project.title}
-              width="1000"
-              height="1250"
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchpriority={index === 0 ? 'high' : 'auto'}
-              style={`object-position:${project.focal.x}% ${project.focal.y}%`}
-            />
-            <span class="spotlight-index technical-copy">
-              MELODY / {String(index + 1).padStart(2, '0')}
-            </span>
-            <span class="spotlight-image-caption">
-              <>
-                <span class="eyebrow">
-                  {project.category}
-                  {project.mood && ` / ${project.mood}`}
-                </span>
-                <strong>{project.title}</strong>
-              </>
-            </span>
+            Chụp theo mood này
           </a>
-          <div class="spotlight-actions">
-            <>
-              <a href={`/work/${project.slug}/`}>Khám phá bộ ảnh ↗</a>
-              <a
-                class="spotlight-book"
-                href={`/?concept=${encodeURIComponent(project.title)}&mode=${project.recommended}#contact`}
-                data-booking-project={project.id}
-              >
-                Mình muốn chụp mood này ↗
-              </a>
-            </>
-          </div>
-        </div>
-      ))
-    }
-  </div>
+        </figcaption>
+      </figure>
+    ))
+  }
   {
     projects.length > 1 && (
-      <nav class="spotlight-thumbnails" aria-label="Chọn concept nổi bật">
+      <nav class="ex-strip" aria-label="Chọn bộ ảnh nổi bật">
         {projects.map((p, index) => (
           <a
             href={`/work/${p.slug}/`}
@@ -64,8 +55,11 @@ const { projects } = Astro.props;
             aria-label={`Xem concept ${p.title}`}
             aria-current={index === 0 ? 'true' : undefined}
           >
-            <img src={p.cover} alt="" width="120" height="150" loading="lazy" />
-            <span>{String(index + 1).padStart(2, '0')}</span>
+            <img
+              {...photoAttrs(meta, p.cover, { width: 120, height: 150 }, '120px')}
+              alt=""
+              loading="lazy"
+            />
           </a>
         ))}
       </nav>

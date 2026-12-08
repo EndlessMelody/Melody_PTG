@@ -32,9 +32,13 @@ function render() {
   const card = selection.cards[selection.position];
   const source = card?.querySelector<HTMLImageElement>('img');
   if (!card || !source) return;
+  // CMS photos carry a srcset, so currentSrc may be a small copy: open the full-size file.
+  const full = source.getAttribute('src');
   image.src = card.dataset.moodboardUrl?.startsWith('/api/public/drive/')
     ? card.dataset.moodboardUrl
-    : source.currentSrc || source.src;
+    : full?.startsWith('/api/public/')
+      ? full
+      : source.currentSrc || source.src;
   image.alt = source.alt;
   caption.textContent = card.dataset.galleryCaption ?? '';
   pagination.textContent = `${selection.position + 1} / ${selection.cards.length}`;

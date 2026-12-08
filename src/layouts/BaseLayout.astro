@@ -8,6 +8,9 @@ import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import '../styles/site.css';
 import '../styles/components.css';
 import '../styles/promotion.css';
@@ -16,8 +19,8 @@ import '../styles/editorial.css';
 import '../styles/experience.css';
 import '../styles/interactions.css';
 import '../styles/lobby.css';
+import '../styles/exhibition.css';
 import BookingDrawer from '../components/BookingDrawer.astro';
-import Atmosphere from '../components/Atmosphere.astro';
 import PageHead from '../components/PageHead.astro';
 
 type Props = {
@@ -37,7 +40,6 @@ const bookingEnabled =
 <html lang={language} data-area="promotion">
   <head><PageHead title={title} description={description} /></head>
   <body class:list={{ 'editorial-surface': editorial }}>
-    <Atmosphere />
     <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <p class="content-protection-status" role="status" aria-live="polite"></p>
@@ -62,13 +64,13 @@ const bookingEnabled =
       import '../scripts/rules-guide';
       import '../scripts/booking-brief';
       import '../scripts/booking-drawer';
-      import '../scripts/background';
       import '../scripts/chapter-controls';
       import '../scripts/checklist';
       import '../scripts/promotion-preview';
       import '../scripts/public-experience';
       import '../scripts/interactions';
       import '../scripts/language';
+      import '../scripts/stage';
     </script>
   </body>
 </html>

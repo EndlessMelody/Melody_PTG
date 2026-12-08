@@ -35,12 +35,9 @@
 }
 .hero-scene.has-spotlight .scene-photo {
   height: auto;
-  aspect-ratio: auto;
-  overflow: visible;
   border: 0;
   background: transparent;
   box-shadow: none;
-  padding: 0;
 }
 .hero-scene.has-spotlight .scene-photo::after {
   display: none;
@@ -51,7 +48,6 @@
 }
 .concept-spotlight {
   position: relative;
-  min-width: 0;
 }
 .hero-scene.has-spotlight {
   height: auto;
@@ -67,13 +63,13 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 12px;
-  background: #171c29;
+  background: #1c1c1c;
 }
 .spotlight-image::after {
   content: '';
   position: absolute;
   inset: 35% 0 0;
-  background: linear-gradient(transparent, #070c19e8);
+  background: linear-gradient(transparent, #0c0c0ce8);
   pointer-events: none;
 }
 .spotlight-image img {
@@ -90,7 +86,7 @@
   padding: 6px 10px;
   border: 1px solid color-mix(in srgb, var(--mel-white) 25.1%, transparent);
   border-radius: 999px;
-  background: #09102080;
+  background: #10101080;
   color: var(--color-text-strong);
   font-size: 9px;
 }
@@ -104,7 +100,7 @@
 }
 .spotlight-image-caption .eyebrow {
   display: block;
-  color: #e0e4fa;
+  color: #e5e5e5;
   margin-bottom: 12px;
 }
 .spotlight-image-caption strong {
@@ -130,8 +126,8 @@
 }
 .spotlight-actions .spotlight-book {
   padding: 8px 12px;
-  color: #d5ddff;
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
+  color: #dedede;
+  border: 1px solid color-mix(in srgb, var(--color-text) 25.1%, transparent);
   border-radius: 999px;
 }
 .spotlight-thumbnails {
@@ -145,7 +141,7 @@
   width: 60px;
   height: 72px;
   padding: 3px;
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
   border-radius: 7px;
   opacity: 0.6;
   transition:
@@ -170,7 +166,7 @@
   color: var(--mel-white);
   font-size: 8px;
   padding: 1px 3px;
-  background: #0d1019b0;
+  background: #101010b0;
 }
 .project-image-pair {
   position: relative;
@@ -196,7 +192,7 @@
   top: 16px;
   left: 16px;
   color: var(--color-text-strong);
-  background: #101524d9;
+  background: #151515d9;
   border: 1px solid color-mix(in srgb, var(--mel-white) 18.82%, transparent);
   border-radius: 999px;
   padding: 7px 11px;
@@ -208,9 +204,9 @@
 }
 .moodboard-pick[aria-pressed='true'],
 [data-lightbox-moodboard][aria-pressed='true'] {
-  border-color: #b9c8fb;
-  background: #2d3552;
-  color: #eff3ff;
+  border-color: #c8c8c8;
+  background: #353535;
+  color: #f3f3f3;
 }
 @media (hover: hover) and (pointer: fine) {
   .project-cover > a:hover .project-second-image {
@@ -253,7 +249,6 @@
   animation: experience-enter 180ms ease both;
 }
 .photo-lightbox {
-  display: flex;
   flex-direction: column;
 }
 .photo-lightbox:not([open]) {
@@ -266,7 +261,6 @@
   touch-action: pan-y pinch-zoom;
 }
 .lightbox-filmstrip {
-  display: flex;
   flex: 0 0 auto;
   justify-content: safe center;
   gap: 8px;
@@ -278,7 +272,7 @@
   height: 68px;
   padding: 3px;
   background: transparent;
-  border: 1px solid #7b84a366;
+  border: 1px solid #84848466;
   border-radius: 6px;
   cursor: pointer;
   opacity: 0.55;
@@ -286,7 +280,7 @@
 .lightbox-filmstrip button[aria-current],
 .lightbox-filmstrip button:hover {
   opacity: 1;
-  border-color: #d5dfff;
+  border-color: #dfdfdf;
 }
 .lightbox-filmstrip img {
   display: block;
@@ -297,7 +291,7 @@
 }
 .lightbox-info {
   flex: 0 0 auto;
-  border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
   color: var(--color-text-soft);
   font-size: 12px;
 }
@@ -330,24 +324,24 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  color: #d5ddff;
+  color: #dedede;
   font-size: 12px;
 }
 .moodboard-trigger {
   gap: 14px;
-  background: #171d2bed;
-  border-color: #8f9ac255;
+  background: #1d1d1ded;
+  border-color: #9b9b9b55;
   box-shadow: 0 12px 36px color-mix(in srgb, var(--mel-black) 46.67%, transparent);
 }
 .moodboard-trigger-copy {
   display: grid;
   text-align: left;
   gap: 3px;
-  color: #edf0ff !important;
+  color: #f0f0f0 !important;
 }
 .moodboard-trigger-copy small {
   font-size: 10px;
-  color: #b7bed8;
+  color: #bebebe;
 }
 .moodboard-thumbnail-stack {
   display: flex;
@@ -358,7 +352,7 @@
   height: 42px;
   border-radius: 4px;
   object-fit: cover;
-  border: 2px solid #171d2b;
+  border: 2px solid #1d1d1d;
   margin-right: -10px;
   transform: rotate(-5deg);
 }
@@ -381,8 +375,8 @@
   inset: 16px 16px 16px auto;
   margin: 0;
   padding: 28px;
-  background: #121825fa;
-  border-color: #8f9ac255;
+  background: #181818fa;
+  border-color: #9b9b9b55;
 }
 .moodboard-dialog[open] {
   animation: experience-enter 220ms ease both;
@@ -402,11 +396,11 @@
   min-height: 36px;
   padding: 5px 10px;
   background: transparent;
-  border-color: #8f9ac255;
+  border-color: #9b9b9b55;
 }
 .moodboard-note-tags button[aria-pressed='true'] {
-  background: #303b5d !important;
-  border-color: #becbff;
+  background: #3b3b3b !important;
+  border-color: #cccccc;
 }
 .moodboard-order-actions {
   display: flex;
@@ -421,7 +415,6 @@
 .moodboard-dialog .button--primary {
   display: flex;
   justify-content: center;
-  white-space: normal;
   text-align: center;
 }
 .package-chooser {
@@ -430,8 +423,8 @@
   gap: 40px;
   padding: 36px;
   margin-bottom: 40px;
-  background: linear-gradient(110deg, #202b4080, #121927e0);
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
+  background: linear-gradient(110deg, #2a2a2a80, #191919e0);
+  border: 1px solid color-mix(in srgb, var(--color-text) 25.1%, transparent);
   border-radius: 16px;
 }
 .chooser-intro h3 {
@@ -444,7 +437,7 @@
 .chooser-intro > p:last-child,
 .chooser-result p {
   font-size: 13px;
-  color: #c0c8dc;
+  color: #c8c8c8;
   line-height: 1.8;
 }
 .chooser-controls {
@@ -461,12 +454,7 @@
 .chooser-controls legend {
   margin-bottom: 12px;
   font-size: 12px;
-  color: #c0c8dc;
-}
-.chooser-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  color: #c8c8c8;
 }
 .chooser-options label {
   position: relative;
@@ -476,26 +464,22 @@
   position: absolute;
   opacity: 0;
   inset: 0;
-  width: 100%;
-  height: 100%;
   margin: 0;
   cursor: pointer;
 }
 .chooser-options span {
   display: block;
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 25.1%, transparent);
   border-radius: 999px;
   padding: 11px 15px;
   font-size: 12px;
   min-height: 44px;
 }
 .chooser-options input:checked + span {
-  background: var(--color-accent);
-  color: #101524;
-  border-color: var(--color-accent);
+  color: #151515;
 }
 .chooser-options input:focus-visible + span {
-  outline: 3px solid #d4e0ff;
+  outline: 3px solid #e0e0e0;
   outline-offset: 4px;
 }
 .chooser-result > strong {
@@ -508,7 +492,7 @@
 .chooser-result small {
   display: block;
   font-size: 11px;
-  color: #adb8d1;
+  color: #b7b7b7;
   line-height: 1.8;
   margin-top: 12px;
 }
@@ -532,16 +516,16 @@
   margin: 0;
   padding: 32px;
   overflow: auto;
-  border: 1px solid #8f9ac266;
+  border: 1px solid #9b9b9b66;
   border-radius: 20px;
-  background: #121825;
+  background: #181818;
   color: var(--color-text-strong);
 }
 .booking-drawer[open] {
   animation: experience-enter 220ms ease both;
 }
 .booking-drawer::backdrop {
-  background: #060b17b8;
+  background: #0b0b0bb8;
   backdrop-filter: blur(8px);
 }
 .booking-drawer-heading {
@@ -563,18 +547,16 @@
   min-height: 44px;
   flex: 0 0 auto;
   padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 25.1%, transparent);
   border-radius: 999px;
   background: transparent;
-  color: #d4dcf4;
+  color: #dcdcdc;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 .booking-drawer-context {
-  padding: 18px 0;
-  margin: 20px 0;
-  border-block: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
   font-size: 12px;
   line-height: 1.8;
   color: var(--color-accent);
@@ -595,18 +577,17 @@
 .booking-drawer select,
 .booking-drawer textarea {
   width: 100%;
-  min-width: 0;
 }
 .booking-drawer-help {
-  border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
   padding-top: 20px;
   margin-top: 24px;
   font-size: 12px;
-  color: #adb8d1;
+  color: #b7b7b7;
   line-height: 1.9;
 }
 .booking-drawer-help a {
-  color: #d7e0ff;
+  color: #e0e0e0;
 }
 .retouch-story {
   display: grid;
@@ -623,7 +604,7 @@
 }
 .retouch-story-copy h2 em {
   font-style: normal;
-  color: #bfc6ef;
+  color: #c7c7c7;
 }
 .retouch-story-copy > p {
   color: var(--color-text-soft);
@@ -633,7 +614,7 @@
 }
 .retouch-quote {
   padding-left: 24px;
-  border-left: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 37.65%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--color-text) 37.65%, transparent);
   margin: 32px 0;
 }
 .retouch-quote blockquote {
@@ -642,11 +623,11 @@
 }
 .retouch-quote figcaption {
   font-size: 11px;
-  color: #adb8d1;
+  color: #b7b7b7;
   margin-top: 16px;
 }
 .equipment-setups {
-  border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
 }
 .equipment-setup {
   display: grid;
@@ -673,17 +654,22 @@
   border: 1px solid color-mix(in srgb, var(--mel-white) 50.2%, transparent);
   border-radius: 50%;
   color: var(--mel-white);
-  background: #111b32dd;
+  background: #1b1b1bdd;
   cursor: pointer;
   transform: translate(-50%, -50%);
   font: inherit;
   font-size: 13px;
-  box-shadow: 0 0 0 5px #08101b30;
+  box-shadow: 0 0 0 5px #0f0f0f30;
+}
+/* Keep the centring translate while pressed; the shared press scale would replace it and
+   move the button out from under the pointer, so the click would land on the photo. */
+body:not(.portal-body) .equipment-setup .setup-hotspot:active {
+  transform: translate(-50%, -50%) scale(0.97);
 }
 .setup-hotspot[aria-expanded='true'] {
-  background: #d3ddff;
-  border-color: #d3ddff;
-  color: #111b32;
+  background: #dddddd;
+  border-color: #dddddd;
+  color: #1b1b1b;
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 18.82%, transparent);
 }
 .setup-description h3 {
@@ -703,7 +689,7 @@
 }
 .setup-device-details > div {
   padding-top: 24px;
-  border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
 }
 .setup-device-details h4 {
   font-size: 18px;
@@ -720,7 +706,7 @@
   margin-top: 32px;
 }
 .setup-results > span {
-  color: #adb8d1;
+  color: #b7b7b7;
   font-size: 9px;
 }
 .setup-results a {
@@ -834,7 +820,7 @@ html[data-motion='reduced']::view-transition-new(*) {
     grid-column: auto;
   }
   .chooser-result {
-    border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
     padding-top: 24px;
   }
   .booking-drawer-heading h2 {

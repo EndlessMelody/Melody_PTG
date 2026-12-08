@@ -79,6 +79,28 @@ describe('Drive gallery boundary', () => {
       ),
     ).toThrow();
   });
+  it('passes on Drive image sizes, swapping sides for quarter-turned files', () => {
+    const at = (id: string, meta?: DriveFile['imageMediaMetadata']) => ({
+      ...image(id, `${id}.jpg`),
+      mode: 'studio' as const,
+      imageMediaMetadata: meta,
+    });
+    const photos = drivePhotos({
+      folders: {},
+      promotion: [],
+      checkedAt: 0,
+      sample: [
+        at('upright', { width: 4000, height: 6000 }),
+        at('turned', { width: 6000, height: 4000, rotation: 1 }),
+        at('unmeasured'),
+      ],
+    });
+    expect(photos.map((p) => [p.width, p.height])).toEqual([
+      [4000, 6000],
+      [4000, 6000],
+      [undefined, undefined],
+    ]);
+  });
   it('detects missing and duplicate folders instead of choosing arbitrary content', async () => {
     await expect(
       fixture([folder('duplicate_sample_123', 'Sample')]).engine.snapshot(),

@@ -64,6 +64,24 @@ Shared components for the client portal and Studio Desk. Browse them at `/dev/ui
 
   Keep `p-eyebrow`, `p-empty` and `p-filter` on the dashboard until the Studio rules that select them by name (for example `.studio-week p:not(.p-eyebrow)`) are rewritten.
 
+## Promotion lobby — Phase 1 (3 December 2026)
+
+Decisions: real photos come only from Studio uploads (layouts fall back gracefully when none are published, nothing is invented); the dark navy, lavender and Be Vietnam Pro identity stays; the on-site booking request and Facebook/Instagram messaging are equal calls to action.
+
+- **1A, no visual change:**
+  - Published content is memoised for 15 s (`content.ts`) and cleared by any `content_`/`campaign_` command. Public content pages send `Cache-Control: public, max-age=0, s-maxage=30, stale-while-revalidate=60`.
+  - React (moodboard panel, comparisons) loads lazily from `public-experience.ts` without blocking the other page scripts.
+  - The English dictionary moved to `src/lib/i18n-english.ts` and is embedded per page only on `/en/`, so `i18n.ts` stays small in the client bundle (public JS 310 → 47 KB).
+  - CSS cleanup: about 1,800 lines of declarations that never won the cascade were removed from the nine promotion stylesheets (`site.css` ~120 → ~76 KB source). Each removal was checked by swapping the served stylesheet and comparing every element's computed style (with `::before`/`::after`) on public and draft pages, in open/scrolled/menu/drawer/brief/price states, at eight viewports: 0 differences.
+  - `site.css` is now an ordered list of `@import`s of `src/styles/site/<section>.css` (base, header, hero, pricing, work, about, process, rules, faq, contact, booking, footer). **The import order is the cascade order**: about 100 rules sit in a later section file than their name suggests because they override a rule there. Before moving a rule to an earlier file, check that nothing in between sets the same property on the same element (logical properties such as `padding-block` count as their physical ones). Verified with the same computed-style comparison: 0 differences.
+  - `scripts/check-tokens.mjs` also scans `src/styles/site/`; the budget is down to 636.
+- **1B–1E** live in `src/styles/lobby.css`, loaded last (tokens only, no hex):
+  - Hero: campaign pill (replaces the separate promotion banner), two equal buttons (booking request, message on Facebook) and a row of text links; the brand logo is no longer repeated in the hero. On desktop the hero, photo and starting prices fit one screen, including 1280×720 and 1024×768.
+  - Portfolio: three-column photo grid with fixed row heights, the featured project spanning two columns, captions over the photo, and the projects/photos switch on the filter row.
+  - Booking: Facebook/Instagram links in the drawer header; the drawer fits short laptop screens. The package chooser offers "Nhắn qua Facebook" next to its continue button.
+  - Trust: `QuoteStrip.astro` shows up to two published client quotes beside the booking form (none when none are published). The scroll cue is hidden.
+- **Next:** consolidate the remaining one-off hex colours into tokens (this changes pixels, so compare screenshots).
+
 ## Interactive promotion components
 
 Owner-curated concept spotlight, editorial project covers with secondary images, full-screen filmstrip/swipe viewer, moodboard thumbnails/reordering/note tags, catalog-backed package chooser and a shared booking drawer extend the existing public journey. The drawer reuses the home form DOM; secondary pages render one form inside the drawer. Contact anchors remain normal links without JavaScript. Form values survive closing and reopening on the same document; the existing moodboard persists across public pages.
@@ -77,6 +95,22 @@ The home retouch story combines a real comparison with feedback from the same pr
 - Public navigation keeps six labels and routes Portfolio / Behind the lens to the new pages. A shared 64px island contains a 44px single-line inquiry button; compact navigation appears below 1440px. Photo pages reduce background intensity and use an editorial layout.
 - The existing draft, autosave, publication and history flow includes both pages, with authenticated responsive previews. New fields have schema defaults for older snapshots. No additional database migration is required.
 - Verification: `scripts/verify-promotion.mjs`, plus content compatibility / library tests in `src/lib/promotion.test.ts`. Synthetic media are isolated to local test data.
+
+## Anatomy of a Frame: the camera journey (5–6 December 2026)
+
+The home page as a seven-chapter scroll film through the camera: hero → 02 beyond the glass → 03 optical universe (the four offers) → 04 the art of light (real EXIF) → 05 sensor → 06 the roll → 07 the next frame. Plan, measurements and open decisions: `ANATOMY-OF-A-FRAME.md`; direction: `IMMERSIVE-DIRECTION.md`.
+
+- **Still behind `?stage=camera`** (and the stand-in camera) until the commissioned GLB arrives. Without the switch the home page is unchanged.
+- **One canvas, the DOM stays the page:** a single fixed WebGL canvas draws the camera and mirrors the chapter photos as planes. Every word, link, price and photo stays in the DOM, so links, keyboard order, translation and screen readers do not depend on WebGL. Native scroll is the clock (pure functions in `src/scripts/stage/timeline.ts`).
+- **Fallback is a design, not an error:** reduced motion, Save-Data, 2G (`effectiveType`), no WebGL 2 or a weak GPU give one-frame chapters with the same content (the stage code is never downloaded).
+- **Hardening (Phase F):**
+  - Stage arriving late on a slow network: the page is complete and usable before it; when the chapters grow to their stage length the reader stays in place (`stage/anchor.ts`).
+  - GPU context lost mid-journey: the stage cleans up (0 textures / 0 geometries), photos return to the DOM, and the reader lands at the top of the same chapter.
+  - Commissioned model: `scripts/check-camera-model.mjs` checks the delivered GLB; the journey is verified end to end on a GLB export of the stand-in (`?stageModel=`, dev only), including the rear-screen UVs.
+  - The chapter index (focus ring) reads no layout while scrolling (cached offsets + an IntersectionObserver clipped to its own box), so it costs nothing in the heaviest frames.
+- **Navigation:** `nav.ex-ring` lists the chapters as real links (keyboard, `aria-current`); it steps aside over photographs and outside the journey. AF brackets confirm focus only when a photo is sharp and at rest.
+- **Verification:** `pnpm test:chapters` (all chapters, fallback at 1440×900 / 1366×768 / Pixel 7, ring, AF, context loss, late mount, 2G, GLB journey), `pnpm test:camera`, `pnpm test:stage`. They need the local dev server and a GPU (ANGLE D3D11 on Windows); frame-time checks are p90 < 20 ms and can miss on a hot laptop after back-to-back runs.
+- **Owner checks before switching it on publicly:** a real mid-range Android and an iPhone (scroll feel, heat, battery over the whole journey, the bottom chapter bar under the browser toolbar); a screen reader pass of the ring and chapters; the delivered GLB through `check-camera-model.mjs` and the journey; open decisions 1 and 3 in `ANATOMY-OF-A-FRAME.md` §9.
 
 ## UI/UX v2 — 28 November 2026
 
@@ -135,7 +169,7 @@ Prices, deliverables, deposits, cancellation terms, revision limits, and deliver
 
 ## Working files
 
-- `src/styles/site.css`, `tokens.css`, `components.css`: consolidated layout and component styling.
+- `src/styles/site.css` (imports `site/<section>.css` in cascade order), `tokens.css`, `components.css`, `lobby.css`: layout and component styling.
 - `src/pages/index.astro`: information order; `src/components/sections/`: each chapter.
 - `src/content/rules.ts`: existing terms plus short topic summaries.
 - `src/components/BookingBrief.astro` and `src/scripts/booking-brief.ts`: message preparation.

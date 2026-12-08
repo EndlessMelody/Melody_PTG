@@ -23,10 +23,17 @@ const photos = usingDrive
     ? drivePhotos(drive, content)
     : []
   : [
-      ...samplePhotos(content).map((p) => ({ ...p, key: p.url })),
+      ...samplePhotos(content).map((p) => ({
+        ...p,
+        key: p.url,
+        width: undefined as number | undefined,
+        height: undefined as number | undefined,
+      })),
       ...portfolioPhotos.map((p) => ({
         ...p,
         url: p.image.src,
+        width: p.image.width,
+        height: p.image.height,
         key: `static:${p.file}`,
         modes: [p.category.toLowerCase()],
         moods: [] as string[],
@@ -46,12 +53,11 @@ const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).
       <aside class="promotion-preview">Đang xem bản nháp — nội dung này chưa công khai.</aside>
     )
   }
-  <main id="main" class="editorial-page sample-page">
+  <main id="main" class="editorial-page sample-page ex-archive" data-photo-theme="dark">
     <div id="top"></div>
     <header class="sample-heading">
-      <a class="text-link editorial-back" href="/">Melody / Visual Work ↗</a><p class="eyebrow">
-        The collection / Cosplay & Portrait
-      </p><h1>Mỗi nhân vật.<br /><em>Một câu chuyện riêng.</em></h1><p class="editorial-lead">
+      <a class="ex-archive__back" href="/">Về trang chủ Melody</a>
+      <h1>Mỗi nhân vật, một câu chuyện riêng.</h1><p class="editorial-lead">
         Tìm một ánh nhìn, một sắc màu hay bầu không khí bạn yêu thích. Mình sẽ cùng bạn phát triển
         nó thành câu chuyện của riêng bạn.
       </p>
@@ -117,6 +123,8 @@ const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).
                 <button
                   type="button"
                   class="sample-photo"
+                  style={p.width && p.height ? `--ratio:${p.width / p.height}` : undefined}
+                  data-ratio={p.width && p.height ? 'known' : undefined}
                   data-sample-item
                   data-sample-modes={JSON.stringify(p.modes)}
                   data-sample-moods={JSON.stringify(p.moods)}
@@ -133,15 +141,15 @@ const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).
                     srcset={usingDrive ? `${p.url}?size=thumb 640w, ${p.url} 2200w` : undefined}
                     sizes="(max-width: 700px) 90vw, 30vw"
                     alt={p.alt}
-                    width="880"
-                    height="1100"
+                    width={p.width || 880}
+                    height={p.height || 1100}
                     loading="lazy"
                   />
                   <span class="sample-photo-caption">
                     <strong>{p.title}</strong>
                     <span>
                       {p.category}
-                      {p.credit ? ` · ${p.credit}` : ''} ↗
+                      {p.credit ? `, ${p.credit}` : ''}
                     </span>
                   </span>
                 </button>
@@ -153,7 +161,7 @@ const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).
               <h2>Chưa có khung hình phù hợp.</h2>
               <p>Thử một loại buổi chụp hoặc cảm xúc khác nhé.</p>
               <button type="button" class="text-link" data-sample-reset>
-                Xem tất cả ↗
+                Xem tất cả
               </button>
             </>
           </div>
@@ -162,7 +170,6 @@ const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).
       ) : (
         <section class="sample-empty-state" aria-labelledby="empty-title">
           <>
-            <span class="eyebrow">The next stories are on their way</span>
             <h2 id="empty-title">
               {driveError
                 ? 'Thư viện ảnh tạm thời chưa tải được.'
@@ -178,7 +185,7 @@ const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).
               target="_blank"
               rel="noopener noreferrer"
             >
-              Xem ảnh trên Facebook ↗
+              Xem ảnh trên Facebook
             </a>
           </>
         </section>
@@ -186,14 +193,12 @@ const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).
     }
 
     <section class="editorial-invitation" aria-labelledby="sample-invitation">
-      <p class="eyebrow">From inspiration to your own story</p><h2 id="sample-invitation">
-        Một mood bạn thích.<br /><em>Một concept của riêng bạn.</em>
-      </h2><p>
+      <h2 id="sample-invitation">Một mood bạn thích, một concept của riêng bạn.</h2><p>
         Lưu những khung hình vào bảng ý tưởng, rồi kể mình nghe điều bạn muốn thực hiện.
       </p><div class="editorial-actions">
-        <a class="button button--primary" href="/#contact">Trao đổi về buổi chụp ↗</a><a
+        <a class="button button--primary" href="/#contact">Trao đổi về buổi chụp</a><a
           class="text-link"
-          href="/about/">Gặp người đứng sau khung hình ↗</a
+          href="/about/">Gặp người đứng sau khung hình</a
         >
       </div>
     </section>

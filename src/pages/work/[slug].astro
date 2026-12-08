@@ -5,11 +5,15 @@ import Footer from '../../components/Footer.astro';
 import MoodboardPick from '../../components/MoodboardPick.astro';
 import ImageComparison from '../../components/ImageComparison';
 import GalleryLightbox from '../../components/GalleryLightbox.astro';
+import { storySpreads } from '../../lib/story';
+import { photoAttrs } from '../../lib/photo-size';
 const project = Astro.locals.content?.projects.find((p) => p.slug === Astro.params.slug);
 const gear = (Astro.locals.content?.gear || []).filter((g) => project?.gearIds?.includes(g.id));
 if (!project) {
   Astro.response.status = 404;
 }
+const meta = Astro.locals.content?.photoMeta;
+const spreads = storySpreads((project?.photos || []).map((photo, index) => ({ photo, index })));
 const inquiry = project
   ? `/?concept=${encodeURIComponent(project.title)}&mode=${project.recommended}#contact`
   : '/sample/';
@@ -28,40 +32,88 @@ const inquiry = project
       </aside>
     )
   }
-  <main id="main" class="project-page">
+  <main id="main" class="project-page ex-story" data-photo-theme="dark">
     <div id="top"></div>
     {
       project ? (
         <>
-          <a class="text-link" href="/sample/">
+          <a class="ex-story__back" href="/sample/">
             Về các bộ ảnh
           </a>
-          <header class="project-page-heading">
-            <>
-              <p class="eyebrow">
-                {project.category} · {project.mood}
-              </p>
-              <h1>{project.title}</h1>
-              <p class="project-story-text">{project.story}</p>
-            </>
+          <figure class="ex-story__cover">
+            <img
+              class="project-page-cover"
+              {...photoAttrs(meta, project.cover, { width: 1400, height: 1000 }, '100vw')}
+              alt={project.title}
+              data-stage-photo
+              style={`view-transition-name:project-${project.id}`}
+              fetchpriority="high"
+            />
+          </figure>
+          <header class="ex-story__head">
+            <h1>{project.title}</h1>
+            <p class="ex-story__meta">
+              {[project.category, project.mood, `${project.photos.length + 1} ảnh`]
+                .filter(Boolean)
+                .join(', ')}
+            </p>
+            <p class="ex-story__text project-story-text">{project.story}</p>
+            <MoodboardPick
+              keyId={project.cover}
+              url={project.cover}
+              title={project.title}
+              alt={project.title}
+            />
           </header>
-          <img
-            class="project-page-cover"
-            src={project.cover}
-            alt={project.title}
-            style={`object-position:${project.focal.x}% ${project.focal.y}%;view-transition-name:project-${project.id}`}
-            width="1400"
-            height="1000"
-            fetchpriority="high"
-          />
-          <MoodboardPick
-            keyId={project.cover}
-            url={project.cover}
-            title={project.title}
-            alt={project.title}
-          />
+          <div class="ex-story__spreads project-photo-story">
+            {spreads.map((spread) => (
+              <div class={`ex-spread ex-spread--${spread.kind}`}>
+                {spread.photos.map(({ photo, index }) => (
+                  <figure class="ex-spread__photo">
+                    <button
+                      type="button"
+                      class="project-photo-open"
+                      data-gallery-index={index}
+                      data-moodboard-key={photo.url}
+                      data-moodboard-url={photo.url}
+                      data-moodboard-title={project.title}
+                      data-gallery-caption={`${project.title} / ${photo.alt}`}
+                      data-gallery-project={`/work/${project.slug}/`}
+                      data-gallery-gear={gear.map((g) => g.name).join(', ')}
+                      data-inquiry-mode={project.recommended}
+                      aria-label={`Mở ${photo.alt}`}
+                    >
+                      <img
+                        {...photoAttrs(
+                          meta,
+                          photo.url,
+                          { width: 1000, height: 1250 },
+                          spread.kind === 'pair'
+                            ? '(max-width: 760px) 92vw, 45vw'
+                            : '(max-width: 760px) 92vw, 70vw',
+                        )}
+                        alt={photo.alt}
+                        data-stage-photo
+                        loading="lazy"
+                      />
+                    </button>
+                    <figcaption>
+                      <span>{photo.alt}</span>
+                      <MoodboardPick
+                        keyId={photo.url}
+                        url={photo.url}
+                        title={project.title}
+                        alt={photo.alt}
+                      />
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            ))}
+          </div>
+          <GalleryLightbox />
           {project.preparation.length > 0 && (
-            <section class="project-preparation">
+            <section class="ex-story__notes project-preparation">
               <h2>Chuẩn bị cho câu chuyện này</h2>
               <ul>
                 {project.preparation.map((item) => (
@@ -70,47 +122,21 @@ const inquiry = project
               </ul>
             </section>
           )}
-          <div class="project-photo-story">
-            {project.photos.map((photo, index) => (
-              <figure>
-                <button
-                  type="button"
-                  class="project-photo-open"
-                  data-gallery-index={index}
-                  data-moodboard-key={photo.url}
-                  data-moodboard-url={photo.url}
-                  data-moodboard-title={project.title}
-                  data-gallery-caption={`${project.title} / ${photo.alt}`}
-                  data-gallery-project={`/work/${project.slug}/`}
-                  data-gallery-gear={gear.map((g) => g.name).join(' · ')}
-                  data-inquiry-mode={project.recommended}
-                  aria-label={`Mở ${photo.alt}`}
-                >
-                  <img src={photo.url} alt={photo.alt} width="1000" height="1250" loading="lazy" />
-                </button>
-                <figcaption>{photo.alt}</figcaption>
-                <MoodboardPick
-                  keyId={photo.url}
-                  url={photo.url}
-                  title={project.title}
-                  alt={photo.alt}
-                />
-              </figure>
-            ))}
-          </div>
-          <GalleryLightbox />
           {gear.length > 0 && (
-            <section class="project-preparation" aria-labelledby="project-gear-title">
+            <section
+              class="ex-story__notes project-preparation"
+              aria-labelledby="project-gear-title"
+            >
               <h2 id="project-gear-title">Thiết bị trong bộ ảnh này</h2>
               <div class="project-gear-list">
                 {gear.map((g) => (
-                  <a href={`/about/#gear-${g.id}`}>{g.name} ↗</a>
+                  <a href={`/about/#gear-${g.id}`}>{g.name}</a>
                 ))}
               </div>
             </section>
           )}
           {project.comparisons.map((pair) => (
-            <section class="project-before-after">
+            <section class="ex-story__compare project-before-after">
               <h2>Ánh sáng và những điều hoàn thiện khung hình.</h2>
               <div
                 data-react-public
@@ -131,29 +157,25 @@ const inquiry = project
             </section>
           ))}
           {project.feedback.map((q) => (
-            <blockquote class="project-feedback">
+            <blockquote class="ex-story__quote project-feedback">
               <p>{q.quote}</p>
               <cite>{q.name}</cite>
             </blockquote>
           ))}
-          <section class="project-invitation">
-            <>
-              <h2>Một câu chuyện mang dấu ấn của bạn.</h2>
-              <p>Cùng Melody phát triển concept từ cảm hứng này.</p>
-              <a class="button button--primary" href={inquiry}>
-                Trao đổi về concept này
-              </a>
-            </>
+          <section class="ex-story__invite project-invitation">
+            <h2>Một câu chuyện mang dấu ấn của bạn.</h2>
+            <p>Cùng Melody phát triển concept từ cảm hứng này.</p>
+            <a class="button button--primary" href={inquiry}>
+              Trao đổi về concept này
+            </a>
           </section>
         </>
       ) : (
-        <section>
-          <>
-            <h1>Bộ ảnh này chưa có trên website.</h1>
-            <a class="button button--primary" href="/sample/">
-              Khám phá bộ ảnh khác
-            </a>
-          </>
+        <section class="ex-story__missing">
+          <h1>Bộ ảnh này chưa có trên website.</h1>
+          <a class="button button--primary" href="/sample/">
+            Khám phá bộ ảnh khác
+          </a>
         </section>
       )
     }

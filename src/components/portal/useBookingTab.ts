@@ -9,6 +9,7 @@ const valid = [
   'delivery',
   'activity',
   'retouch',
+  'cull',
 ];
 export function useBookingTab(admin = false) {
   const [tab, set] = useState('overview');

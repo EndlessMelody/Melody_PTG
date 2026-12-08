@@ -1,0 +1,1423 @@
+/* Exhibition: the public photo surfaces (home hero, stories, archive) on the neutral photo
+   canvas from system/tokens.css. Loaded last on public pages. Selectors start with the page
+   or section class so they win over the older promotion rules without !important. */
+
+/* ── Shared ─────────────────────────────────────────────────────────── */
+.ex-frame {
+  display: block;
+  width: fit-content;
+  line-height: 0;
+  background: var(--photo-matte);
+}
+.ex-frame img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  border-radius: var(--radius-photo);
+}
+.ex-frame:focus-visible {
+  outline: 2px solid var(--photo-text);
+  outline-offset: 4px;
+}
+
+/* ── Home hero ──────────────────────────────────────────────────────── */
+/* The site header is in the page flow above the hero (80px; 76px on phones). */
+.hero.ex-hero {
+  --ex-header: 80px;
+  --ex-photo-h: clamp(300px, calc(100svh - var(--ex-header) - 200px), 860px);
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(300px, 1fr);
+  gap: 32px clamp(32px, 5vw, 88px);
+  align-items: end;
+  min-height: calc(100svh - var(--ex-header));
+  padding: 28px var(--page-pad) 32px;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+.hero.ex-hero > .ambient {
+  display: none;
+}
+.hero.ex-hero .ex-frame img {
+  /* No percentage here: it would let the column shrink below the photo's own width. */
+  max-width: 58vw;
+  max-height: var(--ex-photo-h);
+}
+.hero.ex-hero .ex-hero__single {
+  margin: 0;
+}
+/* The photo sets the column's width; the caption and filmstrip wrap inside it. */
+.hero.ex-hero .ex-hero__single,
+.hero.ex-hero .ex-spotlight {
+  width: min-content;
+  max-width: 100%;
+}
+.hero.ex-hero .ex-spotlight {
+  display: grid;
+  gap: 14px;
+}
+.hero.ex-hero .ex-spotlight__panel {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.hero.ex-hero .ex-spotlight__panel[hidden] {
+  display: none;
+}
+.hero.ex-hero .ex-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-soft);
+}
+.hero.ex-hero .ex-caption strong {
+  font: 400 var(--type-lg) / var(--leading-display) var(--font-editorial);
+  color: var(--photo-text);
+}
+.hero.ex-hero .ex-caption a,
+.hero.ex-hero .ex-hero__links a,
+.hero.ex-hero .ex-hero__banner {
+  color: var(--photo-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.hero.ex-hero .ex-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hero.ex-hero .ex-strip a {
+  flex: none;
+  padding-bottom: 5px;
+  border-bottom: 2px solid transparent;
+  line-height: 0;
+  opacity: 0.55;
+  transition: opacity 160ms ease;
+}
+.hero.ex-hero .ex-strip a:hover,
+.hero.ex-hero .ex-strip a[aria-current='true'] {
+  opacity: 1;
+}
+.hero.ex-hero .ex-strip a[aria-current='true'] {
+  border-bottom-color: var(--photo-text);
+}
+.hero.ex-hero .ex-strip img {
+  width: auto;
+  height: 52px;
+}
+.hero.ex-hero .ex-hero__text {
+  display: grid;
+  gap: 20px;
+  align-content: end;
+  justify-items: start;
+}
+.hero.ex-hero h1 {
+  max-width: 15ch;
+  margin: 0;
+  font: 350 clamp(var(--type-3xl), 4.4vw, var(--type-5xl)) / var(--leading-display)
+    var(--font-editorial);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--photo-text);
+}
+.hero.ex-hero .ex-hero__lead {
+  max-width: 46ch;
+  margin: 0;
+  font: 400 var(--type-md) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-soft);
+}
+.hero.ex-hero .ex-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero.ex-hero .ex-hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+}
+.hero.ex-hero .ex-hero__prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--photo-rule);
+}
+.hero.ex-hero .ex-hero__prices a {
+  display: grid;
+  gap: 2px;
+  color: var(--photo-text);
+  text-decoration: none;
+}
+.hero.ex-hero .ex-hero__prices a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hero.ex-hero .ex-hero__prices span {
+  font: 400 var(--type-xs) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-faint);
+}
+.hero.ex-hero .ex-hero__prices strong {
+  font: 500 var(--type-sm) / var(--leading-ui) var(--font-ui);
+}
+.hero.ex-hero .ex-hero__banner {
+  font: 500 var(--type-sm) / var(--leading-ui) var(--font-ui);
+}
+
+/* Without a photograph the words lead and the three booking steps sit beside them. */
+.hero.ex-hero:not(.ex-hero--photo) {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+}
+.hero.ex-hero:not(.ex-hero--photo) .ex-hero__text {
+  order: -1;
+}
+.hero.ex-hero .ex-guide {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--photo-rule);
+  list-style: none;
+  counter-reset: step;
+}
+.hero.ex-hero .ex-guide li {
+  border-bottom: 1px solid var(--photo-rule);
+}
+.hero.ex-hero .ex-guide a {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 4px 16px;
+  padding: 22px 0;
+  color: var(--photo-text);
+  text-decoration: none;
+  counter-increment: step;
+}
+.hero.ex-hero .ex-guide a::before {
+  content: counter(step);
+  grid-row: span 2;
+  font: 350 var(--type-2xl) / 1 var(--font-editorial);
+  color: var(--photo-text-faint);
+}
+.hero.ex-hero .ex-guide strong {
+  font: 400 var(--type-xl) / var(--leading-display) var(--font-editorial);
+}
+.hero.ex-hero .ex-guide span {
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-soft);
+}
+.hero.ex-hero .ex-guide a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .hero.ex-hero,
+  .hero.ex-hero:not(.ex-hero--photo) {
+    --ex-header: 76px;
+    --ex-photo-h: 54svh;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    min-height: auto;
+    padding: 16px var(--page-pad) 32px;
+  }
+  .hero.ex-hero .ex-frame img {
+    max-width: calc(100vw - 2 * var(--page-pad));
+  }
+  /* On a phone the photo shares the first screen with the title and the booking button. */
+  .hero.ex-hero--photo {
+    --ex-photo-h: 36svh;
+  }
+  .hero.ex-hero--photo .ex-hero__lead,
+  .hero.ex-hero .ex-caption > span,
+  .hero.ex-hero .ex-caption .spotlight-book {
+    display: none;
+  }
+  .hero.ex-hero .ex-caption strong {
+    font-size: var(--type-md);
+  }
+  .hero.ex-hero .ex-strip img {
+    height: 40px;
+  }
+  .hero.ex-hero h1 {
+    font-size: var(--type-3xl);
+  }
+  .hero.ex-hero .ex-hero__lead {
+    font-size: var(--type-sm);
+  }
+  .hero.ex-hero .ex-hero__actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .hero.ex-hero {
+    --ex-photo-h: clamp(300px, calc(100svh - var(--ex-header) - 225px), 860px);
+    gap: 24px clamp(32px, 4vw, 64px);
+    padding-bottom: 24px;
+  }
+  .hero.ex-hero .ex-hero__text {
+    gap: 14px;
+  }
+  .hero.ex-hero h1 {
+    font-size: clamp(var(--type-2xl), 3.6vw, var(--type-4xl));
+  }
+}
+
+/* ── Story (/work/[slug]/): book pacing on the photo canvas ───────────── */
+main.ex-story {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 24px var(--page-pad) 96px;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+main.ex-story > * {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.ex-story .ex-story__back {
+  display: block;
+  margin-bottom: 20px;
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-soft);
+  text-underline-offset: 3px;
+}
+.ex-story .ex-story__cover {
+  display: flex;
+  justify-content: center;
+  max-width: none;
+  margin: 0;
+}
+.ex-story .ex-story__cover img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100svh - 150px);
+  border-radius: var(--radius-photo);
+  object-fit: contain;
+  background: var(--photo-matte);
+}
+.ex-story .ex-story__head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px clamp(32px, 6vw, 96px);
+  align-items: start;
+  padding: clamp(48px, 7vw, 96px) 0;
+}
+.ex-story .ex-story__head h1 {
+  margin: 0;
+  font: 350 clamp(var(--type-3xl), 5vw, var(--type-5xl)) / var(--leading-display)
+    var(--font-editorial);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--photo-text);
+}
+.ex-story .ex-story__meta {
+  margin: 0;
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-faint);
+}
+.ex-story .ex-story__text {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  max-width: var(--measure-story);
+  margin: 0;
+  font: 400 var(--type-md) / var(--leading-story) var(--font-editorial);
+  font-size: 1.1875rem;
+  white-space: pre-line;
+  color: var(--photo-text-soft);
+}
+.ex-story .ex-story__head .moodboard-pick {
+  justify-self: start;
+}
+.ex-story .ex-story__spreads {
+  display: block;
+  margin: 0 auto;
+}
+.ex-story .ex-spread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: end;
+  margin-bottom: clamp(64px, 10vw, 144px);
+}
+.ex-story .ex-spread--pair .ex-spread__photo:first-child {
+  grid-column: 1 / span 5;
+}
+.ex-story .ex-spread--pair .ex-spread__photo:last-child {
+  grid-column: 7 / span 6;
+}
+.ex-story .ex-spread--single .ex-spread__photo {
+  grid-column: 2 / span 10;
+  justify-items: center;
+}
+.ex-story .ex-spread__photo {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.ex-story .project-photo-open {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--photo-matte);
+  line-height: 0;
+  cursor: zoom-in;
+}
+.ex-story .project-photo-open:focus-visible {
+  outline: 2px solid var(--photo-text);
+  outline-offset: 4px;
+}
+.ex-story .ex-spread__photo img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100svh - 120px);
+  border-radius: var(--radius-photo);
+}
+.ex-story .ex-spread__photo figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  width: 100%;
+  padding: 0;
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-faint);
+}
+.ex-story .ex-story__notes {
+  padding: 48px 0;
+  border-top: 1px solid var(--photo-rule);
+}
+.ex-story .ex-story__notes h2,
+.ex-story .ex-story__compare h2,
+.ex-story .ex-story__invite h2 {
+  margin: 0 0 16px;
+  font: 400 var(--type-2xl) / var(--leading-display) var(--font-editorial);
+  color: var(--photo-text);
+}
+.ex-story .ex-story__notes ul {
+  max-width: var(--measure-story);
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--photo-text-soft);
+}
+.ex-story .ex-story__notes a {
+  color: var(--photo-text);
+}
+.ex-story .ex-story__compare {
+  padding: 48px 0;
+}
+.ex-story .ex-story__quote {
+  max-width: 40ch;
+  margin: 64px auto;
+  padding: 0;
+  font: 400 var(--type-xl) / 1.45 var(--font-editorial);
+  color: var(--photo-text);
+}
+.ex-story .ex-story__quote cite {
+  display: block;
+  margin-top: 12px;
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  font-style: normal;
+  color: var(--photo-text-faint);
+}
+.ex-story .ex-story__invite {
+  padding: 64px 0 0;
+  border-top: 1px solid var(--photo-rule);
+  text-align: left;
+}
+.ex-story .ex-story__invite p {
+  margin: 0 0 24px;
+  color: var(--photo-text-soft);
+}
+@media (max-width: 760px) {
+  main.ex-story {
+    padding: 16px var(--page-pad) 64px;
+  }
+  .ex-story .ex-story__head {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 32px 0 48px;
+  }
+  .ex-story .ex-story__text {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .ex-story .ex-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-bottom: 48px;
+  }
+  .ex-story .ex-spread .ex-spread__photo,
+  .ex-story .ex-spread--pair .ex-spread__photo:first-child,
+  .ex-story .ex-spread--pair .ex-spread__photo:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Archive (/sample/): every frame at its own proportions ───────────── */
+main.ex-archive {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 24px var(--page-pad) 96px;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+main.ex-archive > * {
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.ex-archive .ex-archive__back {
+  display: inline-block;
+  margin-bottom: 24px;
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-soft);
+  text-underline-offset: 3px;
+}
+.ex-archive .sample-heading {
+  padding: 24px 0 40px;
+}
+.ex-archive .sample-heading h1 {
+  max-width: 18ch;
+  margin: 0 0 16px;
+  font: 350 clamp(var(--type-3xl), 4.6vw, var(--type-5xl)) / var(--leading-display)
+    var(--font-editorial);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--photo-text);
+}
+.ex-archive .sample-heading .editorial-lead {
+  max-width: 56ch;
+  font: 400 var(--type-md) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-soft);
+}
+.ex-archive .sample-photo-grid {
+  --archive-row: 260px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 14px;
+}
+/* The last row would otherwise stretch its few frames very wide. */
+.ex-archive .sample-photo-grid::after {
+  content: '';
+  flex: 999 999 calc(var(--archive-row) * 2);
+}
+.ex-archive .sample-photo {
+  --ratio: 0.8;
+  flex: var(--ratio) var(--ratio) calc(var(--ratio) * var(--archive-row));
+  width: auto;
+  min-width: 0;
+  color: var(--photo-text);
+}
+.ex-archive .sample-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  object-fit: cover;
+  border-radius: var(--radius-photo);
+  background: var(--photo-matte);
+}
+.ex-archive .sample-photo:focus-visible {
+  outline: 2px solid var(--photo-text);
+  outline-offset: 4px;
+}
+.ex-archive .sample-photo-caption {
+  gap: 2px;
+  padding-top: 10px;
+}
+.ex-archive .sample-photo-caption strong {
+  overflow: hidden;
+  font: 500 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ex-archive .sample-photo-caption > span {
+  font: 400 var(--type-xs) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-faint);
+}
+.ex-archive .editorial-invitation {
+  padding: 64px 0 0;
+  border-top: 1px solid var(--photo-rule);
+  text-align: left;
+}
+.ex-archive .editorial-invitation h2,
+.ex-archive .sample-empty-state h2,
+.ex-archive .sample-no-results h2 {
+  font: 400 var(--type-2xl) / var(--leading-display) var(--font-editorial);
+  color: var(--photo-text);
+}
+@media (max-width: 760px) {
+  main.ex-archive {
+    padding: 16px var(--page-pad) 64px;
+  }
+  .ex-archive .sample-photo-grid {
+    --archive-row: 150px;
+    gap: 24px 10px;
+  }
+}
+
+/* ── Shots 2–4: beyond the viewfinder, exhibition roll (StageChapters.astro) ─────────────── */
+/* Without WebGL (or with reduced motion) the chapter is one static frame: the first featured
+   photo seen through an open iris. The stage adds scroll length only once it has mounted. */
+.ex-through {
+  position: relative;
+  min-height: 100svh;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+html[data-stage-camera] .ex-through {
+  height: 240svh;
+}
+.ex-through__frame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 16px;
+  height: 100svh;
+  /* Below the fixed site header. */
+  padding: calc(var(--ex-header, 80px) + 8px) var(--page-pad) 28px;
+}
+.ex-through__line {
+  margin: 0;
+  font: 400 var(--type-2xl) / var(--leading-display) var(--font-editorial);
+  color: var(--photo-text);
+}
+.ex-through__still {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin: 0;
+}
+.ex-through__still img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(80vw, 900px);
+  /* The frame's line, gaps, skip link and header offset take ~230 px. */
+  max-height: calc(100svh - 230px);
+  object-fit: cover;
+  clip-path: var(--iris);
+}
+/* With the stage, the photo arrives through the 3D iris and ends uncropped. */
+html[data-stage-camera] .ex-through__still img {
+  clip-path: none;
+}
+.ex-through__skip {
+  color: var(--photo-text-soft);
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Ch 02: beyond the glass (ANATOMY-OF-A-FRAME.md) ─────────────────────────────────────────
+   Without the stage: one frame, all three lines readable at once. With it: the lines share one
+   place between the lens elements; the stage writes --focus (0–1) and --depth (scale) so each
+   comes into focus for its hold and passes the viewer. */
+.ex-glass {
+  position: relative;
+  min-height: 100svh;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+html[data-stage-camera] .ex-glass {
+  height: 420svh;
+}
+.ex-glass__frame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  gap: 12px;
+  min-height: 100svh;
+  padding: calc(var(--ex-header, 80px) + 8px) var(--page-pad) 28px;
+}
+/* The lines sit above the canvas (z-index 30): the lens is drawn behind the words. */
+html[data-stage-camera] .ex-glass__frame {
+  z-index: 31;
+  height: 100svh;
+  pointer-events: none;
+}
+.ex-glass__eyebrow {
+  margin: 0;
+  font: 500 var(--type-xs) / var(--leading-ui) var(--font-technical);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--photo-text-soft);
+}
+.ex-glass__lines {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(20px, 4svh, 40px);
+  max-width: 40rem;
+  text-align: center;
+}
+.ex-glass__line {
+  margin: 0;
+}
+.ex-glass__line--title {
+  font: 350 clamp(var(--type-2xl), 4vw, var(--type-4xl)) / var(--leading-display)
+    var(--font-editorial);
+}
+.ex-glass__line--title em {
+  font-style: italic;
+  color: var(--photo-text-soft);
+}
+.ex-glass__line--text {
+  font: 400 var(--type-lg) / 1.5 var(--font-editorial);
+  max-width: 34rem;
+}
+.ex-glass__line--steps {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--type-xl) / var(--leading-display) var(--font-editorial);
+}
+.ex-glass__line--steps li {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  justify-content: center;
+}
+.ex-glass__index {
+  font: 500 var(--type-xs) / 1 var(--font-technical);
+  color: var(--photo-text-soft);
+}
+html[data-stage-camera] .ex-glass__lines {
+  grid-template-areas: 'line';
+}
+html[data-stage-camera] .ex-glass__line {
+  grid-area: line;
+  opacity: var(--focus, 0);
+  transform: scale(var(--depth, 0.86));
+  filter: blur(calc((1 - var(--focus, 0)) * 6px));
+  will-change: opacity, transform, filter;
+}
+/* Phones: no per-frame blur on large text; opacity and scale carry the focus pull. */
+@media (pointer: coarse) {
+  html[data-stage-camera] .ex-glass__line {
+    filter: none;
+    will-change: opacity, transform;
+  }
+}
+@media (max-width: 760px) {
+  html[data-stage-camera] .ex-glass {
+    height: 340svh;
+  }
+  .ex-glass__line--text {
+    font-size: var(--type-md, var(--type-lg));
+  }
+  .ex-glass__line--steps {
+    font-size: var(--type-lg);
+  }
+}
+
+/* ── Ch 03: the optical universe (ANATOMY-OF-A-FRAME.md) ──────────────────────────────────────
+   Without the stage: the offers side by side in one frame (a scrolling row on phones). With it:
+   they share one place, each in focus for its hold, photo framed by its lens group. */
+.ex-optics {
+  position: relative;
+  min-height: 100svh;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+html[data-stage-camera] .ex-optics {
+  height: 520svh;
+}
+.ex-optics__frame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  gap: 16px;
+  height: 100svh;
+  padding: calc(var(--ex-header, 80px) + 8px) var(--page-pad) 24px;
+}
+html[data-stage-camera] .ex-optics__frame {
+  z-index: 31;
+  pointer-events: none;
+}
+.ex-optics__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 32px);
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-optics__offer {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+  min-height: 0;
+}
+.ex-optics__photo {
+  display: grid;
+  /* Definite tracks, so the photo's max-height: 100% resolves and it never overflows. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+  margin: 0;
+}
+.ex-optics__photo img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.ex-optics__empty {
+  width: min(100%, 14rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--photo-line, currentColor);
+  border-radius: 50%;
+  opacity: 0.4;
+}
+.ex-optics__copy {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.ex-optics__offer .ex-glass__index {
+  color: var(--offer-accent, var(--photo-text-soft));
+}
+.ex-optics__name {
+  margin: 0;
+  font: 350 var(--type-2xl) / var(--leading-display) var(--font-editorial);
+}
+.ex-optics__line {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--photo-text-soft);
+  font: 400 var(--type-sm) / 1.5 var(--font-ui);
+}
+.ex-optics__price {
+  margin: 4px 0 0;
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-soft);
+}
+.ex-optics__price strong {
+  font: 400 var(--type-xl) / 1 var(--font-editorial);
+  color: var(--photo-text);
+}
+.ex-optics__link {
+  justify-self: start;
+  margin-top: 6px;
+  color: var(--photo-text);
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Stage: one offer at a time, photo on alternating sides, copy beside it. */
+html[data-stage-camera] .ex-optics__list {
+  grid-template-columns: none;
+  grid-template-areas: 'offer';
+  grid-auto-flow: row;
+}
+html[data-stage-camera] .ex-optics__offer {
+  grid-area: offer;
+  grid-template-rows: none;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  opacity: var(--focus, 0);
+  transform: translateY(calc((1 - var(--focus, 0)) * 3svh));
+  will-change: opacity, transform;
+}
+html[data-stage-camera] .ex-optics__offer:nth-child(even) .ex-optics__photo {
+  order: 2;
+}
+html[data-stage-camera] .ex-optics__photo {
+  height: min(62svh, 620px);
+}
+/* The held offer takes input; the others are invisible and let it through. */
+html[data-stage-camera] .ex-optics__offer[data-held] {
+  pointer-events: auto;
+}
+/* A link reached by keyboard is always visible, even before the page has scrolled to it. */
+html[data-stage-camera] .ex-optics__offer:focus-within {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .ex-optics__list {
+    grid-auto-columns: 72vw;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+  }
+  .ex-optics__offer {
+    scroll-snap-align: center;
+  }
+  html[data-stage-camera] .ex-optics {
+    height: 440svh;
+  }
+  html[data-stage-camera] .ex-optics__list {
+    overflow: visible;
+  }
+  html[data-stage-camera] .ex-optics__offer {
+    grid-template-columns: none;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 16px;
+    height: 100%;
+  }
+  html[data-stage-camera] .ex-optics__offer:nth-child(even) .ex-optics__photo {
+    order: 0;
+  }
+  html[data-stage-camera] .ex-optics__photo {
+    height: auto;
+    min-height: 0;
+  }
+  .ex-optics__name {
+    font-size: var(--type-xl);
+  }
+}
+
+/* Ch 04 foot: the aperture ring as a scale (decoration, driven by the stage) and the featured
+   photo's real settings, labelled as such. */
+.ex-through__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+}
+.ex-through__scale {
+  display: none;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--type-xs) / 1 var(--font-technical);
+  color: var(--photo-text-soft);
+  opacity: 0.6;
+}
+html[data-stage-camera] .ex-through__scale {
+  display: flex;
+}
+.ex-through__scale [data-active] {
+  color: var(--photo-text);
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ex-through__exif {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font: 400 var(--type-xs) / var(--leading-ui) var(--font-technical);
+  color: var(--photo-text);
+}
+.ex-through__exif-label {
+  color: var(--photo-text-soft);
+}
+
+/* ── Ch 05: where light becomes memory (ANATOMY-OF-A-FRAME.md) ─────────────────────────────────
+   Without the stage: the photograph with the three steps beneath it, one frame. With it: the
+   photo plane resolves from photons through a Bayer mosaic (photo-material.ts); the stage marks
+   the current step and, at the end, grows the photo past its frame (--sensor-* below). */
+.ex-sensor {
+  position: relative;
+  min-height: 100svh;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+html[data-stage-camera] .ex-sensor {
+  height: 260svh;
+  overflow: clip;
+}
+.ex-sensor__frame {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 16px;
+  height: 100svh;
+  padding: calc(var(--ex-header, 80px) + 8px) var(--page-pad) 24px;
+}
+.ex-sensor__still {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin: 0;
+}
+.ex-sensor__still img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(84vw, 960px);
+  /* Header offset, title, steps and gaps take ~220 px. */
+  max-height: calc(100svh - 220px);
+  object-fit: cover;
+}
+html[data-stage-camera] .ex-sensor__still {
+  transform: translate(var(--sensor-x, 0px), var(--sensor-y, 0px)) scale(var(--sensor-scale, 1));
+  will-change: transform;
+}
+.ex-sensor__steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--type-md) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text);
+}
+.ex-sensor__steps li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+html[data-stage-camera] .ex-sensor__steps li {
+  color: var(--photo-text-soft);
+  opacity: calc(0.55 * (1 - var(--expand, 0)));
+  transition:
+    opacity 200ms ease-out,
+    color 200ms ease-out;
+}
+html[data-stage-camera] .ex-sensor__steps li[data-active] {
+  color: var(--photo-text);
+  opacity: calc(1 - var(--expand, 0));
+}
+html[data-stage-camera] .ex-sensor .ex-glass__eyebrow {
+  opacity: calc(1 - var(--expand, 0));
+}
+@media (max-width: 760px) {
+  .ex-sensor__steps {
+    flex-direction: column;
+    align-items: center;
+    font-size: var(--type-sm);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-stage-camera] .ex-sensor__steps li {
+    transition: none;
+  }
+}
+
+.ex-roll {
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+  --roll-h: clamp(220px, calc(100svh - 320px), 620px);
+}
+.ex-roll__stage {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 20px;
+  min-height: 100svh;
+  padding: 32px 0;
+}
+/* Ch 06 with the stage (ANATOMY-OF-A-FRAME.md): pinned; it arrives by pulling back from the photo
+   that filled the screen (--roll-x/y/s), holds, lets its words go (--roll-fade), then the
+   camera's rear screen takes over (data-handoff) and the DOM roll steps aside. */
+html[data-stage-camera] .ex-roll {
+  position: relative;
+  height: 340svh;
+  /* The arriving roll is scaled past the frame; it must not widen the page (phones would zoom
+     out). `clip` keeps sticky working, unlike `hidden`. */
+  overflow: clip;
+}
+html[data-stage-camera] .ex-roll__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  padding-top: calc(var(--ex-header, 80px) + 8px);
+  overflow: clip;
+  transform: translate(var(--roll-x, 0px), var(--roll-y, 0px)) scale(var(--roll-s, 1));
+  transform-origin: 0 0;
+}
+html[data-stage-camera] .ex-roll__head,
+html[data-stage-camera] .ex-roll__title,
+html[data-stage-camera] .ex-roll__meta,
+html[data-stage-camera] .ex-roll__all {
+  opacity: calc((1 - var(--roll-arrive, 0)) * (1 - var(--roll-fade, 0)));
+}
+html[data-stage-camera] .ex-roll[data-handoff] .ex-roll__stage {
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-stage-camera] .ex-roll[data-handoff] .ex-roll__stage:focus-within {
+  opacity: 1;
+}
+.ex-roll:focus {
+  outline: none;
+}
+.ex-roll__head {
+  padding: 0 var(--page-pad);
+}
+.ex-roll__eyebrow {
+  margin: 0 0 6px;
+  font: 500 var(--type-xs) / var(--leading-ui) var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--photo-text-faint);
+}
+.ex-roll__head h2 {
+  margin: 0;
+  font: 400 var(--type-3xl) / var(--leading-display) var(--font-editorial);
+}
+.ex-roll__track {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(20px, 3vw, 48px);
+  margin: 0;
+  /* Room for the first and last frames to reach the centre. */
+  padding: 8px max(var(--page-pad), calc(50% - 18vw)) 24px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  list-style: none;
+}
+.ex-roll__item {
+  flex: none;
+  scroll-snap-align: center;
+  transform: translateY(var(--arc-y, 0)) scale(var(--arc-scale, 1));
+  transform-origin: 50% 0;
+  transition: transform 160ms ease-out;
+}
+.ex-roll__frame {
+  display: grid;
+  gap: 8px;
+  color: var(--photo-text);
+  text-decoration: none;
+}
+.ex-roll__photo {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+.ex-roll__photo img {
+  display: block;
+  width: auto;
+  height: var(--roll-h);
+  max-width: 72vw;
+  object-fit: cover;
+  border-radius: var(--radius-photo);
+}
+/* AF brackets: four corners, on hover and keyboard focus (DOM, so they scale with text zoom). */
+.ex-roll__photo::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  opacity: 0;
+  pointer-events: none;
+  --b: 2px;
+  --l: 22px;
+  background:
+    linear-gradient(var(--photo-text) 0 0) top left / var(--l) var(--b),
+    linear-gradient(var(--photo-text) 0 0) top left / var(--b) var(--l),
+    linear-gradient(var(--photo-text) 0 0) top right / var(--l) var(--b),
+    linear-gradient(var(--photo-text) 0 0) top right / var(--b) var(--l),
+    linear-gradient(var(--photo-text) 0 0) bottom left / var(--l) var(--b),
+    linear-gradient(var(--photo-text) 0 0) bottom left / var(--b) var(--l),
+    linear-gradient(var(--photo-text) 0 0) bottom right / var(--l) var(--b),
+    linear-gradient(var(--photo-text) 0 0) bottom right / var(--b) var(--l);
+  background-repeat: no-repeat;
+  transition:
+    opacity 120ms ease-out,
+    inset 250ms ease-out;
+}
+.ex-roll__frame:hover .ex-roll__photo::after,
+.ex-roll__frame:focus-visible .ex-roll__photo::after {
+  inset: -4px;
+  opacity: 1;
+}
+.ex-roll__frame:focus-visible {
+  outline: 2px solid var(--photo-text);
+  outline-offset: 10px;
+  border-radius: 2px;
+}
+.ex-roll__title {
+  font: 400 var(--type-lg) / var(--leading-display) var(--font-editorial);
+}
+.ex-roll__meta {
+  font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+  color: var(--photo-text-soft);
+}
+.ex-roll__all {
+  justify-self: start;
+  margin: 0 var(--page-pad);
+  color: var(--photo-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* ── Ch 07: the last frame ────────────────────────────────────────────────────────────────────
+   Without the stage: the closing words and both ways to book, one frame. With it: the camera,
+   pulled back out of its own screen, rests in the empty half (the hero's pose, mirrored). */
+.ex-last {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: calc(var(--ex-header, 80px) + 8px) var(--page-pad) 28px;
+  background: var(--photo-canvas);
+  color: var(--photo-text);
+}
+.ex-last__frame {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+}
+.ex-last__text {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.ex-last__line {
+  margin: 0;
+  font: 350 clamp(var(--type-2xl), 4vw, var(--type-4xl)) / var(--leading-display)
+    var(--font-editorial);
+}
+.ex-last__line em {
+  font-style: italic;
+  color: var(--photo-text-soft);
+}
+.ex-last__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ex-last__camera {
+  display: none;
+}
+html[data-stage-camera] .ex-last__frame {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+html[data-stage-camera] .ex-last__camera {
+  display: block;
+  height: min(62svh, 580px);
+}
+
+@media (max-width: 760px) {
+  .ex-roll {
+    --roll-h: clamp(200px, calc(100svh - 350px), 520px);
+  }
+  html[data-stage-camera] .ex-last__frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-stage-camera] .ex-last__camera {
+    order: -1;
+    height: 34svh;
+  }
+  .ex-through__line {
+    font-size: var(--type-xl);
+  }
+  .ex-roll__head h2 {
+    font-size: var(--type-2xl);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-roll__item,
+  .ex-roll__photo::after {
+    transition: none;
+  }
+}
+
+/* ── Phase E: the focus ring and AF brackets (ANATOMY-OF-A-FRAME.md) ─────────────────────────
+   The chapter index as a lens's distance scale: numbers on a ring that turns with scroll (--ring,
+   0 → chapters, from journey-ring.ts) past a fixed index mark. Names show on hover and focus
+   only. It leaves (data-ring="away" | "blocked") outside the journey and wherever it would sit
+   over a photograph; keyboard focus always brings it back. */
+.ex-ring {
+  --step: 44px;
+  position: fixed;
+  z-index: 32;
+  top: 50%;
+  right: 14px;
+  width: 40px;
+  height: min(44svh, 360px);
+  transform: translateY(-50%);
+  -webkit-mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+  mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+  transition: opacity 240ms ease-out;
+}
+.ex-ring[data-ring='away'],
+.ex-ring[data-ring='blocked'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.ex-ring:focus-within,
+.ex-ring:hover {
+  opacity: 1;
+  pointer-events: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.ex-ring__scale {
+  position: absolute;
+  top: calc(50% - var(--step) / 2);
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateY(calc((var(--ring, 0.5) - 0.5) * var(--step) * -1));
+  /* Minor ticks between the chapter numbers, turning with them. */
+  background: repeating-linear-gradient(
+      to bottom,
+      var(--photo-text-faint) 0 1px,
+      transparent 1px calc(var(--step) / 4)
+    )
+    right / 6px 100% no-repeat;
+}
+.ex-ring__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  height: var(--step);
+  padding-right: 12px;
+  color: var(--photo-text-soft);
+  font: 500 var(--type-xs) / 1 var(--font-technical);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+.ex-ring__link[aria-current] {
+  color: var(--photo-text);
+}
+.ex-ring__link:focus-visible {
+  outline: 2px solid var(--photo-text);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.ex-ring__name {
+  position: absolute;
+  right: 44px;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--photo-canvas);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+  pointer-events: none;
+}
+.ex-ring__link:hover .ex-ring__name,
+.ex-ring__link:focus-visible .ex-ring__name {
+  opacity: 1;
+}
+/* The fixed index mark the scale turns past. */
+.ex-ring__index {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 10px;
+  height: 2px;
+  background: var(--photo-text);
+  transform: translateY(-50%);
+}
+/* Phones: the ring lies along the bottom edge, numbers only. */
+@media (max-width: 760px) {
+  .ex-ring {
+    top: auto;
+    right: auto;
+    bottom: 6px;
+    left: 50%;
+    width: min(64vw, 260px);
+    height: 32px;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
+  }
+  .ex-ring__scale {
+    top: 0;
+    right: auto;
+    left: calc(50% - var(--step) / 2);
+    display: flex;
+    transform: translateX(calc((var(--ring, 0.5) - 0.5) * var(--step) * -1));
+    background: repeating-linear-gradient(
+        to right,
+        var(--photo-text-faint) 0 1px,
+        transparent 1px calc(var(--step) / 4)
+      )
+      bottom / 100% 6px no-repeat;
+  }
+  .ex-ring__link {
+    width: var(--step);
+    height: 26px;
+    justify-content: center;
+    padding: 0;
+  }
+  .ex-ring__name {
+    display: none;
+  }
+  .ex-ring__index {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    height: 10px;
+    transform: translateX(-50%);
+  }
+}
+
+/* AF brackets: focus confirmed on the photo the chapter is about (the stage sets data-af). The
+   figures hug their photos so the corners sit just outside its edges, never over it. */
+html[data-stage-camera] .ex-through__still,
+html[data-stage-camera] .ex-sensor__still {
+  align-self: center;
+}
+.ex-af {
+  position: relative;
+}
+.ex-af::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  opacity: 0;
+  pointer-events: none;
+  --b: 2px;
+  --l: 22px;
+  background:
+    linear-gradient(var(--photo-text) 0 0) top left / var(--l) var(--b),
+    linear-gradient(var(--photo-text) 0 0) top left / var(--b) var(--l),
+    linear-gradient(var(--photo-text) 0 0) top right / var(--l) var(--b),
+    linear-gradient(var(--photo-text) 0 0) top right / var(--b) var(--l),
+    linear-gradient(var(--photo-text) 0 0) bottom left / var(--l) var(--b),
+    linear-gradient(var(--photo-text) 0 0) bottom left / var(--b) var(--l),
+    linear-gradient(var(--photo-text) 0 0) bottom right / var(--l) var(--b),
+    linear-gradient(var(--photo-text) 0 0) bottom right / var(--b) var(--l);
+  background-repeat: no-repeat;
+  transition:
+    opacity 120ms ease-out,
+    inset 250ms ease-out;
+}
+.ex-af[data-af]::after {
+  inset: -6px;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-ring,
+  .ex-ring__name,
+  .ex-af::after {
+    transition: none;
+  }
+}

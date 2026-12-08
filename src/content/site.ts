@@ -9,7 +9,7 @@ export const site = {
   logoPath: '/brand/melody-logo.png',
   bookingHref: '#contact',
   owner: 'Melody | Visual Work',
-  techStack: ['Astro', 'React', 'TypeScript', 'OGL / WebGL'],
+  techStack: ['Astro', 'React', 'TypeScript'],
 
   nav: [
     { label: 'Bảng giá', href: '#fees' },

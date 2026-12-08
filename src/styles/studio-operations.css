@@ -6,9 +6,9 @@
 .studio-admin .studio-client-card {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #9fb0d530;
+  border: 1px solid #afafaf30;
   border-radius: 16px;
-  background: color-mix(in srgb, #171d2a var(--studio-shade), transparent);
+  background: color-mix(in srgb, #1d1d1d var(--studio-shade), transparent);
   backdrop-filter: blur(var(--studio-blur));
   text-decoration: none;
   color: var(--p-text);
@@ -32,7 +32,7 @@
 .studio-admin .studio-client-cover {
   height: 180px;
   position: relative;
-  background: #282b3c;
+  background: #2c2c2c;
   overflow: hidden;
 }
 .studio-admin .studio-client-cover > img {
@@ -44,7 +44,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent, #0c101b9c);
+  background: linear-gradient(transparent, #1010109c);
   pointer-events: none;
 }
 .studio-admin .studio-client-cover > .p-badge {
@@ -53,7 +53,7 @@
   bottom: 14px;
   z-index: 1;
   background: color-mix(in srgb, var(--color-canvas) 90.98%, transparent);
-  border-color: #bac9f036;
+  border-color: #c9c9c936;
 }
 .studio-admin .studio-card-unread {
   position: absolute;
@@ -61,7 +61,7 @@
   top: 12px;
   z-index: 1;
   color: #ece7fb;
-  background: #292039ed;
+  background: #242424ed;
   border: 1px solid color-mix(in srgb, var(--color-accent) 33.33%, transparent);
   border-radius: 6px;
   padding: 4px 8px;
@@ -76,8 +76,8 @@
   gap: 10px;
   color: var(--color-accent);
   background:
-    radial-gradient(ellipse at 30% 20%, #b78dd53d, transparent),
-    linear-gradient(135deg, #242d45, #233d42);
+    radial-gradient(ellipse at 30% 20%, #9a9a9a3d, transparent),
+    linear-gradient(135deg, #2d2d2d, #1f1f1f);
 }
 .studio-admin .studio-client-placeholder > span {
   font-size: 11px;
@@ -90,7 +90,7 @@
   margin: 7px 0 3px;
 }
 .studio-admin .studio-client-copy > p:not(.p-eyebrow) {
-  color: #aebbd0;
+  color: #bababa;
   font-size: 12px;
   margin: 0 0 14px;
   overflow: hidden;
@@ -110,7 +110,7 @@
 .studio-admin .studio-client-copy dd {
   margin: 0;
   text-align: right;
-  color: #dce1ed;
+  color: #e1e1e1;
 }
 .studio-admin .studio-card-badges {
   display: flex;
@@ -127,7 +127,7 @@
   gap: 6px;
   margin-top: 16px;
   font-size: 11px;
-  color: #bbc6d9;
+  color: #c5c5c5;
 }
 .studio-admin .studio-card-progress progress {
   width: 100%;
@@ -135,7 +135,7 @@
   accent-color: var(--color-accent);
 }
 .studio-admin .studio-card-progress small {
-  color: #9facbf;
+  color: #ababab;
   font-size: 10px;
 }
 .studio-admin .studio-client-open {
@@ -171,9 +171,9 @@
   height: 88dvh;
   max-height: 88dvh;
   padding: 0;
-  border: 1px solid #707a9870;
+  border: 1px solid #7a7a7a70;
   border-radius: 20px;
-  background: #151c2af7;
+  background: #1c1c1cf7;
   color: var(--color-text);
   backdrop-filter: blur(28px);
   box-shadow: 0 30px 100px color-mix(in srgb, var(--mel-black) 53.33%, transparent);
@@ -185,7 +185,7 @@
   animation: studio-preview-enter 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .studio-admin .studio-work-preview::backdrop {
-  background: #050917a8;
+  background: #090909a8;
   backdrop-filter: blur(7px);
 }
 .studio-admin .studio-preview-heading {
@@ -226,7 +226,7 @@
   align-items: center;
   padding: 16px 28px;
   border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-300) 14.12%, transparent);
-  background: #111824;
+  background: #171717;
   flex-shrink: 0;
 }
 .studio-admin .studio-selection-preview {
@@ -240,7 +240,7 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  background: #0a0f18;
+  background: #0f0f0f;
   border: 1px solid color-mix(in srgb, var(--mel-periwinkle-300) 14.9%, transparent);
   border-radius: 12px;
 }
@@ -254,12 +254,12 @@
   display: grid;
   gap: 6px;
   padding: 14px 16px;
-  background: #1a2231;
+  background: #212121;
   font-size: 12px;
   white-space: pre-wrap;
 }
 .studio-admin .studio-main-preview figcaption > span {
-  color: #bdc8dc;
+  color: #c7c7c7;
 }
 .studio-admin .studio-selected-filmstrip {
   display: flex;
@@ -276,8 +276,8 @@
   padding: 0;
   border-radius: 8px;
   overflow: hidden;
-  color: #b9c6dc;
-  background: #20293a;
+  color: #c5c5c5;
+  background: #282828;
   cursor: pointer;
 }
 .studio-admin .studio-selected-filmstrip button[aria-pressed='true'] {
@@ -313,14 +313,14 @@
 }
 .studio-admin .studio-image-arrows button {
   pointer-events: auto;
-  background: #0a0f18c9;
+  background: #0f0f0fc9;
 }
 .studio-admin .studio-check {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: #c9d2e1;
+  color: #d1d1d1;
 }
 .studio-admin .studio-check input {
   width: 16px;
@@ -333,7 +333,7 @@
   gap: 12px;
 }
 .studio-admin .studio-price-review dt {
-  color: #b8c3d5;
+  color: #c2c2c2;
 }
 .studio-admin .studio-price-review dd {
   margin: 0;
@@ -365,7 +365,7 @@
 }
 .studio-admin .studio-finance-metrics p {
   font-size: 11px;
-  color: #abb9d0;
+  color: #b8b8b8;
   margin-top: 0;
 }
 .studio-admin .studio-finance-metrics strong {
@@ -386,7 +386,7 @@
   justify-content: center;
   gap: 20px;
   font-size: 11px;
-  color: #bbc8db;
+  color: #c7c7c7;
   margin: 6px 0 16px;
 }
 .studio-admin .studio-chart-legend > span {
@@ -400,7 +400,7 @@
   border-radius: 50%;
 }
 .studio-admin .studio-chart summary {
-  color: #aebbd0;
+  color: #bababa;
   font-size: 11px;
 }
 .studio-admin .studio-ledger-row {
@@ -484,7 +484,7 @@
 }
 .studio-admin .studio-fieldset legend {
   padding: 0 6px;
-  color: #b3bfd2;
+  color: #bebebe;
   font-size: 12px;
 }
 .studio-admin .studio-facebook-grid {
@@ -518,7 +518,7 @@
 }
 .studio-admin .studio-post-metrics small {
   display: block;
-  color: #b5c0d5;
+  color: #bfbfbf;
   font-size: 11px;
 }
 .studio-admin .studio-post-metrics strong {

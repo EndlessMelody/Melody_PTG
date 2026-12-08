@@ -19,6 +19,12 @@ const admin = await browser.newContext(),
   client = await browser.newContext(),
   outsider = await browser.newContext(),
   guest = await browser.newContext();
+// Fresh test tabs would open on the gallery cover; verify-portal-ui covers that screen.
+await client.addInitScript(() => {
+  try {
+    sessionStorage.setItem('melody-gallery-cover', 'seen');
+  } catch {}
+});
 const cp = await client.newPage(),
   ap = await admin.newPage(),
   gp = await guest.newPage();
@@ -334,16 +340,20 @@ try {
   await cp.goto(`${origin}/client/?booking=${booking.id}&tab=photos`, { waitUntil: 'networkidle' });
   await expect(cp.getByRole('button', { name: 'Trang sau', exact: true })).toBeVisible();
   await cp.getByLabel('Tìm tên file ảnh', { exact: true }).fill('frame-00');
-  await expect(cp.locator('.p-photo-grid .p-photo')).toHaveCount(1);
+  await expect(cp.locator('.sheet-grid .sheet-frame')).toHaveCount(1);
   await cp.getByRole('button', { name: 'Xem frame-00.jpg', exact: true }).click();
   await expect(cp.locator('dialog[open]')).toBeVisible();
+  // "Not sure" is a mark in the loupe now (key U), next to favourite and select.
+  await cp
+    .locator('dialog.loupe')
+    .getByRole('button', { name: /^Đang phân vân/ })
+    .click();
   await cp.keyboard.press('Escape');
   await expect
     .poll(async () =>
       (await read()).upgrade.progress.some((p) => p.photo_id === first.id && p.seen),
     )
     .toBe(true);
-  await cp.getByRole('button', { name: 'Đang phân vân', exact: true }).last().click();
   await expect
     .poll(async () =>
       (await read()).upgrade.progress.some((p) => p.photo_id === first.id && p.uncertain),

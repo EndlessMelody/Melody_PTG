@@ -21,6 +21,12 @@ const admin = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: 'reduce',
   });
+// Fresh test tabs would open on the gallery cover; verify-portal-ui covers that screen.
+await client.addInitScript(() => {
+  try {
+    sessionStorage.setItem('melody-gallery-cover', 'seen');
+  } catch {}
+});
 const errors = [],
   audits = [];
 for (const ctx of [admin, client, publicContext])
@@ -228,20 +234,20 @@ try {
   await upload('IMG_002.JPG', b.id);
   await command('album_publish', {}, b.id);
   await cp.goto(origin + '/client/?tab=photos');
-  await expect(cp.locator('.p-favorite-button').first()).toBeEnabled();
+  await expect(cp.locator('.sheet-favorite').first()).toBeEnabled();
   const d = await detail(),
     f = d.photos[0],
     total = d.booking.total;
-  await cp.locator('.p-favorite-button').first().click();
+  await cp.locator('.sheet-favorite').first().click();
   await expect.poll(async () => (await detail()).favorites.length).toBe(1);
   assert.equal((await detail()).booking.total, total);
   assert.equal((await detail()).selections.length, 0);
   const cp2 = await client.newPage();
   await cp2.goto(origin + '/client/?tab=photos');
-  await expect(cp2.locator('.p-favorite-button').first()).toBeEnabled();
-  await cp.locator('.p-favorite-button').nth(1).click();
+  await expect(cp2.locator('.sheet-favorite').first()).toBeEnabled();
+  await cp.locator('.sheet-favorite').nth(1).click();
   await expect.poll(async () => (await detail()).favorites.length).toBe(2);
-  await cp2.locator('.p-favorite-button').first().click();
+  await cp2.locator('.sheet-favorite').first().click();
   await expect(cp2.getByRole('heading', { name: /cần đối chiếu/i })).toBeVisible();
   await cp2.close();
   // Fail at the fetch boundary before any bytes can reach the server. Browser
@@ -256,7 +262,7 @@ try {
     };
   });
   await client.setOffline(true);
-  await cp.locator('.p-favorite-button').first().click();
+  await cp.locator('.sheet-favorite').first().click();
   await expect(cp.getByText(/Yêu thích: Chưa lưu lên máy chủ/)).toBeVisible();
   assert.equal((await detail()).favorites.length, 2);
   await expect
@@ -284,12 +290,12 @@ try {
   assert.equal((await detail()).favorites.length, 2);
   const restored = await client.newPage();
   await restored.goto(origin + '/client/?tab=photos');
-  await expect(restored.locator('.p-photo')).toHaveCount(2);
+  await expect(restored.locator('.sheet-frame')).toHaveCount(2);
 
   await restored.getByRole('button', { name: 'Khôi phục bản trên thiết bị', exact: true }).click();
   await expect.poll(async () => (await detail()).favorites.length).toBe(1);
-  await restored.locator('.p-photo-caption input[type=checkbox]').first().check();
-  await restored.locator('.p-photo-caption input[type=checkbox]').nth(1).check();
+  await restored.locator('.sheet-caption input[type=checkbox]').first().check();
+  await restored.locator('.sheet-caption input[type=checkbox]').nth(1).check();
   await expect.poll(async () => (await detail()).selections.length).toBe(2);
   const selected = await detail();
   await req(client, '/api/client/command', {

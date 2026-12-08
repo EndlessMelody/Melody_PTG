@@ -22,8 +22,8 @@ export default function StudioChart({
         <title id={id}>{title}</title>
         {[0, 0.5, 1].map((t) => (
           <g key={t}>
-            <line x1="40" x2="700" y1={35 + t * 155} y2={35 + t * 155} stroke="#a6b0c325" />
-            <text x="36" y={39 + t * 155} textAnchor="end" fill="#a6b0c3" fontSize="10">
+            <line x1="40" x2="700" y1={35 + t * 155} y2={35 + t * 155} stroke="#afafaf25" />
+            <text x="36" y={39 + t * 155} textAnchor="end" fill="#afafaf" fontSize="10">
               {new Intl.NumberFormat('vi', { notation: 'compact' }).format(max - t * span)}
             </text>
           </g>
@@ -48,7 +48,7 @@ export default function StudioChart({
         ))}
         {rows.map((r, i) =>
           i === 0 || i === rows.length - 1 || i === Math.floor(rows.length / 2) ? (
-            <text key={i} x={x(i)} y="215" fill="#a6b0c3" fontSize="10" textAnchor="middle">
+            <text key={i} x={x(i)} y="215" fill="#afafaf" fontSize="10" textAnchor="middle">
               {r.label}
             </text>
           ) : null,

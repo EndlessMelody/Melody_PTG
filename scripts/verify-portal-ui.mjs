@@ -28,7 +28,15 @@ const page = await admin.newPage(),
 for (const p of [page, cp]) {
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => {
-    if (m.type() === 'error' && !m.text().includes('favicon')) errors.push(m.text());
+    if (m.type() !== 'error' || m.text().includes('favicon')) return;
+    // Without a Google Drive connection (local dev) the originals upload is answered with
+    // 409 DRIVE_REQUIRED, which the picker handles by skipping the full-resolution original.
+    if (
+      m.text().includes('status of 409') &&
+      m.location().url.includes('/api/admin/originals/start')
+    )
+      return;
+    errors.push(m.text());
   });
 }
 async function audit(p, label) {
@@ -118,7 +126,7 @@ try {
     .getByLabel('Ảnh preview', { exact: true })
     .setInputFiles({ name: 'UI-test-frame.jpg', mimeType: 'image/jpeg', buffer: fixture });
   await page.getByRole('button', { name: 'Upload các ảnh đã chọn' }).click();
-  await expect(page.locator('.p-photo')).toHaveCount(1, { timeout: 20000 });
+  await expect(page.locator('.sheet-frame')).toHaveCount(1, { timeout: 20000 });
   await page.getByRole('button', { name: 'Công bố album cho khách' }).click();
   await expect(page.locator('.p-booking-header>:is(.p-badge, .ui-badge)')).toHaveText(
     'Chờ chọn ảnh',
@@ -138,14 +146,18 @@ try {
   await cp.getByRole('button', { name: 'Checklist chuẩn bị', exact: true }).click();
   await expect(cp.locator('.p-checklist input').first()).toBeChecked();
   await cp.getByRole('button', { name: 'Ảnh', exact: true }).click();
-  await expect(cp.locator('.p-photo img')).toBeVisible();
-  await cp.locator('.p-photo input[type=checkbox]').check();
+  // A published album opens on its cover once per tab.
+  await expect(cp.getByRole('heading', { level: 2, name: /./ }).first()).toBeVisible();
+  await expect(cp.locator('.gallery-cover img')).toBeVisible();
+  await cp.getByRole('button', { name: 'Xem ảnh của bạn', exact: true }).click();
+  await expect(cp.locator('.sheet-frame img')).toBeVisible();
+  await cp.locator('.sheet-frame input[type=checkbox]').check();
   await cp.getByRole('button', { name: 'Thêm ghi chú', exact: true }).click();
   await cp.getByLabel('Ghi chú frame').fill('Giữ màu tự nhiên.');
   await cp.getByRole('button', { name: 'Đóng', exact: true }).click();
   await expect(cp.locator('.p-dock-summary')).toContainText('Đã lưu');
   await cp.reload();
-  await expect(cp.locator('.p-photo input[type=checkbox]')).toBeChecked();
+  await expect(cp.locator('.sheet-frame input[type=checkbox]')).toBeChecked();
   await cp.getByRole('button', { name: 'Xem / sửa ghi chú', exact: true }).click();
   await expect(cp.getByLabel('Ghi chú frame')).toHaveValue('Giữ màu tự nhiên.');
   await cp.getByRole('button', { name: 'Đóng', exact: true }).click();

@@ -63,7 +63,7 @@ async function seed(label, stage, dueDays = null) {
   const existing = await request(admin, '/api/admin/data');
   const occupied = [
     ...existing.bookings.filter(
-      (b) => !['cancelled', 'completed', 'discussion', 'awaiting_deposit'].includes(b.status),
+      (b) => !['cancelled', 'discussion', 'awaiting_deposit'].includes(b.status),
     ),
     ...existing.blocks,
   ];

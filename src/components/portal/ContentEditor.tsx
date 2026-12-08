@@ -12,6 +12,13 @@ import { api } from './ui';
 import DrivePicker from './DrivePicker';
 import EnglishEditor from './EnglishEditor';
 import type { PreflightIssue } from '../../lib/portal/operations';
+import { toExposure, type Exposure } from '../../lib/exposure';
+
+/**
+ * Capture settings read from uploads that the draft does not use yet. The upload callbacks set
+ * the photo's URL somewhere in the draft; the next change stores its settings beside it.
+ */
+const pendingExposure = new Map<string, Exposure>();
 const contentSections = [
   'general',
   'about',
@@ -39,6 +46,8 @@ function AssetUpload({ onUpload, label }: { onUpload: (url: string) => void; lab
           const file = f.get('asset');
           if (!(file instanceof File) || !file.size) throw new Error('Hãy chọn ảnh.');
           const result = await uploadPhoto(file);
+          const exposure = toExposure(result.exif);
+          if (exposure) pendingExposure.set(result.url!, exposure);
           onUpload(result.url!);
         }}
       >
@@ -124,6 +133,14 @@ export default function ContentEditor({
   function change(fn: (c: PromotionContent) => void) {
     const next = structuredClone(draft);
     fn(next);
+    if (pendingExposure.size) {
+      const used = JSON.stringify(next);
+      for (const [url, exposure] of pendingExposure)
+        if (used.includes(url)) {
+          next.photoExposure = { ...next.photoExposure, [url]: exposure };
+          pendingExposure.delete(url);
+        }
+    }
     autosave.change(next);
   }
   async function save() {

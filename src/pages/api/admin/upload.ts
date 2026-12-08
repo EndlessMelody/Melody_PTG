@@ -5,6 +5,7 @@ import { endpoint, json, limit, sameOrigin } from '../../../lib/server/http';
 import { requireAdmin } from '../../../lib/server/auth';
 import { AppError } from '../../../lib/server/config';
 import { store } from '../../../lib/server/store';
+import { photoMeta, type StoredPhotoMeta } from '../../../lib/server/photo-meta';
 export const POST = endpoint(async (ctx) => {
   sameOrigin(ctx);
   const actor = await requireAdmin(ctx);
@@ -43,6 +44,7 @@ export const POST = endpoint(async (ctx) => {
       p_admin: true,
     });
   let bytes: Buffer;
+  let meta: StoredPhotoMeta | undefined;
   try {
     const image = sharp(Buffer.from(await file.arrayBuffer()), {
       limitInputPixels: 40000000,
@@ -54,11 +56,16 @@ export const POST = endpoint(async (ctx) => {
       !(metadata.format === 'heif' && metadata.compression === 'av1')
     )
       throw new Error();
-    bytes = await image
+    const output = await image
       .rotate()
       .resize(2200, 2200, { fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 84 })
-      .toBuffer();
+      .toBuffer({ resolveWithObject: true });
+    bytes = output.data;
+    if (bookingId && !form.get('proofPhotoId')) {
+      const { dominant } = await sharp(bytes).resize(64, 64, { fit: 'inside' }).stats();
+      meta = photoMeta(form.get('meta'), output.info, dominant);
+    }
   } catch {
     throw new AppError(400, 'INVALID_IMAGE', 'Ảnh không hợp lệ hoặc vượt kích thước cho phép.');
   }
@@ -101,7 +108,7 @@ export const POST = endpoint(async (ctx) => {
               .max(2000)
               .parse(form.get('change_note') || ''),
           }
-        : { filename, path, kind, sort_order: 0 },
+        : { filename, path, kind, sort_order: 0, meta },
       p_actor: actor,
       p_booking_id: bookingId,
     });

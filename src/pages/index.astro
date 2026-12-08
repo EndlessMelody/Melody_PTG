@@ -14,6 +14,9 @@ import AboutSection from '../components/sections/AboutSection.astro';
 import FaqSection from '../components/sections/FaqSection.astro';
 import ContactSection from '../components/sections/ContactSection.astro';
 import RetouchStory from '../components/RetouchStory.astro';
+import StageChapters from '../components/sections/StageChapters.astro';
+// Shots 2–4 (IMMERSIVE-DIRECTION.md) are behind the same switch as the hero camera until launch.
+const stageChapters = Astro.url.searchParams.get('stage') === 'camera';
 const logoPath = existsSync(resolve('public/brand/melody-logo.png')) ? site.logoPath : undefined;
 ---
 
@@ -29,6 +32,7 @@ const logoPath = existsSync(resolve('public/brand/melody-logo.png')) ? site.logo
   }
   <main id="main">
     <HeroSection logoPath={logoPath} />
+    {stageChapters && <StageChapters />}
     <WorkSection />
     <RetouchStory />
     <PricingSection />

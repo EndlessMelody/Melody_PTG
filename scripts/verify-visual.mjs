@@ -36,7 +36,8 @@ for (const [width, height] of [
       top: Math.round(rect.top),
     };
   });
-  if (!refreshedHeader.visible || refreshedHeader.position !== 'fixed' || refreshedHeader.top !== 0)
+  // The rectangular header sits in normal flow; the floating island takes over once it scrolls away.
+  if (!refreshedHeader.visible || refreshedHeader.position === 'fixed' || refreshedHeader.top !== 0)
     errors.push(`${width}: old header disappeared or moved after refresh`);
   if ((await page.locator('.hero-intro').count()) !== 0)
     errors.push(`${width}: removed landing intro header is still rendered`);
@@ -46,7 +47,7 @@ for (const [width, height] of [
     pageOverflow: document.documentElement.scrollWidth > innerWidth,
     headerLogo: document.querySelector('.site-header .brand-logo-frame').getBoundingClientRect()
       .width,
-    heroLogo: document.querySelector('.hero-logo').getBoundingClientRect().width,
+    heroLogo: document.querySelector('.hero-logo')?.getBoundingClientRect().width ?? 0,
     priceCards: [...document.querySelectorAll('.price-panel')].map((card) => ({
       top: card.getBoundingClientRect().top,
       height: card.getBoundingClientRect().height,
@@ -59,11 +60,8 @@ for (const [width, height] of [
     sections: [...document.querySelectorAll('main > section')].map((s) => ({
       id: s.id || 'manifesto',
       height: Math.round(s.getBoundingClientRect().height),
-      available:
-        innerHeight -
-        (s.id === 'top'
-          ? 0
-          : document.querySelector('.site-header').getBoundingClientRect().height),
+      // The header scrolls away with the page, so a chapter may use the whole viewport.
+      available: innerHeight,
       overflowing: s.scrollWidth > s.clientWidth,
       clipped:
         s.scrollHeight > s.clientHeight + 1 &&
@@ -78,11 +76,11 @@ for (const [width, height] of [
       })
       .map((e) => e.textContent.slice(0, 50)),
   }));
-  if (metrics.headerLogo !== (width <= 700 ? 84 : 96))
+  if (metrics.headerLogo !== (width <= 700 ? 84 : 108))
     errors.push(`${width}: wrong header logo size`);
   if (metrics.priceCards.length !== 3) errors.push(`${width}: expected three pricing cards`);
   const heroPrices = await page
-    .locator('.hero-starting-price a')
+    .locator('.ex-hero__prices a')
     .evaluateAll((links) =>
       links.map((link) => ({ href: link.getAttribute('href'), text: link.textContent.trim() })),
     );
@@ -106,8 +104,15 @@ for (const [width, height] of [
     errors.push(`${width}: pricing cards or CTAs are not aligned`);
   for (const section of metrics.sections) {
     // The inquiry wizard keeps full-size fields and grows naturally; it is no longer
-    // the old collapsed contact card. Clipping and overflow checks still apply.
-    if (section.id !== 'contact' && height >= 740 && section.height > section.available + 4)
+    // the old collapsed contact card. Fees holds the package chooser above the three
+    // price cards, and below 1024px chapters stack and grow (only the desktop hero
+    // is designed to fit one screen). Clipping and overflow checks still apply.
+    if (
+      !['contact', 'fees'].includes(section.id) &&
+      width >= 1024 &&
+      height >= 740 &&
+      section.height > section.available + 4
+    )
       errors.push(`${width}: collapsed ${section.id} exceeds the viewport`);
     if (section.clipped) errors.push(`${width}: ${section.id} clips vertically expanded content`);
   }
@@ -205,7 +210,7 @@ for (const [width, height] of [
         errors.push(`${width}: ${id} sticky panel escaped its section bounds`);
     }
   }
-  if (width < 1440) {
+  if (width < 1024) {
     const menuToggle = page.locator('.site-header .menu-toggle');
     const firstMobileLink = page.locator('.mobile-menu nav a').first();
     await menuToggle.click();
@@ -218,7 +223,7 @@ for (const [width, height] of [
     if (await page.evaluate(() => document.body.classList.contains('menu-open')))
       errors.push('Navigation did not unlock body');
   }
-  const facebook = page.getByRole('link', { name: 'Nhắn qua Facebook' });
+  const facebook = page.locator('#top').getByRole('link', { name: 'Nhắn qua Facebook' });
   if ((await facebook.getAttribute('href')) !== 'https://www.facebook.com/Endless.Melody')
     errors.push('Wrong booking link');
   const faqNumbers = await page.locator('.faq-accordion summary .technical-copy').allTextContents();

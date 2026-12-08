@@ -1,6 +1,9 @@
+import type { Exposure } from '../exposure';
+import type { PhotoMeta } from '../photo-size';
 import type { pricing } from '../../content/pricing';
 import type { StudioData } from './operations';
 import type { UpgradeDetail } from './client-upgrade';
+import type { PhotoExif } from '../exif';
 
 export const statuses = [
   'discussion',
@@ -34,6 +37,10 @@ export interface CatalogPackage {
 export interface PromotionContent {
   english?: Record<string, string>;
   drivePhotoDetails?: Record<string, { title: string; alt: string; credit: string }>;
+  /** Size and dominant colour per public photo URL, filled by the server on save. */
+  photoMeta?: Record<string, PhotoMeta>;
+  /** Real capture settings per public photo URL (src/lib/exposure.ts), from EXIF or Drive. */
+  photoExposure?: Record<string, Exposure>;
   about: {
     portrait: string;
     portraitAlt: string;
@@ -196,6 +203,19 @@ export interface Photo {
   /** Studio only: full-resolution file on Google Drive, when one was uploaded. */
   original_path?: string | null;
   sort_order: number;
+  /** Pixel size after orientation; null for photos uploaded before 4 Dec 2026. */
+  width?: number | null;
+  height?: number | null;
+  taken_at?: string | null;
+  exif?: PhotoExif;
+  /** Percent from the left/top that a crop must keep in frame. */
+  focal_x?: number;
+  focal_y?: number;
+  /** `#rrggbb`, measured on the preview; matte while loading, source of the adaptive accent. */
+  dominant_color?: string | null;
+  /** Studio only: culling marks, stripped from client reads. */
+  pick?: 'none' | 'pick' | 'reject';
+  rating?: number;
 }
 export interface Selection {
   photo_id: string;

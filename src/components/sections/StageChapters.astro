@@ -1,0 +1,446 @@
+---
+// Shots 2–4 of the home storyboard (IMMERSIVE-DIRECTION.md §5): "Beyond the viewfinder"
+// (the camera's lens, the iris, the first featured photo seen through it) and the exhibition
+// roll. The DOM here is the real content and the fallback: every project is a plain link in
+// visual order, and without WebGL the chapter is one static frame. The stage (src/scripts/stage)
+// only mirrors these photos and adds the motion.
+import { photoAttrs } from '../../lib/photo-size';
+import { profile } from '../../content/profile';
+import { site } from '../../content/site';
+const content = Astro.locals.content;
+// Ch 02 "Beyond the glass" (ANATOMY-OF-A-FRAME.md): Melody's own words about how she shoots,
+// one line per pair of lens elements. Same text as the About section, so it stays translated.
+const introduction = content?.introduction || profile.introduction;
+const approach = ['Hỗ trợ tạo dáng', 'Cùng xây concept', 'Retouch tự nhiên'];
+
+// Ch 03 "The optical universe": one lens group per real offer (src/lib/optics.ts).
+import { opticOffers, type OfferPhoto } from '../../lib/optics';
+import { pricing as defaultPricing, type ShootMode } from '../../content/pricing';
+import { driveConfigured, driveSnapshot, drivePhotos } from '../../lib/server/drive';
+import { exposureParts } from '../../lib/exposure';
+const drive = driveConfigured() ? await driveSnapshot().catch(() => null) : null;
+const driveByMode = new Map<string, OfferPhoto>();
+if (drive && content)
+  for (const photo of drivePhotos(drive, content))
+    for (const mode of photo.modes)
+      if (!driveByMode.has(mode))
+        driveByMode.set(mode, {
+          url: photo.url,
+          alt: photo.alt,
+          width: photo.width,
+          height: photo.height,
+        });
+const offers = opticOffers(content, content?.pricing ?? defaultPricing, (mode: ShootMode) =>
+  driveByMode.get(mode),
+);
+// Ch 04: the featured photo's real capture settings, if it carries any.
+const exposure = (first: { cover: string } | undefined) =>
+  exposureParts(first ? content?.photoExposure?.[first.cover] : undefined);
+const STOPS = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16];
+// Ch 07 "The last frame": the same two ways to book as the hero.
+const facebook = content?.settings.facebook || site.socials[0].href;
+// Ch 05 "Where light becomes memory": what the sensor does, in the order the stage shows it.
+const sensorSteps = [
+  'Ánh sáng chạm cảm biến',
+  'Mỗi điểm ảnh chỉ nhận một màu',
+  'Ghép lại thành bức ảnh',
+];
+const projects = content?.projects ?? [];
+const featured = (content?.featuredProjectIds ?? [])
+  .map((id) => projects.find((p) => p.id === id))
+  .filter((p): p is NonNullable<typeof p> => !!p);
+const roll = (featured.length ? featured : projects).slice(0, 8);
+const meta = content?.photoMeta;
+const first = roll[0];
+// The focus ring (ANATOMY-OF-A-FRAME.md, Phase E): one link per chapter, in journey order.
+const chapters = [
+  { id: 'top', name: 'Mở đầu' },
+  { id: 'glass', name: 'Sau lớp kính' },
+  { id: 'optics', name: 'Vũ trụ quang học' },
+  ...(first
+    ? [
+        { id: 'beyond', name: 'Phía sau ống kính' },
+        { id: 'sensor', name: 'Nơi ánh sáng thành ký ức' },
+        { id: 'roll', name: 'Bộ ảnh nổi bật' },
+        { id: 'last', name: 'Khung hình tiếp theo' },
+      ]
+    : []),
+];
+// The iris opening as a CSS polygon (9 blades), for the static frame.
+const iris = Array.from({ length: 9 }, (_, i) => {
+  const a = (i / 9) * Math.PI * 2 - Math.PI / 2;
+  return `${(50 + 46 * Math.cos(a)).toFixed(2)}% ${(50 + 46 * Math.sin(a)).toFixed(2)}%`;
+}).join(', ');
+---
+
+<nav class="ex-ring" aria-label="Các chương" data-photo-theme="dark" data-ring>
+  <ol class="ex-ring__scale">
+    {
+      chapters.map((chapter, i) => (
+        <li>
+          <a class="ex-ring__link" href={`#${chapter.id}`} data-ring-link>
+            <span class="ex-ring__num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="ex-ring__name">{chapter.name}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <span class="ex-ring__index" aria-hidden="true"></span>
+</nav>
+
+<section
+  class="ex-glass"
+  id="glass"
+  aria-labelledby="glass-title"
+  data-photo-theme="dark"
+  data-stage-glass
+>
+  <div class="ex-glass__frame">
+    <p class="ex-glass__eyebrow">02 · Sau lớp kính</p>
+    <div class="ex-glass__lines">
+      <h2 class="ex-glass__line ex-glass__line--title" id="glass-title" data-glass-line>
+        Bạn tập trung<br />vào nhân vật.<br /><em>Mình lo phần<br />khung hình.</em>
+      </h2>
+      <p class="ex-glass__line ex-glass__line--text" data-glass-line>{introduction}</p>
+      <ol class="ex-glass__line ex-glass__line--steps" data-glass-line>
+        {
+          approach.map((step, i) => (
+            <li>
+              <span class="ex-glass__index">{String(i + 1).padStart(2, '0')}</span>
+              <span>{step}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+<section
+  class="ex-optics"
+  id="optics"
+  aria-labelledby="optics-title"
+  data-photo-theme="dark"
+  data-stage-optics
+>
+  <div class="ex-optics__frame">
+    <h2 class="ex-glass__eyebrow" id="optics-title">03 · Vũ trụ quang học</h2>
+    <ol class="ex-optics__list">
+      {
+        offers.map((offer, i) => (
+          <li class="ex-optics__offer" data-optic data-optic-id={offer.id}>
+            <figure class="ex-optics__photo">
+              {offer.photo ? (
+                <img
+                  {...photoAttrs(
+                    meta,
+                    offer.photo.url,
+                    {
+                      width: offer.photo.width ?? 1000,
+                      height: offer.photo.height ?? 1250,
+                    },
+                    '(max-width: 760px) 70vw, 34vw',
+                  )}
+                  alt={offer.photo.alt}
+                  style={
+                    offer.photo.focal
+                      ? `object-position:${offer.photo.focal.x}% ${offer.photo.focal.y}%`
+                      : undefined
+                  }
+                  data-stage-photo
+                  data-stage-optic-photo
+                  loading="lazy"
+                />
+              ) : (
+                <span class="ex-optics__empty" aria-hidden="true" />
+              )}
+            </figure>
+            <div class="ex-optics__copy">
+              <span class="ex-glass__index">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="ex-optics__name">{offer.name}</h3>
+              <p class="ex-optics__line">{offer.line}</p>
+              <p class="ex-optics__price">
+                {offer.unit ? (
+                  <>
+                    <strong>{offer.price}</strong> <span>{offer.unit}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Từ</span> <strong>{offer.price}</strong>
+                  </>
+                )}
+              </p>
+              <a class="ex-optics__link" href="#fees">
+                Xem bảng giá <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+{
+  first && (
+    <>
+      <section
+        class="ex-through"
+        id="beyond"
+        aria-labelledby="beyond-title"
+        data-photo-theme="dark"
+        data-stage-through
+      >
+        <div class="ex-through__frame">
+          <h2 class="ex-through__line" id="beyond-title">
+            Phía sau ống kính
+          </h2>
+          <figure class="ex-through__still ex-af" style={`--iris:polygon(${iris})`}>
+            <img
+              {...photoAttrs(
+                meta,
+                first.cover,
+                { width: 1000, height: 1250 },
+                '(max-width: 760px) 80vw, 50vw',
+              )}
+              alt=""
+              style={`object-position:${first.focal.x}% ${first.focal.y}%`}
+              data-stage-photo
+              data-stage-through-photo
+              loading="lazy"
+            />
+          </figure>
+          <div class="ex-through__foot">
+            <ol class="ex-through__scale" aria-hidden="true" data-stop-scale>
+              {STOPS.map((stop) => (
+                <li data-stop={stop}>{stop}</li>
+              ))}
+            </ol>
+            {exposure(first).length > 0 && (
+              <p class="ex-through__exif">
+                <span class="ex-through__exif-label">Thông số thật của ảnh</span>
+                {exposure(first).map((part) => (
+                  <>
+                    {' '}
+                    <span class="ex-through__exif-value">{part.text}</span>
+                  </>
+                ))}
+              </p>
+            )}
+            <a class="ex-through__skip" href="#roll">
+              Bỏ qua
+            </a>
+          </div>
+        </div>
+      </section>
+      <section
+        class="ex-sensor"
+        id="sensor"
+        aria-labelledby="sensor-title"
+        data-photo-theme="dark"
+        data-stage-sensor
+      >
+        <div class="ex-sensor__frame">
+          <h2 class="ex-glass__eyebrow" id="sensor-title">
+            05 · Nơi ánh sáng thành ký ức
+          </h2>
+          <figure class="ex-sensor__still ex-af" data-sensor-still>
+            <img
+              {...photoAttrs(
+                meta,
+                first.cover,
+                { width: 1000, height: 1250 },
+                '(max-width: 760px) 90vw, 60vw',
+              )}
+              alt=""
+              style={`object-position:${first.focal.x}% ${first.focal.y}%`}
+              data-stage-photo
+              data-stage-sensor-photo
+              loading="lazy"
+            />
+          </figure>
+          <ol class="ex-sensor__steps">
+            {sensorSteps.map((step, i) => (
+              <li data-sensor-step>
+                <span class="ex-glass__index">{String(i + 1).padStart(2, '0')}</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <section
+        class="ex-roll"
+        id="roll"
+        aria-labelledby="roll-title"
+        data-photo-theme="dark"
+        data-stage-roll
+        tabindex="-1"
+      >
+        <div class="ex-roll__stage" data-roll-stage>
+          <header class="ex-roll__head">
+            <p class="ex-roll__eyebrow">06 · Bộ ảnh nổi bật</p>
+            <h2 id="roll-title">Những câu chuyện bằng hình.</h2>
+          </header>
+          <ol class="ex-roll__track" data-roll-track>
+            {roll.map((p) => (
+              <li class="ex-roll__item" data-roll-item>
+                <a class="ex-roll__frame" href={`/work/${p.slug}/`}>
+                  <span class="ex-roll__photo">
+                    <img
+                      {...photoAttrs(
+                        meta,
+                        p.cover,
+                        { width: 800, height: 1000 },
+                        '(max-width: 760px) 64vw, 30vw',
+                      )}
+                      alt=""
+                      style={`object-position:${p.focal.x}% ${p.focal.y}%`}
+                      data-stage-photo
+                      data-stage-roll-photo
+                      loading="lazy"
+                    />
+                  </span>
+                  <span class="ex-roll__title">{p.title}</span>
+                  <span class="ex-roll__meta">
+                    {p.mood || p.category} · {p.photos.length} <span>ảnh</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <a class="ex-roll__all" href="/sample/">
+            Xem toàn bộ ảnh mẫu <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+      <section
+        class="ex-last"
+        id="last"
+        aria-labelledby="last-title"
+        data-photo-theme="dark"
+        data-stage-last
+      >
+        <div class="ex-last__frame">
+          <div class="ex-last__text">
+            <p class="ex-glass__eyebrow">07 · Khung hình tiếp theo</p>
+            <h2 class="ex-last__line" id="last-title">
+              Câu chuyện của bạn.
+              <br />
+              Ống kính của mình.
+              <>
+                <br />
+                <em>Khung hình tiếp theo của chúng ta.</em>
+              </>
+            </h2>
+            <div class="ex-last__actions">
+              <a class="button button--primary" href="#contact">
+                Gửi yêu cầu đặt chụp
+              </a>
+              <a
+                class="button button--outline"
+                href={facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Nhắn qua Facebook
+              </a>
+            </div>
+          </div>
+          <div class="ex-last__camera" aria-hidden="true" data-last-host />
+        </div>
+      </section>
+    </>
+  )
+}
+
+<script>
+  import '../../scripts/journey-ring';
+</script>
+
+<script>
+  // Ch 03 with the stage: offers share one place and each is visible only during its hold, so a
+  // link reached by keyboard brings the page to that offer's hold.
+  import { OPTICS } from '../../scripts/stage/timeline';
+  const optics = document.querySelector<HTMLElement>('[data-stage-optics]');
+  if (optics)
+    for (const [i, offer] of optics.querySelectorAll<HTMLElement>('[data-optic]').entries())
+      offer.addEventListener('focusin', () => {
+        if (!document.documentElement.hasAttribute('data-stage-camera')) return;
+        const hold = OPTICS.holds[i];
+        if (!hold) return;
+        // After the browser's own scroll-into-view for the focused link.
+        requestAnimationFrame(() => {
+          const top = optics.getBoundingClientRect().top + scrollY;
+          const span = optics.offsetHeight - innerHeight;
+          scrollTo({ top: top + ((hold[0] + hold[1]) / 2) * span, behavior: 'instant' });
+        });
+      });
+</script>
+
+<script>
+  // Ch 06 with the stage: the roll is browsable only during its hold (before it, it is still
+  // arriving; after it, it is on the camera's screen), so keyboard focus brings it to the hold.
+  import { ROLL } from '../../scripts/stage/timeline';
+  const rollSection = document.querySelector<HTMLElement>('[data-stage-roll]');
+  rollSection?.addEventListener('focusin', () => {
+    if (!document.documentElement.hasAttribute('data-stage-camera')) return;
+    requestAnimationFrame(() => {
+      const box = rollSection.getBoundingClientRect();
+      const span = rollSection.offsetHeight - innerHeight;
+      const r = -box.top / Math.max(1, span);
+      if (r >= ROLL.hold[0] && r <= ROLL.hold[1]) return;
+      const top = box.top + scrollY;
+      scrollTo({ top: top + ((ROLL.hold[0] + ROLL.hold[1]) / 2) * span, behavior: 'instant' });
+    });
+  });
+</script>
+
+<script>
+  // The roll's centred frame is the one in focus; hovering or focusing a frame pulls focus to
+  // it. Frames sit on a shallow arc: the further from centre, the lower and smaller. The stage
+  // reads `data-roll-focus` to rack focus on its planes.
+  import { motionPreference } from '../../scripts/motion-preference';
+  for (const track of document.querySelectorAll<HTMLElement>('[data-roll-track]')) {
+    const items = [...track.querySelectorAll<HTMLElement>('[data-roll-item]')];
+    let pointed: HTMLElement | undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const box = track.getBoundingClientRect();
+      const centre = box.left + box.width / 2;
+      let nearest = items[0];
+      let best = Infinity;
+      const still = motionPreference.matches;
+      for (const item of items) {
+        const r = item.getBoundingClientRect();
+        // −1 … 1 across half the track; 0 = centred.
+        const d = Math.max(-1, Math.min(1, (r.left + r.width / 2 - centre) / (box.width / 2)));
+        if (Math.abs(d) < best) [best, nearest] = [Math.abs(d), item];
+        item.style.setProperty('--arc-y', still ? '0px' : `${(d * d * 3.2).toFixed(2)}svh`);
+        item.style.setProperty('--arc-scale', still ? '1' : (1 - Math.abs(d) * 0.08).toFixed(3));
+      }
+      const focus = pointed ?? nearest;
+      for (const item of items) item.toggleAttribute('data-roll-focus', item === focus);
+    };
+    const queue = () => (frame ||= requestAnimationFrame(update));
+    track.addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    motionPreference.subscribe(queue);
+    for (const item of items) {
+      item.addEventListener('pointerenter', () => ((pointed = item), queue()));
+      item.addEventListener('pointerleave', () => ((pointed = undefined), queue()));
+      item.addEventListener('focusin', () => {
+        pointed = item;
+        // Keyboard focus brings the frame to the centre of the roll, fully in view.
+        item.scrollIntoView({
+          block: 'nearest',
+          inline: 'center',
+          behavior: motionPreference.matches ? 'auto' : 'smooth',
+        });
+        queue();
+      });
+      item.addEventListener('focusout', () => ((pointed = undefined), queue()));
+    }
+    update();
+  }
+</script>

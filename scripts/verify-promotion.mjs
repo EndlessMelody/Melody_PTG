@@ -85,7 +85,8 @@ async function headerFits(page, label) {
     };
   });
   geometry.push({ label, ...result });
-  assert.equal(result.height, 64, label);
+  // The rectangular header is 80px (76px up to 480px wide); the 64px pill is the floating island.
+  assert.equal(result.height, page.viewportSize().width <= 480 ? 76 : 80, label);
   assert.equal(result.button, 44, label);
   assert.ok(
     result.contained && result.fit && !result.overflow && result.text < 22,
@@ -285,10 +286,12 @@ try {
   await expect(publicPage.locator('#booking-concept')).toHaveValue(projects[1].title);
   await publicPage.locator('[data-booking-close]').click();
   await expect(publicPage.locator('[data-inline-booking] [data-booking-brief]')).toHaveCount(1);
-  await publicPage.locator('.header-cta .button').click();
+  // The header and the floating navigation island share the same contents; use whichever shows.
+  const headerCta = publicPage.locator('.header-cta .button:visible').first();
+  await headerCta.click();
   await expect(publicPage.locator('#booking-concept')).toHaveValue(projects[1].title);
   await publicPage.keyboard.press('Escape');
-  await expect(publicPage.locator('.header-cta .button')).toBeFocused();
+  await expect(publicPage.locator('.header-cta .button:focus')).toHaveCount(1);
   await publicPage.locator('input[name=chooser-mode][value=outdoor]').check();
   await publicPage.locator('input[name=chooser-people][value="1"]').check();
   await expect(publicPage.locator('[data-chooser-price]')).toContainText('1.000.000');
@@ -309,12 +312,14 @@ try {
       await headerFits(publicPage, `${route} ${width} top`);
       if (route === '/') {
         assert.ok(
-          await publicPage.evaluate(
-            () =>
-              document.querySelector('.hero-bottom').getBoundingClientRect().top >=
-              document.querySelector('.hero-scene').getBoundingClientRect().bottom - 1,
-          ),
-          `hero content overlap at ${width}`,
+          await publicPage.evaluate(() => {
+            // The booking actions stay in the first screen, and the photo never covers them.
+            const actions = document.querySelector('.ex-hero__actions').getBoundingClientRect();
+            const photo = document.querySelector('.ex-hero__photo').getBoundingClientRect();
+            const apart = actions.left >= photo.right - 1 || actions.top >= photo.bottom - 1;
+            return apart && (innerWidth <= 760 || actions.bottom <= innerHeight);
+          }),
+          `hero actions hidden or covered at ${width}`,
         );
       }
       await publicPage.evaluate(() => scrollTo(0, 600));
@@ -400,7 +405,7 @@ try {
   ).toBeVisible();
   await publicPage.locator(`#gear-${gearId} a`).first().click();
   await expect(publicPage).toHaveURL(origin + `/work/${projects[0].slug}/`);
-  await publicPage.getByRole('link', { name: 'Máy ảnh kiểm thử ↗', exact: true }).click();
+  await publicPage.getByRole('link', { name: 'Máy ảnh kiểm thử', exact: true }).click();
   await expect(publicPage).toHaveURL(origin + `/about/#gear-${gearId}`);
   await audit(publicPage, 'about desktop');
   await publicPage.setViewportSize({ width: 390, height: 844 });

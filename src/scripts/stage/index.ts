@@ -1,0 +1,96 @@
+// The WebGL stage (IMMERSIVE-DIRECTION.md §7). This file is tiny and runs on every public page;
+// three.js and the runtime load only when a page asks for the stage and the device can take it.
+//
+// Phase 1: nothing asks for it yet except `?stage=debug`, which mirrors every
+// `img[data-stage-photo]` as a WebGL plane and hides the DOM image, to check colour and memory.
+import { motionPreference } from '../motion-preference';
+
+export type StageTier = 'off' | 'low' | 'high';
+export interface StageProbe {
+  tier: StageTier;
+  reason: string;
+}
+interface StageHandle {
+  dispose(): void;
+}
+
+const root = document.documentElement;
+
+/** Decides whether this device gets the stage, and at which quality. Cheap; no three.js. */
+export function probeStage(): StageProbe {
+  if (motionPreference.matches) return { tier: 'off', reason: 'reduced-motion' };
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  if (connection?.saveData) return { tier: 'off', reason: 'save-data' };
+  // On 2G the photographs come first; three.js and the model would only compete with them.
+  if (/2g/.test(connection?.effectiveType ?? '')) return { tier: 'off', reason: 'slow-network' };
+  const test = document.createElement('canvas');
+  const gl = test.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!gl) return { tier: 'off', reason: 'no-webgl2' };
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+  const small = Math.min(screen.width, screen.height) < 768;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  if ((coarse && small) || memory <= 4 || navigator.hardwareConcurrency <= 4)
+    return { tier: 'low', reason: 'constrained' };
+  return { tier: 'high', reason: 'capable' };
+}
+
+/**
+ * What this page asks of the stage. Until the commissioned camera model arrives, everything is
+ * behind a query switch: `?stage=debug` (photo planes) and `?stage=camera` (hero camera).
+ */
+function request() {
+  const mode = new URLSearchParams(location.search).get('stage');
+  return {
+    debug: mode === 'debug' && !!document.querySelector('img[data-stage-photo]'),
+    camera:
+      mode === 'camera' && !!document.querySelector('[data-stage-hero] img[data-stage-photo]'),
+  };
+}
+
+let handle: StageHandle | undefined;
+let mounting = false;
+
+async function start() {
+  const wanted = request();
+  if (handle || mounting || (!wanted.debug && !wanted.camera)) return;
+  const probe = probeStage();
+  root.dataset.stage = probe.tier;
+  root.dataset.stageReason = probe.reason;
+  if (probe.tier === 'off') return;
+  mounting = true;
+  try {
+    const { mountStage } = await import('./runtime');
+    handle = mountStage({ tier: probe.tier, ...wanted, onLost: stop });
+  } finally {
+    mounting = false;
+  }
+}
+
+function stop() {
+  handle?.dispose();
+  handle = undefined;
+}
+
+// After the page has loaded and gone quiet, so the stage never competes with first paint.
+function whenIdle() {
+  const run = () => void start();
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2000 });
+  else setTimeout(run, 200);
+}
+if (document.readyState === 'complete') whenIdle();
+else addEventListener('load', whenIdle, { once: true });
+
+addEventListener('pagehide', stop);
+addEventListener('pageshow', (event) => {
+  if (event.persisted) whenIdle();
+});
+motionPreference.subscribe(() => {
+  if (motionPreference.matches) {
+    stop();
+    root.dataset.stage = 'off';
+    root.dataset.stageReason = 'reduced-motion';
+  } else whenIdle();
+});

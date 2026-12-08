@@ -4,12 +4,19 @@
 // after removing literals, lower BUDGET to the new count.
 import { readdir, readFile } from 'node:fs/promises';
 
-const BUDGET = 679;
+const BUDGET = 634;
 const dir = new URL('../src/styles/', import.meta.url);
 const hex = /:[^;{}]*?#[0-9a-fA-F]{3,8}\b/g;
 const counts = {};
 let total = 0;
-for (const name of (await readdir(dir)).filter((f) => f.endsWith('.css')).sort()) {
+// Top-level stylesheets plus the section files of site.css (system/ holds the tokens themselves).
+const names = [
+  ...(await readdir(dir)).filter((f) => f.endsWith('.css')),
+  ...(await readdir(new URL('site/', dir)))
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => 'site/' + f),
+].sort();
+for (const name of names) {
   const css = (await readFile(new URL(name, dir), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
   const n = [...css.matchAll(hex)].reduce(
     (sum, m) => sum + (m[0].match(/#[0-9a-fA-F]{3,8}\b/g)?.length ?? 0),

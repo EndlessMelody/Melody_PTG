@@ -10,6 +10,7 @@ import {
 import type { AdminOverview } from '../portal/types';
 import { endpoint, body, json, limit, sameOrigin } from './http';
 import { requireAdmin, clientIdentity, newAccessCode, hashAccess } from './auth';
+import { fillPhotoMeta } from './photo-variants';
 import { AppError } from './config';
 import { store } from './store';
 import { publishedContent, normalizeContent, forgetPublishedContent } from './content';
@@ -17,11 +18,28 @@ import { makeQuote } from '../portal/defaults';
 import { randomBytes } from 'node:crypto';
 import { pruneGearLinks } from '../promotion';
 import type { PromotionContent } from '../portal/types';
-import { validateDriveReferences } from './drive';
+import { driveSnapshot, validateDriveReferences } from './drive';
 import { preflightContent } from './preflight';
 import { clientActor, accountIdentity } from './account';
 import { digest } from './auth';
 import { publicPhotos, currentDrivePhotos } from './public-photos';
+import { fillExposure, type DriveImageMetadata } from '../exposure';
+import { contentPhotoUrls } from '../photo-size';
+
+/** Capture settings for the saved content: kept for photos still used, filled from Drive. */
+async function savedExposure(content: PromotionContent) {
+  const urls = contentPhotoUrls(content);
+  let drive: (id: string) => DriveImageMetadata | undefined = () => undefined;
+  if (urls.some((u) => u.includes('/drive/media/')))
+    try {
+      const snapshot = await driveSnapshot();
+      const byId = new Map(snapshot.sample.map((f) => [f.id, f.imageMediaMetadata]));
+      drive = (id) => byId.get(id);
+    } catch {
+      // Drive not configured or unreachable: Drive photos simply show no settings.
+    }
+  return fillExposure(urls, content.photoExposure, drive);
+}
 import { drainEmails } from './email';
 const envelope = z.object({
   action: z.string(),
@@ -137,8 +155,17 @@ export const commandEndpoint = (admin: boolean) =>
       access = newAccessCode();
       data = { access_hash: await hashAccess(access) };
     }
-    if (action === 'content_save')
-      data = { ...data, content: pruneGearLinks(data.content as PromotionContent) };
+    if (action === 'content_save') {
+      const content = pruneGearLinks(data.content as PromotionContent);
+      data = {
+        ...data,
+        content: {
+          ...content,
+          photoMeta: await fillPhotoMeta(content),
+          photoExposure: await savedExposure(content),
+        },
+      };
+    }
     if (action === 'content_publish') {
       const current = await (
         await store()

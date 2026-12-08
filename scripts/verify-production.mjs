@@ -15,22 +15,28 @@ try {
     waitUntil: 'networkidle',
   });
   await expect(page.locator('body')).not.toHaveText('');
-  await expect(page.locator('.ghost-fibers-container')).toHaveAttribute('data-renderer', 'webgl');
-  await expect(page.locator('#ghost-background canvas')).toHaveCount(1);
-  await expect(page.locator('script:not([src])')).toHaveCount(0);
+  // Photographs sit on a plain surface: no WebGL background may come back.
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('script:not([src]):not([type="application/json"])')).toHaveCount(0);
   await page
     .locator('#fees')
     .evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
   await expect(page.locator('.site-header')).toHaveAttribute('data-scrolled', 'true');
+  // The full-width header scrolls away; the floating island (64px pill, 24px inset) takes over.
+  const island = page.locator('[data-navigation-island]');
+  await expect(island).toBeVisible();
   await expect
     .poll(() =>
-      page.locator('.site-header').evaluate((element) => element.getBoundingClientRect().width),
+      island.evaluate((element) => {
+        const r = element.getBoundingClientRect();
+        return [Math.round(r.width), Math.round(r.height), Math.round(r.top)];
+      }),
     )
-    .toBe(1320);
+    .toEqual([1392, 64, 16]);
   await page.screenshot({ path: 'artifacts/visual/production-header.png' });
   for (const path of ['', 'guide/']) {
     await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
-    await expect(page.locator('script:not([src])')).toHaveCount(0);
+    await expect(page.locator('script:not([src]):not([type="application/json"])')).toHaveCount(0);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Melody/);
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.png');
     if (publicOrigin) {
@@ -52,7 +58,7 @@ try {
   for (const path of ['client/login/', 'admin/login/']) {
     const response = await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
     await expect(page.locator('.p-login')).toBeVisible();
-    await expect(page.locator('script:not([src])')).toHaveCount(0);
+    await expect(page.locator('script:not([src]):not([type="application/json"])')).toHaveCount(0);
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       'content',
@@ -65,7 +71,7 @@ try {
   const demo = await page.goto(new URL('demo/', base).href, { waitUntil: 'networkidle' });
   await expect(page.locator('.p-demo-banner')).toContainText('Dữ liệu minh họa');
   await expect(page.locator('.p-photo')).toHaveCount(12);
-  await expect(page.locator('script:not([src])')).toHaveCount(0);
+  await expect(page.locator('script:not([src]):not([type="application/json"])')).toHaveCount(0);
   expect(demo.headers()['x-robots-tag']).toContain('noindex');
   await page.locator('.p-favorite-button').first().click();
   await expect(page.locator('.p-favorite-button').first()).toHaveAttribute('aria-pressed', 'true');

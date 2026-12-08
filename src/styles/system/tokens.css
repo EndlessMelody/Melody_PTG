@@ -24,40 +24,40 @@
     --mel-black: #000;
     --mel-white: #fff;
 
-    /* Promotion neutrals: warm graphite */
-    --mel-graphite-950: #101214;
-    --mel-graphite-900: #171a1e;
-    --mel-graphite-850: #1d2228;
-    --mel-graphite-700: #33383e;
-    --mel-graphite-300: #b0b5bc;
-    --mel-graphite-50: #f0efeb;
+    /* Promotion neutrals: true greys (no tint, see the photography system below) */
+    --mel-graphite-950: #1c1c1c;
+    --mel-graphite-900: #292929;
+    --mel-graphite-850: #333333;
+    --mel-graphite-700: #424242;
+    --mel-graphite-300: #b3b3b3;
+    --mel-graphite-50: #f5f5f5;
 
     /* Portal neutrals: navy */
-    --mel-navy-975: #0c0e15;
-    --mel-navy-950: #10121c;
-    --mel-navy-900: #181c2a;
-    --mel-navy-300: #a6adc3;
+    --mel-navy-975: #0e0e0e;
+    --mel-navy-950: #121212;
+    --mel-navy-900: #1c1c1c;
+    --mel-navy-300: #adadad;
     --mel-navy-50: #eeeef6;
 
     /* Studio neutrals: slate */
-    --mel-slate-950: #10131b;
-    --mel-slate-925: #171d2a;
-    --mel-slate-900: #181e2a;
-    --mel-slate-800: #1f2a3d;
-    --mel-slate-700: #2a3446;
-    --mel-slate-300: #a6b0c3;
+    --mel-slate-950: #131313;
+    --mel-slate-925: #1d1d1d;
+    --mel-slate-900: #1e1e1e;
+    --mel-slate-800: #292929;
+    --mel-slate-700: #333333;
+    --mel-slate-300: #afafaf;
     --mel-slate-50: #f3f4f8;
 
     /* Cool text greys shared by promotion surfaces */
     --mel-mist-50: #f0f1f7;
-    --mel-mist-200: #bdc5d5;
-    --mel-mist-250: #b8bece;
+    --mel-mist-200: #c4c4c4;
+    --mel-mist-250: #bebebe;
 
     /* Brand accents */
-    --mel-periwinkle-200: #c4d2ff;
-    --mel-periwinkle-300: #b9c7f0;
-    --mel-periwinkle-400: #aab9db;
-    --mel-blue-500: #458ff4;
+    --mel-periwinkle-200: #d2d2d2;
+    --mel-periwinkle-300: #c7c7c7;
+    --mel-periwinkle-400: #b8b8b8;
+    --mel-blue-500: #878787;
     --mel-lavender-200: #e2d9ff;
     --mel-lavender-300: #c4b5fd;
     --mel-lavender-350: #c1b6ff;
@@ -100,27 +100,29 @@
     --target-min: 44px;
 
     /* ── Semantic: promotion (default area) ────────────────────────────── */
-    --color-canvas: var(--mel-graphite-950);
+    /* Neutral dark everywhere public: the same greys as the photo canvas, so no surface
+     * tints the photographs beside it. Rules and soft fills are mixed from the text grey. */
+    --color-canvas: var(--mel-gray-950);
     --color-surface: var(--mel-graphite-900);
-    --color-surface-2: var(--mel-graphite-850);
-    --color-surface-raised: var(--mel-slate-800);
-    --color-surface-glass: linear-gradient(135deg, #20283ee8, #141b2bea);
+    --color-surface-2: var(--mel-gray-900);
+    --color-surface-raised: var(--mel-graphite-850);
+    --color-surface-glass: linear-gradient(135deg, #2c2c2cee, #242424f0);
     --color-border: var(--mel-graphite-700);
-    --color-border-soft: #a1b7d42b;
-    --color-border-strong: #b8caff65;
-    --color-text: var(--mel-graphite-50);
-    --color-text-strong: var(--mel-mist-50);
+    --color-border-soft: color-mix(in srgb, var(--mel-gray-100) 14%, transparent);
+    --color-border-strong: color-mix(in srgb, var(--mel-gray-100) 34%, transparent);
+    --color-text: var(--mel-gray-100);
+    --color-text-strong: var(--mel-graphite-50);
     --color-text-muted: var(--mel-graphite-300);
-    --color-text-soft: var(--mel-mist-200);
-    --color-accent: var(--mel-periwinkle-200);
-    --color-accent-strong: var(--mel-blue-500);
+    --color-text-soft: var(--mel-gray-300);
+    --color-accent: var(--mel-lavender-200);
+    --color-accent-strong: var(--mel-lavender-300);
     --color-accent-hover: color-mix(in srgb, var(--color-accent) 80%, var(--mel-white));
     --color-overlay: var(--mel-white); /* base for translucent fills on dark surfaces */
     --color-on-accent: #19132e;
     --color-success: var(--mel-mint-400);
     --color-warning: #e0c89c;
     --color-danger: var(--mel-rose-300);
-    --focus-ring: 0 0 0 3px #adc4ff40;
+    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-accent) 45%, transparent);
 
     /* Legacy promotion aliases */
     --void: var(--color-canvas);
@@ -163,8 +165,8 @@
     --focus-color: #b9aaff;
     --focus-width: 3px;
     --focus-offset: 4px;
-    --card-bg: linear-gradient(120deg, #1a1e2d, #171b28);
-    --field-label-fg: #d0d3e2;
+    --card-bg: linear-gradient(120deg, #1e1e1e, #1b1b1b);
+    --field-label-fg: #d3d3d3;
     --field-margin: 0 0 17px;
     --notice-border: #b8a9ff27;
     --notice-bg: #b8a9ff08;
@@ -177,14 +179,14 @@
     --empty-gap: 0;
     --empty-mark-margin: 0 0 18px;
     --empty-title-margin: 0 0 9px;
-    --empty-title-fg: #c5c7d6;
-    --empty-mark-fg: #998cc460;
+    --empty-title-fg: #c8c8c8;
+    --empty-mark-fg: #93939360;
     --empty-body-margin: 0 0 16px;
     /* Portal danger actions are quiet buttons with red text. */
     --button-danger-bg: color-mix(in srgb, var(--color-overlay) 2.35%, transparent);
     --button-danger-bg-hover: color-mix(in srgb, var(--color-overlay) 5.1%, transparent);
     --button-danger-border: color-mix(in srgb, var(--color-overlay) 12.55%, transparent);
-    --badge-fg: #c9c8d5;
+    --badge-fg: #c9c9c9;
     /* 4px 9px plus the 1px transparent border matches the old p-badge's 5px 10px. */
     --badge-padding: 4px 9px;
     --badge-font-size: 0.875rem;
@@ -213,7 +215,7 @@
     --color-text-muted: var(--mel-slate-300);
     --color-accent: var(--mel-lavender-300);
     --color-accent-hover: #d1c5ff;
-    --color-on-accent: #1b1729;
+    --color-on-accent: #191919;
     --color-success: var(--mel-mint-400);
     --color-warning: #edd39f;
     --color-danger: var(--mel-rose-400);
@@ -230,11 +232,11 @@
     --button-border-hover: var(--color-accent-hover);
     --button-press-shift: 1px;
     --button-transition: background-color 140ms, border-color 140ms, color 140ms, translate 120ms;
-    --button-quiet-bg: #202838;
-    --button-quiet-bg-hover: #2b3547;
-    --button-quiet-border: #46536c;
-    --button-quiet-border-hover: #66738b;
-    --button-quiet-fg: #d9deeb;
+    --button-quiet-bg: #272727;
+    --button-quiet-bg-hover: #343434;
+    --button-quiet-border: #525252;
+    --button-quiet-border-hover: #727272;
+    --button-quiet-fg: #dedede;
     --button-quiet-fg-hover: var(--color-text);
     --button-quiet-weight: 500;
     --button-danger-bg: #422631;
@@ -246,9 +248,9 @@
     --card-shadow: 0 4px 12px color-mix(in srgb, var(--mel-black) 3.92%, transparent);
     --badge-height: 25px;
     --badge-padding: 3px 9px;
-    --badge-border: #4e5b73;
-    --badge-bg: #283247;
-    --badge-fg: #c6d0e3;
+    --badge-border: #5a5a5a;
+    --badge-bg: #313131;
+    --badge-fg: #cfcfcf;
     --badge-font-size: 10px;
     --badge-success-fg: #a5e5d0;
     --badge-success-bg: #153831;
@@ -257,26 +259,26 @@
     --badge-warning-bg: #382e20;
     --badge-warning-border: #77613d;
     --badge-accent-fg: #dfd2ff;
-    --badge-accent-bg: #322940;
-    --badge-accent-border: #67547f;
+    --badge-accent-bg: #2d2d2d;
+    --badge-accent-border: #5b5b5b;
     --badge-danger-fg: #ffb6c1;
     --badge-danger-bg: #3d2530;
     --badge-danger-border: #885063;
     --field-gap: 7px;
     --field-font-size: 13px;
-    --field-label-fg: #d0d7e5;
-    --notice-border: #5c567d;
-    --notice-bg: #262638;
+    --field-label-fg: #d7d7d7;
+    --notice-border: #5a5a5a;
+    --notice-bg: #272727;
     --notice-fg: #ddd4f6;
     --notice-font-size: 12px;
     --notice-error-border: #885063;
     --notice-error-bg: #3d2530;
     --notice-error-fg: #ffd2db;
-    --notice-success-border: #5c567d;
-    --notice-success-bg: #262638;
+    --notice-success-border: #5a5a5a;
+    --notice-success-bg: #272727;
     --notice-success-fg: #ddd4f6;
-    --dialog-bg: #171d2af5;
-    --dialog-border: #6c66845c;
+    --dialog-bg: #1d1d1df5;
+    --dialog-border: #6969695c;
 
     --p-bg: var(--color-canvas);
     --p-panel: var(--color-surface);
@@ -286,5 +288,77 @@
     --p-accent: var(--color-accent);
     --p-green: var(--color-success);
     --p-red: var(--color-danger);
+  }
+
+  /* ── Photography system (Cinematic Editorial × Digital Darkroom) ──────
+   * The redesign's own tokens, added alongside the area palettes above so screens can move
+   * over one at a time (PHOTOGRAPHY-REDESIGN.md §3). Surfaces are neutral grey on purpose:
+   * a tinted surround shifts how the colours in a photograph read, skin tones above all.
+   * Dark is the default; set data-photo-theme="light" on any container for the gallery wall.
+   * --photo-mark is the chinagraph red: only for selection marks a person made, never for
+   * buttons, links or decoration. --photo-accent follows the photo on screen when a component
+   * sets --accent-photo (from melody_photos.dominant_color), else a muted lavender. */
+  :root,
+  [data-photo-theme='dark'] {
+    --mel-gray-1000: #1a1a1a;
+    --mel-gray-950: #232323;
+    --mel-gray-900: #2e2e2e;
+    --mel-gray-500: #9a9a9a;
+    --mel-gray-300: #c9c9c9;
+    --mel-gray-100: #ededed;
+    --mel-chinagraph: #d4283c;
+
+    --photo-canvas: var(--mel-gray-950);
+    --photo-raised: var(--mel-gray-900);
+    --photo-matte: var(--mel-gray-1000);
+    --photo-text: var(--mel-gray-100);
+    --photo-text-soft: var(--mel-gray-300);
+    --photo-text-faint: var(--mel-gray-500);
+    --photo-rule: color-mix(in srgb, var(--photo-text) 12%, transparent);
+    --photo-mark: var(--mel-chinagraph);
+    --photo-accent: var(--accent-photo, var(--mel-lavender-300));
+  }
+  [data-photo-theme='light'] {
+    --mel-gray-50: #fafafa;
+    --mel-gray-150: #ebebea;
+    --mel-gray-200: #dcdcdb;
+    --mel-gray-600: #5f5f5f;
+    --mel-gray-700: #3a3a3a;
+    --mel-gray-850: #1f1f1f;
+
+    --photo-canvas: var(--mel-gray-150);
+    --photo-raised: var(--mel-gray-50);
+    --photo-matte: var(--mel-gray-200);
+    --photo-text: var(--mel-gray-850);
+    --photo-text-soft: var(--mel-gray-700);
+    --photo-text-faint: var(--mel-gray-600);
+    --photo-accent: var(--accent-photo, #6d5bd0);
+  }
+
+  :root {
+    /* Three registers: editorial for stories and collection names, functional for every
+     * control, technical only for real data (EXIF, filenames, booking codes, timestamps). */
+    --font-editorial: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+    --font-ui: var(--font-body);
+    --font-technical: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+    /* Modular scale, ratio 1.25 from a 16px base. Editorial sizes use the display end. */
+    --type-xs: 0.8rem;
+    --type-sm: 1rem;
+    --type-md: 1.25rem;
+    --type-lg: 1.5625rem;
+    --type-xl: 1.953rem;
+    --type-2xl: 2.441rem;
+    --type-3xl: 3.052rem;
+    --type-4xl: 3.815rem;
+    --type-5xl: 4.768rem;
+    --leading-display: 1.05;
+    --leading-ui: 1.45;
+    --leading-story: 1.6; /* serif body runs a little looser than the sans */
+    --measure-story: 68ch;
+
+    /* Prints have square corners; only controls are rounded. */
+    --radius-photo: 0;
+    --radius-ui: 6px;
   }
 }

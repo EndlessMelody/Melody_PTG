@@ -18,6 +18,12 @@ const client = await browser.newContext({
   viewport: { width: 390, height: 844 },
   reducedMotion: 'reduce',
 });
+// Fresh test tabs would open on the gallery cover; verify-portal-ui covers that screen.
+await client.addInitScript(() => {
+  try {
+    sessionStorage.setItem('melody-gallery-cover', 'seen');
+  } catch {}
+});
 const page = await admin.newPage();
 const failures = [],
   audits = [];
@@ -126,12 +132,12 @@ try {
   cp2 = await client.newPage();
   await cp.goto(origin + '/client/?tab=photos');
   await cp2.goto(origin + '/client/?tab=photos');
-  await expect(cp.locator('.p-photo')).toHaveCount(2);
-  await expect(cp2.locator('.p-photo-caption input[type=checkbox]').nth(1)).toBeEnabled();
-  await cp.locator('.p-photo-caption input[type=checkbox]').first().check();
+  await expect(cp.locator('.sheet-frame')).toHaveCount(2);
+  await expect(cp2.locator('.sheet-caption input[type=checkbox]').nth(1)).toBeEnabled();
+  await cp.locator('.sheet-caption input[type=checkbox]').first().check();
   await expect(cp.locator('.p-dock-summary')).toContainText('Đã lưu');
   expect((await detail()).selections).toHaveLength(1);
-  await cp2.locator('.p-photo-caption input[type=checkbox]').nth(1).check();
+  await cp2.locator('.sheet-caption input[type=checkbox]').nth(1).check();
   await expect(cp2.getByRole('heading', { name: 'Cần đối chiếu lựa chọn' })).toBeVisible();
   expect((await detail()).selections).toHaveLength(1);
   await cp2.getByRole('button', { name: 'Tải bản máy chủ để đối chiếu' }).click();
@@ -143,8 +149,11 @@ try {
     .toBe('Ghi chú không mất focus.');
   await expect(cp.getByLabel('Ghi chú frame')).toBeFocused();
   await cp.getByRole('button', { name: 'Đóng', exact: true }).click();
-  await cp.locator('.p-compare-toggle').nth(0).click();
-  await cp.locator('.p-compare-toggle').nth(1).click();
+  await cp.locator('.contact-sheet__open').first().click();
+  await cp.getByRole('button', { name: 'So sánh ảnh (0/2)', exact: true }).click();
+  await cp.keyboard.press('ArrowRight');
+  await cp.getByRole('button', { name: 'So sánh ảnh (1/2)', exact: true }).click();
+  await cp.getByRole('button', { name: 'Đóng', exact: true }).click();
   await cp.getByRole('button', { name: 'So sánh 2/2', exact: true }).click();
   await expect(cp.locator('.p-compare-grid figure:visible')).toHaveCount(1);
   await cp.getByRole('button', { name: 'Ảnh B', exact: true }).click();

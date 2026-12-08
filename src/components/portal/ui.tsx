@@ -13,6 +13,7 @@ import {
   type ButtonHTMLAttributes,
 } from 'react';
 import { money } from '../../lib/portal/types';
+import { readExif, type PhotoExif } from '../../lib/exif';
 // These helpers render the shared ui-* primitives (src/styles/system/components.css) and keep
 // their own behaviour: implicit labels, FormData saving, busy and error states.
 export class ApiError extends Error {
@@ -272,7 +273,7 @@ export async function uploadPhoto(
     /** 0–1 across preview and original; the original dominates for large files. */
     onProgress?: (fraction: number) => void;
   },
-): Promise<{ url?: string; id?: string; original?: OriginalResult }> {
+): Promise<{ url?: string; id?: string; original?: OriginalResult; exif?: PhotoExif }> {
   if (
     !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) ||
     file.size > 50000000
@@ -282,6 +283,18 @@ export async function uploadPhoto(
   if (image.width * image.height > 40000000) {
     image.close();
     throw new Error(`${file.name}: ảnh vượt 40 megapixel.`);
+  }
+  // Size after EXIF orientation (createImageBitmap applies it), so layouts get the true ratio.
+  const meta: { width: number; height: number; taken_at?: string; exif: PhotoExif } = {
+    width: image.width,
+    height: image.height,
+    exif: {},
+  };
+  if (file.type === 'image/jpeg') {
+    // EXIF sits in the first segments; the canvas preview below drops it.
+    const { taken_at, ...exif } = readExif(await file.slice(0, 262144).arrayBuffer());
+    meta.exif = exif;
+    if (taken_at) meta.taken_at = taken_at;
   }
   const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
   const canvas = document.createElement('canvas');
@@ -307,6 +320,7 @@ export async function uploadPhoto(
   data.set('file', blob, 'preview.webp');
   data.set('filename', file.name);
   data.set('kind', kind);
+  data.set('meta', JSON.stringify(meta));
   if (bookingId) data.set('bookingId', bookingId);
   if (proofPhotoId) data.set('proofPhotoId', proofPhotoId);
   if (options?.requestKey) data.set('request_key', options.requestKey);
@@ -314,6 +328,8 @@ export async function uploadPhoto(
   const response = await fetch('/api/admin/upload', { method: 'POST', body: data });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'Upload thất bại.');
+  // Public photos: the stored preview carries no EXIF, so the caller keeps what was read here.
+  if (!bookingId) result.exif = meta.exif;
   const share = blob.size / (blob.size + file.size);
   options?.onProgress?.(share);
   // Booking photos keep their full-resolution original on Google Drive when Drive is connected.

@@ -1,0 +1,86 @@
+/* Footer. Loaded in order from ../site.css. */
+.site-footer {
+  letter-spacing: 0.06em;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+}
+@media (max-width: 700px) {
+  .site-footer > span:nth-child(2) {
+    display: none;
+  }
+}
+.site-footer {
+  color: var(--muted);
+  border-color: #424242;
+}
+@media (max-width: 700px) {
+  .site-footer {
+    gap: 16px;
+    line-height: 1.8;
+  }
+}
+.site-footer {
+  padding: 38px var(--page-pad) 22px;
+  background: #141414ec;
+  border-top: 1px solid #7f7f7f47;
+  font-size: 12px;
+  display: block;
+  position: relative;
+}
+.footer-main {
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 28px;
+  display: grid;
+}
+.footer-brand .editorial-logo {
+  --logo-width: 125px;
+}
+.footer-brand p {
+  color: var(--muted);
+  margin-top: 16px;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.footer-column {
+  flex-direction: column;
+  align-items: start;
+  gap: 12px;
+  display: flex;
+}
+.footer-column .eyebrow {
+  margin: 0;
+  font-size: 9px;
+}
+.footer-column > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.footer-bottom {
+  border-top: 1px solid #7e7e7e33;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 18px;
+  font-size: 9px;
+  display: flex;
+}
+@media (max-width: 700px) {
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-brand {
+    grid-column: 1/-1;
+  }
+  .footer-column {
+    gap: 10px;
+  }
+  .footer-column > a {
+    font-size: 11px;
+  }
+  .footer-bottom {
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 8px;
+  }
+}

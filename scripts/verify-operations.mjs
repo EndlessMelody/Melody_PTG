@@ -52,9 +52,7 @@ async function seed(label, photos = false) {
       Date.now() + sequence++ * 3600000 + 7 * 86400000,
       ...existing.bookings
         .filter(
-          (b) =>
-            b.ends_at &&
-            !['cancelled', 'completed', 'discussion', 'awaiting_deposit'].includes(b.status),
+          (b) => b.ends_at && !['cancelled', 'discussion', 'awaiting_deposit'].includes(b.status),
         )
         .map((b) => Date.parse(b.ends_at) + 1800000),
     ),
@@ -131,6 +129,11 @@ try {
     reducedMotion: 'reduce',
   });
   clients.push(client);
+  await client.addInitScript(() => {
+    try {
+      sessionStorage.setItem('melody-gallery-cover', 'seen');
+    } catch {}
+  });
   await request(client, '/api/client/login', { code: selected.code, access: selected.access });
   let d = await detail(selected.id);
   await request(client, '/api/client/command', {
@@ -345,6 +348,15 @@ try {
     `Passed ${checks.length} operations flow groups and ${audits.length} accessibility audits.`,
   );
 } finally {
+  // Take this run's test campaign (and any left by earlier runs) off the public site.
+  try {
+    const data = await request(admin, '/api/admin/data');
+    for (const c of data.studio.campaigns)
+      if (c.status === 'active' && /^Ưu đãi [0-9a-f]{6}$/.test(c.draft?.name ?? ''))
+        await cmd('campaign_pause', { id: c.id, expected_version: c.version });
+  } catch (error) {
+    console.error('Campaign cleanup failed:', error);
+  }
   for (const context of clients) await context.close();
   await browser.close();
 }

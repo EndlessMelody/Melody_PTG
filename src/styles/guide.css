@@ -7,14 +7,14 @@ html {
 }
 body {
   margin: 0;
-  color: #182334;
+  color: #222222;
   background: #f4f3ef;
   font:
     400 15px/1.8 'Be Vietnam Pro',
     sans-serif;
 }
 a {
-  color: #354e88;
+  color: #4d4d4d;
   text-underline-offset: 4px;
 }
 h1,
@@ -45,7 +45,7 @@ main {
   gap: 20px;
   padding: 16px max(24px, calc((100vw - 844px) / 2));
   background: #fffefbef;
-  border-bottom: 1px solid #d7dce4;
+  border-bottom: 1px solid #dcdcdc;
   position: sticky;
   top: 0;
   z-index: 2;
@@ -59,21 +59,21 @@ main {
 }
 .guide-header a span {
   font-size: 11px;
-  color: #607083;
+  color: #6e6e6e;
 }
 button {
   min-height: 44px;
   padding: 8px 16px;
-  border: 1px solid #bfc9db;
+  border: 1px solid #c8c8c8;
   border-radius: 6px;
-  background: #182334;
+  background: #222222;
   color: white;
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid #596ba4;
+  outline: 3px solid #6b6b6b;
   outline-offset: 4px;
 }
 .guide-skip {
@@ -91,7 +91,7 @@ button {
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #516888;
+  color: #656565;
 }
 .guide-source {
   font-size: 12px;
@@ -104,7 +104,7 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 24px;
-  border-block: 1px solid #cbd3de;
+  border-block: 1px solid #d2d2d2;
   padding: 18px 0;
   font-size: 13px;
 }
@@ -115,7 +115,7 @@ button {
 }
 section {
   padding-block: 32px;
-  border-bottom: 1px solid #cbd3de;
+  border-bottom: 1px solid #d2d2d2;
 }
 article {
   margin-top: 32px;
@@ -130,11 +130,11 @@ th,
 td {
   text-align: left;
   padding: 12px 10px;
-  border-bottom: 1px solid #cbd3de;
+  border-bottom: 1px solid #d2d2d2;
   vertical-align: top;
 }
 thead {
-  background: #e7ebf1;
+  background: #ebebeb;
 }
 th small {
   display: block;
@@ -180,7 +180,7 @@ dd {
 }
 .guide-footer p:last-child {
   font-size: 11px;
-  color: #647080;
+  color: #6f6f6f;
 }
 @media (max-width: 600px) {
   main {

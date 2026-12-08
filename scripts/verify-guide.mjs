@@ -20,8 +20,11 @@ try {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `artifacts/visual/guide-hero-${width}.png` });
-    await expect(page.locator('.shoot-guide')).toBeVisible();
-    await page.locator('.hero-actions a[href="#protocol"]').click();
+    // Exhibition hero: the photograph, or the three-step guide when no photo is published.
+    await expect(page.locator('.ex-hero__photo')).toBeVisible();
+    const protocolLink = page.locator('#top a[href="#protocol"]:visible').first();
+    if (await protocolLink.count()) await protocolLink.click();
+    else await page.locator('#protocol').scrollIntoViewIfNeeded();
     const search = page.getByRole('searchbox');
     await search.fill('doi lich');
     await expect(page.locator('.rules-accordion details:visible')).toHaveCount(2);
@@ -98,10 +101,9 @@ try {
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain('Cuối tuần, buổi chiều');
     expect(copied).toContain('1.000K');
-    await expect(page.getByRole('link', { name: 'Nhắn qua Facebook' })).toHaveAttribute(
-      'href',
-      'https://www.facebook.com/Endless.Melody',
-    );
+    await expect(
+      page.getByRole('dialog').getByRole('link', { name: 'Nhắn qua Facebook' }),
+    ).toHaveAttribute('href', 'https://www.facebook.com/Endless.Melody');
     await page.evaluate(() =>
       Object.defineProperty(navigator.clipboard, 'writeText', {
         configurable: true,
@@ -152,7 +154,9 @@ try {
   await noJs.locator('#rule-booking summary').click();
   await expect(noJs.locator('#rule-booking')).toHaveAttribute('open', '');
   await expect(noJs.locator('#booking-message')).toHaveValue(/Chào Melody/);
-  await expect(noJs.getByRole('link', { name: 'Nhắn qua Facebook' })).toBeVisible();
+  await expect(
+    noJs.locator('#contact').getByRole('link', { name: 'Nhắn qua Facebook' }),
+  ).toBeVisible();
   await noJs.close();
   expect(errors).toEqual([]);
   console.log(

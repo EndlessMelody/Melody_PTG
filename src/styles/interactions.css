@@ -29,8 +29,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #171d2b;
-  color: #c0c8dc;
+  background: #1d1d1d;
+  color: #c8c8c8;
   font-size: 13px;
 }
 body:not(.portal-body)
@@ -48,10 +48,9 @@ body:not(.portal-body) :is(button, .button, .moodboard-pick):active {
 .chooser-options {
   position: relative;
   display: inline-flex;
-  flex-wrap: nowrap;
   gap: 0;
   padding: 4px;
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 25.1%, transparent);
   border-radius: 999px;
   isolation: isolate;
   max-width: 100%;
@@ -68,7 +67,6 @@ body:not(.portal-body) :is(button, .button, .moodboard-pick):active {
   transition: color var(--motion-select);
 }
 .chooser-options input:checked + span {
-  background: transparent;
   border-color: transparent;
 }
 .chooser-indicator {

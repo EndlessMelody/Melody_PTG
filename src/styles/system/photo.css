@@ -1,0 +1,749 @@
+/*
+ * Photography components: Photo, ChinagraphMark, TechLine, Filmstrip, Loupe
+ * (src/components/photo/). Tokens only, from the photography block of tokens.css.
+ * Photos have square corners and sit on neutral grey; only controls are rounded.
+ */
+@layer reset, tokens, base, components;
+
+@layer components {
+  /* ── Photo ─────────────────────────────────────────────────────────── */
+  .photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-photo);
+    background: var(--photo-matte-color, var(--photo-matte));
+  }
+  .photo > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .photo--crop > img {
+    object-fit: cover;
+  }
+
+  /* ── Chinagraph marks ──────────────────────────────────────────────── */
+  .chinagraph {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--photo-mark);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* A thin halo keeps the red readable over a red or busy photograph. */
+    filter: drop-shadow(0 0 1px color-mix(in srgb, var(--photo-canvas) 70%, transparent));
+  }
+  .chinagraph--favorite,
+  .chinagraph--reject {
+    inset: 5%;
+    width: 90%;
+    height: 90%;
+    stroke-width: 2.5px;
+  }
+  .chinagraph--pick,
+  .chinagraph--uncertain {
+    top: 6%;
+    width: clamp(14px, 22%, 44px);
+    height: auto;
+    aspect-ratio: 1;
+    stroke-width: 2.5;
+  }
+  .chinagraph--pick {
+    right: 6%;
+  }
+  .chinagraph--uncertain {
+    left: 6%;
+  }
+  .chinagraph--draw path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: chinagraph-draw 320ms var(--ease-out) forwards;
+  }
+  @keyframes chinagraph-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chinagraph--draw path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+  html[data-motion='reduced'] .chinagraph--draw path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  /* ── Technical line ────────────────────────────────────────────────── */
+  .tech-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    font: 400 var(--type-xs) / var(--leading-ui) var(--font-technical);
+    font-variant-numeric: tabular-nums;
+    color: var(--photo-text-faint);
+  }
+
+  /* ── Filmstrip ─────────────────────────────────────────────────────── */
+  .filmstrip {
+    display: flex;
+    gap: 6px;
+    height: var(--filmstrip-height, 76px);
+    padding: 8px 12px 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--photo-rule) transparent;
+  }
+  .filmstrip__frame {
+    position: relative;
+    flex: none;
+    height: 100%;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity var(--duration-fast);
+  }
+  .filmstrip__frame .photo {
+    width: auto;
+    height: 100%;
+  }
+  .filmstrip__frame:hover {
+    opacity: 0.8;
+  }
+  .filmstrip__frame[aria-selected='true'] {
+    opacity: 1;
+  }
+  .filmstrip__frame[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -6px;
+    height: 2px;
+    background: var(--photo-text);
+  }
+  .filmstrip__frame:focus-visible {
+    outline: 2px solid var(--photo-accent);
+    outline-offset: 2px;
+  }
+
+  /* ── Loupe ─────────────────────────────────────────────────────────── */
+  .loupe {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--photo-canvas);
+    color: var(--photo-text);
+    font-family: var(--font-ui);
+    grid-template:
+      'bar bar' auto
+      'stage info' minmax(0, 1fr)
+      'strip strip' auto / minmax(0, 1fr) 280px;
+  }
+  .loupe[open] {
+    display: grid;
+  }
+  .loupe:focus {
+    outline: none;
+  }
+  .loupe::backdrop {
+    background: var(--photo-canvas);
+  }
+  .loupe__bar {
+    grid-area: bar;
+    display: flex;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 8px 16px;
+  }
+  .loupe__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font: 400 var(--type-md) / 1.2 var(--font-editorial);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .loupe__count {
+    margin: 0;
+    font: 400 var(--type-xs) var(--font-technical);
+    font-variant-numeric: tabular-nums;
+    color: var(--photo-text-faint);
+  }
+  .loupe__button,
+  .loupe__mark {
+    min-height: var(--target-min);
+    padding: 0 14px;
+    border: 1px solid var(--photo-rule);
+    border-radius: var(--radius-ui);
+    background: transparent;
+    color: inherit;
+    font: 500 var(--type-xs) var(--font-ui);
+    cursor: pointer;
+  }
+  .loupe__button:hover,
+  .loupe__mark:hover {
+    background: color-mix(in srgb, var(--photo-text) 6%, transparent);
+  }
+  .loupe :focus-visible {
+    outline: 2px solid var(--photo-accent);
+    outline-offset: 2px;
+  }
+  .loupe__info-toggle {
+    display: none;
+  }
+
+  .loupe__stage {
+    grid-area: stage;
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: 8px 24px;
+    container-type: size;
+    touch-action: pan-y;
+  }
+  .loupe__frame {
+    position: relative;
+    width: min(100cqw, 100cqh * var(--loupe-ratio));
+    aspect-ratio: var(--loupe-ratio);
+    margin: 0;
+    background: var(--photo-matte-color, var(--photo-matte));
+  }
+  .loupe__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .loupe__frame .chinagraph--favorite {
+    inset: -2.5%;
+    width: 105%;
+    height: 105%;
+  }
+  .loupe__step {
+    position: absolute;
+    inset-block: 0;
+    z-index: 1;
+    width: 22%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .loupe__step--previous {
+    left: 0;
+    cursor: w-resize;
+  }
+  .loupe__step--next {
+    right: 0;
+    cursor: e-resize;
+  }
+  .loupe__step:disabled {
+    cursor: default;
+  }
+  .loupe .loupe__step:focus-visible {
+    outline-offset: -8px;
+  }
+
+  .loupe__info {
+    grid-area: info;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 0;
+    padding: 20px;
+    overflow-y: auto;
+    background: var(--photo-raised);
+  }
+  .loupe__info .tech-line {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .loupe__marks {
+    display: grid;
+    gap: 8px;
+  }
+  .loupe__mark {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    font-size: var(--type-sm);
+    text-align: left;
+  }
+  .loupe__mark[aria-pressed='true'] {
+    border-color: var(--photo-mark);
+  }
+  .loupe__mark-glyph {
+    position: relative;
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+  .loupe__mark-glyph .chinagraph {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .loupe__mark kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--photo-rule);
+    border-radius: var(--radius-ui);
+    font: 400 var(--type-xs) var(--font-technical);
+    color: var(--photo-text-faint);
+  }
+  .loupe .filmstrip {
+    grid-area: strip;
+  }
+
+  @media (max-width: 760px) {
+    .loupe {
+      grid-template:
+        'bar' auto
+        'stage' minmax(0, 1fr)
+        'info' auto
+        'strip' auto / minmax(0, 1fr);
+    }
+    .loupe__info-toggle {
+      display: inline-flex;
+      align-items: center;
+    }
+    .loupe__info {
+      gap: 12px;
+      max-height: 45dvh;
+      padding: 12px 16px;
+    }
+    /* Marks stay in reach of a thumb; the technical line waits behind "Thông tin". */
+    .loupe__info[data-open='false'] .tech-line {
+      display: none;
+    }
+    .loupe__info[data-open='false']:not(:has(.loupe__marks)) {
+      display: none;
+    }
+    .loupe__marks {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+    .loupe__mark kbd {
+      display: none;
+    }
+    .loupe__stage {
+      padding: 4px;
+    }
+    .loupe__step {
+      width: 30%;
+    }
+    .loupe .filmstrip {
+      --filmstrip-height: 60px;
+    }
+  }
+  @media (max-height: 560px) {
+    .loupe__bar {
+      padding-block: 4px;
+    }
+    .loupe .filmstrip {
+      --filmstrip-height: 48px;
+    }
+  }
+}
+
+/* ── Contact sheet ─────────────────────────────────────────────────── */
+@layer components {
+  .contact-sheet {
+    --sheet-row: var(--sheet-row-base, 180px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sheet-gap, 12px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Each frame's share of a row is its ratio, so every frame in a row has the same height. */
+  .contact-sheet__item {
+    flex: var(--ratio) var(--ratio) calc(var(--ratio) * var(--sheet-row));
+    min-width: 0;
+  }
+  /* The last row would otherwise stretch its few frames very wide. */
+  .contact-sheet::after {
+    content: '';
+    flex: 999 999 calc(var(--sheet-row) * 2);
+  }
+  .contact-sheet__open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+  .contact-sheet__open:focus-visible {
+    outline: 2px solid var(--photo-accent);
+    outline-offset: 3px;
+  }
+  .contact-sheet .photo {
+    width: 100%;
+  }
+  @media (max-width: 760px) {
+    .contact-sheet {
+      --sheet-gap: 6px;
+      --sheet-row: calc(var(--sheet-row-base, 180px) * 0.6);
+    }
+  }
+}
+
+/* ── Gallery cover ─────────────────────────────────────────────────── */
+@layer components {
+  .gallery-cover {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+    gap: 48px;
+    align-items: end;
+    /* --cover-top is measured by GalleryCover; 64px leaves room for the portal's footer bar. */
+    height: clamp(360px, calc(100dvh - var(--cover-top, 160px) - 64px), 760px);
+    padding: 32px;
+    background: var(--photo-canvas);
+    color: var(--photo-text);
+  }
+  .gallery-cover__photo {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    min-height: 0;
+    container-type: size;
+  }
+  .gallery-cover__photo .photo {
+    width: min(100cqw, 100cqh * var(--cover-ratio));
+  }
+  .gallery-cover__text {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    padding-bottom: 8px;
+  }
+  .gallery-cover__title {
+    margin: 0;
+    font: 350 clamp(var(--type-2xl), 4.2vw, var(--type-4xl)) / var(--leading-display)
+      var(--font-editorial);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--photo-text);
+  }
+  .gallery-cover__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+    color: var(--photo-text-soft);
+  }
+  .gallery-cover__count {
+    margin: 0;
+    font: 400 var(--type-sm) / var(--leading-ui) var(--font-ui);
+    color: var(--photo-text-faint);
+  }
+  .gallery-cover__enter {
+    margin-top: 8px;
+  }
+  @media (max-width: 760px) {
+    .gallery-cover {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 20px;
+      padding: 16px;
+      min-height: 0;
+    }
+    .gallery-cover__enter {
+      width: 100%;
+    }
+  }
+
+  .loupe__mark:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .loupe__extra {
+    display: grid;
+    gap: 12px;
+  }
+}
+
+/* ── Client selection sheet (PhotoPicker) ──────────────────────────── */
+@layer components {
+  .sheet-panel {
+    margin-block: 16px;
+    padding: 20px;
+    background: var(--photo-canvas);
+    color: var(--photo-text);
+  }
+  .sheet-grid {
+    row-gap: 28px;
+  }
+  .sheet-frame {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    container-type: inline-size;
+  }
+  .sheet-caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    align-items: center;
+    font: 400 var(--type-xs) / var(--leading-ui) var(--font-ui);
+    color: var(--photo-text-soft);
+  }
+  .sheet-select {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--target-min);
+    margin: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+  .sheet-select input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--photo-mark);
+  }
+  .sheet-filename {
+    overflow: hidden;
+    font-family: var(--font-technical);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sheet-favorite {
+    min-height: var(--target-min);
+    padding: 0 12px;
+    border: 1px solid var(--photo-rule);
+    border-radius: var(--radius-ui);
+    background: transparent;
+    color: var(--photo-text);
+    font: 500 var(--type-xs) var(--font-ui);
+    cursor: pointer;
+  }
+  .sheet-favorite:hover {
+    background: color-mix(in srgb, var(--photo-text) 6%, transparent);
+  }
+  .sheet-favorite[aria-pressed='true'] {
+    border-color: var(--photo-mark);
+  }
+  .sheet-favorite:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .sheet-meta {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    align-items: center;
+    margin: 0;
+    color: var(--photo-text-faint);
+  }
+  .sheet-note {
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--photo-text);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .sheet-admin {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 6px;
+    color: var(--photo-text-faint);
+  }
+  :is(.sheet-favorite, .sheet-note, .sheet-select input):focus-visible {
+    outline: 2px solid var(--photo-accent);
+    outline-offset: 2px;
+  }
+  /* Narrow portrait frames stack the caption instead of squeezing the filename. */
+  @container (max-width: 170px) {
+    .sheet-caption {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sheet-favorite {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 760px) {
+    .sheet-panel {
+      margin-inline: -12px;
+      padding: 12px;
+    }
+    .sheet-grid {
+      row-gap: 20px;
+    }
+  }
+
+  .loupe__hint {
+    margin: 0;
+    font-size: var(--type-xs);
+    color: var(--photo-text-faint);
+  }
+  .loupe__link {
+    font-size: var(--type-xs);
+    color: var(--photo-text);
+  }
+
+  /* Darkroom culling (Studio). The sheet scrolls inside its panel so the filters stay put. */
+  .cull {
+    display: grid;
+    gap: 16px;
+    margin-block: 16px;
+    padding: 20px;
+    background: var(--photo-canvas);
+    color: var(--photo-text);
+  }
+  .cull__head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 24px;
+    align-items: baseline;
+  }
+  .cull__title {
+    margin: 0;
+    font: 350 var(--type-2xl) / var(--leading-display) var(--font-editorial);
+  }
+  .cull__counts {
+    margin: 0;
+  }
+  .cull__filters,
+  .cull__hint {
+    grid-column: 1 / -1;
+  }
+  .cull__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+  .cull__filters button {
+    min-height: var(--target-min);
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    color: var(--photo-text-soft);
+    font: 500 var(--type-sm) / var(--leading-ui) var(--font-ui);
+    cursor: pointer;
+  }
+  .cull__filters button span {
+    margin-left: 4px;
+    font-family: var(--font-technical);
+    font-size: var(--type-xs);
+    color: var(--photo-text-faint);
+  }
+  .cull__filters button[aria-pressed='true'] {
+    border-bottom-color: currentColor;
+    color: var(--photo-text);
+  }
+  .cull__hint,
+  .cull__empty {
+    margin: 0;
+    font: 400 var(--type-xs) / var(--leading-ui) var(--font-ui);
+    color: var(--photo-text-faint);
+  }
+  .cull__sheet {
+    max-height: max(320px, calc(100dvh - 330px));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .cull__grid {
+    --sheet-row-base: 170px;
+    row-gap: 20px;
+  }
+  /* Rejected frames step back, as on a light table. */
+  .cull__frame[data-pick='reject'] .photo img {
+    opacity: 0.4;
+  }
+  .cull__caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 0;
+    font: 400 var(--type-xs) / 1.3 var(--font-technical);
+    color: var(--photo-text-faint);
+  }
+  .cull__caption span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cull__rating {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .cull__rating button {
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--photo-text-faint);
+    font-size: var(--type-lg);
+    cursor: pointer;
+  }
+  .cull__rating button[data-on='true'] {
+    color: var(--photo-text);
+  }
+  .cull__tools {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .cull__advance {
+    font: 400 var(--type-xs) / var(--leading-ui) var(--font-ui);
+    color: var(--photo-text-soft);
+  }
+  .cull__focal {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--photo-text);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px var(--photo-canvas),
+      inset 0 0 0 1px var(--photo-canvas);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .loupe--target .loupe__frame {
+    cursor: crosshair;
+  }
+  .loupe--target .loupe__step {
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    .cull {
+      margin-inline: -12px;
+      padding: 12px;
+    }
+    .cull__head {
+      grid-template-columns: 1fr;
+    }
+    .cull__sheet {
+      max-height: none;
+      overflow: visible;
+    }
+  }
+}

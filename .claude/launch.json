@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "melody-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/astro/bin/astro.mjs",
+        "dev",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4380"
+      ],
+      "port": 4380
+    },
+    {
+      "name": "melody-verify",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=.claude/verify.env",
+        "node_modules/astro/bin/astro.mjs",
+        "dev",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4381"
+      ],
+      "port": 4381
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 // Progressive enhancement: content remains visible when motion or JavaScript is unavailable.
 import { motionPreference as reduced } from './motion-preference';
 const root = document.documentElement;
-const finePointer = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
 const sections = document.querySelectorAll<HTMLElement>('main > section');
 const header = document.querySelector<HTMLElement>('.site-header');
 const navLinks = document.querySelectorAll<HTMLAnchorElement>('.desktop-nav a, .mobile-menu nav a');
@@ -9,12 +8,8 @@ const progressBar = document.querySelector<HTMLElement>('.scroll-progress span')
 const workflow = document.querySelector<HTMLElement>('.workflow-list');
 const workflowSection = document.querySelector<HTMLElement>('#process');
 const steps = workflow?.querySelectorAll<HTMLElement>('.workflow-item');
-const scene = document.querySelector<HTMLElement>('.hero-scene');
-const hero = document.querySelector<HTMLElement>('.hero');
 const revealAnimations = new Set<Animation>();
 let frame = 0;
-let pointerX = 0;
-let pointerY = 0;
 let headerScrolled = false;
 let currentSection = '';
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -63,11 +58,6 @@ function updateFrame() {
       step.classList.toggle('is-reached', progress > index / steps.length),
     );
   }
-  if (scene) {
-    const canMove = !reduced.matches && finePointer.matches && hero?.dataset.active === 'true';
-    scene.style.setProperty('--parallax-x', `${canMove ? pointerX : 0}px`);
-    scene.style.setProperty('--parallax-y', `${canMove ? pointerY : 0}px`);
-  }
 }
 function requestFrame() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(updateFrame);
@@ -84,10 +74,6 @@ function syncPreferences() {
   if (document.hidden && frame) {
     cancelAnimationFrame(frame);
     frame = 0;
-  }
-  if (document.hidden || reduced.matches || !finePointer.matches) {
-    pointerX = 0;
-    pointerY = 0;
   }
   requestFrame();
 }
@@ -131,27 +117,10 @@ const revealObserver = new IntersectionObserver(
 );
 document.querySelectorAll('[data-reveal]').forEach((element) => revealObserver.observe(element));
 
-hero?.addEventListener(
-  'pointermove',
-  (event) => {
-    if (reduced.matches || !finePointer.matches || document.hidden) return;
-    const bounds = hero.getBoundingClientRect();
-    pointerX = clamp(((event.clientX - bounds.left) / bounds.width - 0.5) * 16, -8, 8);
-    pointerY = clamp(((event.clientY - bounds.top) / bounds.height - 0.5) * 16, -8, 8);
-    requestFrame();
-  },
-  { passive: true },
-);
-hero?.addEventListener('pointerleave', () => {
-  pointerX = 0;
-  pointerY = 0;
-  requestFrame();
-});
 window.addEventListener('scroll', requestFrame, { passive: true });
 window.addEventListener('resize', requestFrame);
 document.addEventListener('visibilitychange', syncPreferences);
 reduced.subscribe(syncPreferences);
-finePointer.addEventListener('change', syncPreferences);
 syncPreferences();
 
 const stickyPanels = document.querySelectorAll<HTMLElement>('[data-sticky-panel]');

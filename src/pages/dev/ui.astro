@@ -3,6 +3,7 @@
 // Production builds answer 404, so this page never ships to visitors.
 import PortalLayout from '../../layouts/PortalLayout.astro';
 import UiCatalog from '../../components/system/UiCatalog';
+import PhotoDemo from '../../components/system/PhotoDemo';
 import '../../styles/admin.css';
 if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -22,6 +23,53 @@ const areas = [
       >
     </p>
     {
+      (['dark', 'light'] as const).map((theme) => (
+        <section
+          class="photo-specimen"
+          data-photo-theme={theme}
+          aria-label={`Photography system, ${theme} theme`}
+        >
+          <div class="photo-specimen__frame" aria-hidden="true">
+            <svg class="photo-specimen__mark" viewBox="0 0 120 150" fill="none">
+              <path
+                vector-effect="non-scaling-stroke"
+                d="M58 6C22 4 6 40 8 78c2 40 26 66 56 64 32-2 50-34 48-72C110 32 90 8 54 10"
+              />
+            </svg>
+          </div>
+          <div class="photo-specimen__text">
+            <h2 class="photo-specimen__editorial">Ánh đèn cuối ngày ở Thảo Điền</h2>
+            <p class="photo-specimen__story">
+              Mười hai khung hình chụp trong bốn mươi phút, khi nắng đã xuống thấp và chiếm trọn ô
+              cửa kính. Đặt ở ngôn ngữ biên tập: chậm, nhiều khoảng trống, để ảnh dẫn câu chuyện.
+            </p>
+            <p class="photo-specimen__ui">
+              Chọn ảnh bạn thích. Bạn có thể đổi ý cho đến khi gửi lựa chọn.
+            </p>
+            <p class="photo-specimen__technical">IMG_0412.jpg 85 mm ƒ/2.8 1/200 ISO 400</p>
+            <ul class="photo-specimen__swatches">
+              {[
+                'canvas',
+                'raised',
+                'matte',
+                'text',
+                'text-soft',
+                'text-faint',
+                'mark',
+                'accent',
+              ].map((name) => (
+                <li>
+                  <span style={`background: var(--photo-${name})`} />
+                  <code>--photo-{name}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))
+    }
+    <div data-photo-demo><PhotoDemo /></div>
+    {
       areas.map((area) => (
         <div {...area.attrs} class:list={[area.attrs.class, 'ui-catalog-area']}>
           <div data-ui-catalog={area.label}>
@@ -36,6 +84,117 @@ const areas = [
       max-width: 1240px;
       margin: 0 auto;
       padding: 32px 20px 64px;
+    }
+    .photo-specimen {
+      display: grid;
+      grid-template-columns: minmax(180px, 2fr) 3fr;
+      gap: 48px;
+      align-items: end;
+      margin-top: 32px;
+      padding: 48px;
+      background: var(--photo-canvas);
+      color: var(--photo-text);
+    }
+    .photo-specimen__frame {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: var(--radius-photo);
+      background: var(--photo-matte);
+    }
+    .photo-specimen__mark {
+      position: absolute;
+      inset: -6% -10%;
+      width: 120%;
+      height: 112%;
+      stroke: var(--photo-mark);
+      stroke-width: 3;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .photo-specimen__editorial {
+      margin: 0 0 24px;
+      font: 350 var(--type-4xl) / var(--leading-display) var(--font-editorial);
+      font-optical-sizing: auto;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+    .photo-specimen__story {
+      max-width: var(--measure-story);
+      margin: 0 0 32px;
+      font: 400 1.1875rem / var(--leading-story) var(--font-editorial);
+      color: var(--photo-text-soft);
+    }
+    .photo-specimen__ui {
+      margin: 0 0 8px;
+      font: 500 var(--type-sm) / var(--leading-ui) var(--font-ui);
+      color: var(--photo-text);
+    }
+    .photo-specimen__technical {
+      margin: 0 0 32px;
+      font: 400 var(--type-xs) / var(--leading-ui) var(--font-technical);
+      color: var(--photo-text-faint);
+      word-spacing: 0.5em;
+    }
+    .photo-specimen__swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font: 400 var(--type-xs) var(--font-technical);
+      color: var(--photo-text-faint);
+    }
+    .photo-specimen__swatches li {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .photo-specimen__swatches span {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-ui);
+      box-shadow: inset 0 0 0 1px var(--photo-rule);
+    }
+    @media (max-width: 760px) {
+      .photo-specimen {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 24px;
+      }
+      .photo-specimen__frame {
+        width: min(60%, 220px);
+      }
+    }
+    :global(.photo-demo) {
+      margin-top: 32px;
+      padding: 32px;
+      background: var(--photo-canvas);
+      color: var(--photo-text);
+    }
+    :global(.photo-demo h2) {
+      margin: 32px 0 12px;
+      font: 400 var(--type-lg) / 1.2 var(--font-editorial);
+    }
+    :global(.photo-demo h2:first-child) {
+      margin-top: 0;
+    }
+    :global(.photo-demo p) {
+      margin: 0 0 16px;
+      color: var(--photo-text-soft);
+    }
+    :global(.photo-demo__row) {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    :global(.photo-demo__row .photo) {
+      width: min(40%, 280px);
+    }
+    @media (max-width: 760px) {
+      :global(.photo-demo) {
+        padding: 16px;
+      }
     }
     .ui-catalog-area {
       margin-top: 32px;

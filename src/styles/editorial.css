@@ -1,17 +1,13 @@
-.editorial-surface .site-atmosphere {
-  opacity: 0.28;
-}
 .about-more {
   display: inline-flex;
   margin-top: 24px;
 }
 .editorial-surface {
-  background: #0d1019;
+  background: #101010;
 }
 .editorial-page {
   width: min(1320px, calc(100% - 96px));
   margin: 0 auto;
-  padding-top: 160px;
   color: var(--white);
 }
 .editorial-page #top {
@@ -19,12 +15,8 @@
   top: 0;
 }
 .editorial-page > section {
-  min-height: 0;
   padding: 88px 0;
   scroll-margin-top: 112px;
-}
-.editorial-page > section::before {
-  display: none;
 }
 .editorial-page h1 {
   font-size: clamp(2.5rem, 4.6vw, 4.75rem);
@@ -42,7 +34,7 @@
 }
 .editorial-page h1 em,
 .editorial-page h2 em {
-  color: #bfc6ef;
+  color: #c7c7c7;
   font-style: normal;
 }
 .editorial-page p {
@@ -52,19 +44,19 @@
   font-size: 11px;
   line-height: 1.6;
   letter-spacing: 0.13em;
-  color: #b2bad8;
+  color: #bababa;
   margin-bottom: 20px;
 }
 .editorial-page .editorial-lead {
   max-width: 58ch;
   margin: 28px 0 36px;
   font-size: 16px;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
 }
 .editorial-back {
   display: inline-flex;
   margin-bottom: 48px;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
   font-size: 12px;
 }
 .about-opening {
@@ -89,7 +81,7 @@
 }
 .about-opening-visual > figcaption {
   margin-top: 20px;
-  color: #a7adc2;
+  color: #adadad;
   font-size: 9px;
   letter-spacing: 0.13em;
 }
@@ -98,8 +90,8 @@
   display: grid;
   align-content: center;
   padding: 48px;
-  background: radial-gradient(ellipse at 70% 20%, #6356a532, transparent 65%), #131724;
-  border: 1px solid #afbdd32b;
+  background: radial-gradient(ellipse at 70% 20%, #5e5e5e32, transparent 65%), #171717;
+  border: 1px solid #bcbcbc2b;
 }
 .about-opening-art > svg {
   width: 90px;
@@ -114,16 +106,16 @@
 }
 .about-opening-art em {
   font-style: normal;
-  color: #bfc6ef;
+  color: #c7c7c7;
 }
 .editorial-split {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
   gap: 100px;
-  border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
 }
 .editorial-prose {
-  color: #bec3d2;
+  color: #c3c3c3;
   font-size: 16px;
 }
 .editorial-prose p + p {
@@ -141,10 +133,10 @@
 }
 .about-principles span {
   padding: 9px 14px;
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
   border-radius: 999px;
   font-size: 12px;
-  color: #c8cde1;
+  color: #cdcdcd;
 }
 .editorial-section-head {
   display: flex;
@@ -155,12 +147,12 @@
 }
 .editorial-section-head > p {
   max-width: 34ch;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
 }
 .equipment-section,
 .behind-scenes,
 .about-selected {
-  border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
 }
 .equipment-group + .equipment-group {
   margin-top: 60px;
@@ -168,8 +160,8 @@
 .equipment-group > h3 {
   padding-bottom: 16px;
   margin-bottom: 28px;
-  border-bottom: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 12.55%, transparent);
-  color: var(--mel-mist-250);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 12.55%, transparent);
+  color: var(--color-text-muted);
   font-size: 14px;
   font-weight: 400;
 }
@@ -183,7 +175,7 @@
   min-width: 0;
 }
 .equipment-photo {
-  background: #151924;
+  background: #191919;
   aspect-ratio: 4 / 3;
   margin-bottom: 28px;
 }
@@ -200,7 +192,7 @@
 }
 .equipment-item > p:not(.eyebrow) {
   font-size: 14px;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
 }
 .equipment-item .eyebrow {
   font-size: 9px;
@@ -212,7 +204,7 @@
   margin-top: 24px;
 }
 .equipment-projects > span {
-  color: #a7adc2;
+  color: #adadad;
   font-size: 9px;
 }
 .equipment-projects a {
@@ -228,7 +220,7 @@
   height: auto;
 }
 .behind-scenes-grid figcaption {
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
   font-size: 13px;
   line-height: 1.8;
   margin-top: 16px;
@@ -237,12 +229,12 @@
 .editorial-page > .editorial-invitation {
   padding: 100px 24px 120px;
   text-align: center;
-  border-top: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
 }
 .editorial-invitation > p:not(.eyebrow) {
   max-width: 54ch;
   margin: 24px auto;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
 }
 .editorial-actions {
   display: flex;
@@ -253,7 +245,6 @@
   margin-top: 36px;
 }
 .editorial-actions .button {
-  width: auto;
   font-size: 13px;
 }
 .sample-heading {
@@ -264,7 +255,7 @@
   padding: 0 0 100px;
 }
 .sample-toolbar {
-  border-block: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 18.82%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--color-text) 18.82%, transparent);
   padding-block: 24px;
   margin-bottom: 40px;
 }
@@ -282,7 +273,7 @@
   border: 1px solid transparent;
   padding: 10px 18px;
   border-radius: 999px;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
   background: transparent;
   font: inherit;
   font-size: 13px;
@@ -290,12 +281,12 @@
 }
 .sample-toolbar button:hover {
   color: var(--mel-white);
-  background: color-mix(in srgb, var(--mel-periwinkle-400) 7.06%, transparent);
+  background: color-mix(in srgb, var(--color-text) 7.06%, transparent);
 }
 .sample-toolbar button[aria-pressed='true'] {
-  color: #e7eaff;
-  background: #282c46;
-  border-color: color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
+  color: #ebebeb;
+  background: #2d2d2d;
+  border-color: color-mix(in srgb, var(--color-text) 25.1%, transparent);
 }
 .sample-filter-row {
   display: flex;
@@ -309,25 +300,22 @@
   align-items: center;
   gap: 12px;
   font-size: 12px;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
 }
 .sample-mood-label select {
   padding: 10px 12px;
   min-height: 44px;
   max-width: 100%;
-  background: #151a28;
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
-  color: #e7eaff;
+  background: #1a1a1a;
+  border: 1px solid color-mix(in srgb, var(--color-text) 25.1%, transparent);
+  color: #ebebeb;
   border-radius: 8px;
   font: inherit;
 }
 .sample-count {
   margin-top: 24px;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
   font-size: 10px;
-}
-.sample-page .project-collection {
-  margin-top: 0;
 }
 .sample-page .project-cover.is-editorial-feature {
   grid-column: auto;
@@ -341,7 +329,6 @@
 .sample-photo {
   display: block;
   width: 100%;
-  min-width: 0;
   padding: 0;
   border: 0;
   text-align: left;
@@ -352,9 +339,8 @@
 }
 .sample-photo img {
   width: 100%;
-  height: auto;
   display: block;
-  background: #171d2c;
+  background: #1d1d1d;
 }
 .sample-photo-caption {
   display: flex;
@@ -368,7 +354,7 @@
 }
 .sample-photo-caption > span {
   font-size: 11px;
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
 }
 .sample-no-results,
 .sample-empty-state {
@@ -377,7 +363,7 @@
 }
 .sample-no-results p,
 .sample-empty-state p {
-  color: var(--mel-mist-250);
+  color: var(--color-text-muted);
   max-width: 52ch;
   margin: 24px auto;
 }
@@ -402,7 +388,7 @@
 }
 .project-gear-list a {
   padding: 10px 16px;
-  border: 1px solid color-mix(in srgb, var(--mel-periwinkle-400) 25.1%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 25.1%, transparent);
   border-radius: 999px;
   font-size: 13px;
 }
@@ -410,7 +396,6 @@
   display: block;
   padding: 0;
   width: 100%;
-  background: transparent;
   border: 0;
   cursor: zoom-in;
 }
@@ -422,7 +407,6 @@
 @media (max-width: 1000px) {
   .editorial-page {
     width: calc(100% - 64px);
-    padding-top: 132px;
   }
   .about-opening {
     gap: 40px;
@@ -445,7 +429,6 @@
 @media (max-width: 700px) {
   .editorial-page {
     width: calc(100% - 40px);
-    padding-top: 116px;
   }
   .editorial-page > section {
     padding-block: 56px;

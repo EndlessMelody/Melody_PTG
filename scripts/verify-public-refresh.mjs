@@ -102,7 +102,8 @@ try {
   for (const route of ['/en/', '/en/about/', '/en/sample/', '/en/guide/', '/en/demo/']) {
     await page.goto(origin + route, { waitUntil: 'networkidle' });
     const text = await page.locator('body').innerText();
-    assert.equal(text.split('\n').filter((line) => /[à-ỹÀ-ỸđĐ]/u.test(line)).length, 0, route);
+    const vietnamese = text.split('\n').filter((line) => /[à-ỹÀ-ỸđĐ]/u.test(line));
+    assert.deepEqual(vietnamese, [], `${route} shows untranslated text`);
   }
   await page
     .locator('.p-photo')

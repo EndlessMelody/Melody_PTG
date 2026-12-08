@@ -109,7 +109,7 @@ export function StudioBookingTabs({
   selectionCount: number;
   messageCount: number;
 }) {
-  const photos = ['photos', 'retouch', 'delivery'].includes(tab);
+  const photos = ['cull', 'photos', 'retouch', 'delivery'].includes(tab);
   const items = [
     ['overview', 'Tổng quan', 'bookings'],
     ['prepare', 'Chuẩn bị', 'calendar'],
@@ -136,6 +136,9 @@ export function StudioBookingTabs({
       </nav>
       {photos ? (
         <nav className="studio-photo-subtabs p-filter" aria-label="Ảnh và hậu kỳ">
+          <button type="button" aria-pressed={tab === 'cull'} onClick={() => onTab('cull')}>
+            Lọc ảnh
+          </button>
           <button type="button" aria-pressed={tab === 'photos'} onClick={() => onTab('photos')}>
             Chọn ảnh <span>{selectionCount}</span>
           </button>

@@ -2,10 +2,10 @@
 .moodboard-dialog button,
 .moodboard-trigger {
   min-height: 44px;
-  border: 1px solid #645577;
+  border: 1px solid #5b5b5b;
   border-radius: 999px;
   padding: 10px 18px;
-  background: #201c30;
+  background: #1e1e1e;
   color: #efe8ff;
   font: inherit;
   font-size: 0.875rem;
@@ -16,16 +16,14 @@
 }
 .moodboard-pick:hover,
 .moodboard-dialog button:hover {
-  background: #393047;
+  background: #343434;
 }
 .moodboard-trigger {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 50;
-  box-shadow: 0 6px 30px color-mix(in srgb, var(--mel-black) 53.33%, transparent);
   display: flex;
-  gap: 16px;
   align-items: center;
 }
 .moodboard-trigger span {
@@ -33,12 +31,8 @@
 }
 .moodboard-dialog {
   box-sizing: border-box;
-  width: min(800px, calc(100% - 24px));
-  max-height: calc(100dvh - 32px);
-  padding: 32px;
-  border: 1px solid #5a4a6c;
+  border: 1px solid #505050;
   border-radius: 20px;
-  background: #171420;
   color: #f5efff;
   overflow: auto;
   line-height: 1.7;
@@ -73,7 +67,7 @@
   grid-template-columns: 120px 1fr;
   gap: 20px;
   padding: 16px 0;
-  border-bottom: 1px solid #393043;
+  border-bottom: 1px solid #333333;
 }
 .moodboard-items img {
   width: 100%;
@@ -93,10 +87,9 @@
 .moodboard-dialog textarea {
   box-sizing: border-box;
   width: 100%;
-  min-width: 0;
-  background: #211b2d;
+  background: #1e1e1e;
   color: #f5efff;
-  border: 1px solid #6d5b7e;
+  border: 1px solid #616161;
   border-radius: 8px;
   padding: 12px;
   font: inherit;
@@ -110,7 +103,7 @@
   outline-offset: 4px;
 }
 .moodboard-hint {
-  color: #b9adc9;
+  color: #b2b2b2;
   font-size: 0.875rem;
 }
 [data-moodboard-status] {
@@ -143,9 +136,6 @@
   margin: 20px 0;
 }
 @media (max-width: 600px) {
-  .moodboard-dialog {
-    padding: 20px;
-  }
   .moodboard-items article {
     grid-template-columns: 80px 1fr;
     gap: 12px;
@@ -156,7 +146,6 @@
   .moodboard-trigger {
     bottom: 12px;
     right: 12px;
-    padding: 10px 14px;
     font-size: 0.875rem;
   }
   .moodboard-head {
@@ -168,7 +157,7 @@
   .project-collection .is-editorial-feature:first-child {
     grid-column: 1/-1;
     padding-bottom: 32px;
-    border-bottom: 1px solid #45374e;
+    border-bottom: 1px solid #3c3c3c;
   }
   .project-collection .is-editorial-feature:first-child figure {
     display: grid;

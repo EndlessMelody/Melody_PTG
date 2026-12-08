@@ -112,6 +112,31 @@ const makeContentSchema = (required: (max?: number) => z.ZodString, draft = fals
   return z
     .object({
       english: z.record(z.string().min(1).max(10000), z.string().max(10000)).default({}),
+      // Size and dominant colour of each public photo, filled by the server on save.
+      photoMeta: z
+        .record(
+          z.string().regex(/^\/api\/public\/(?:drive\/)?media\/[\w-]+\.webp$/),
+          z.object({
+            w: z.number().int().min(1).max(20000),
+            h: z.number().int().min(1).max(20000),
+            c: z.string().regex(/^#[0-9a-f]{6}$/),
+          }),
+        )
+        .default({}),
+      // Real capture settings per public photo (EXIF read on upload, or Drive's reading).
+      photoExposure: z
+        .record(
+          z.string().regex(/^\/api\/public\/(?:drive\/)?media\/[\w-]+\.webp$/),
+          z.object({
+            aperture: z.number().positive().max(64).optional(),
+            exposure_time: z.number().positive().max(3600).optional(),
+            iso: z.number().positive().max(409600).optional(),
+            focal_length: z.number().positive().max(2000).optional(),
+            lens: z.string().max(120).optional(),
+            model: z.string().max(120).optional(),
+          }),
+        )
+        .default({}),
       drivePhotoDetails: z
         .record(
           z.string().regex(/^[\w-]{10,200}$/),
@@ -461,6 +486,18 @@ export const commandSchemas = {
     sort_order: z.number().int().min(0),
   }),
   photo_remove: z.object({ id }),
+  photo_cull: z
+    .object({
+      id,
+      pick: z.enum(['none', 'pick', 'reject']).optional(),
+      rating: z.number().int().min(0).max(5).optional(),
+    })
+    .refine((v) => v.pick !== undefined || v.rating !== undefined),
+  photo_focal: z.object({
+    id,
+    x: z.number().min(0).max(100),
+    y: z.number().min(0).max(100),
+  }),
   photo_update: z.object({
     id,
     kind: z.enum(['solo', 'couple']),
@@ -566,3 +603,27 @@ export const globalActions: Action[] = [
   'block_remove',
   'notifications_read',
 ];
+
+/** Photo metadata read in the browser at upload time (see src/lib/exif.ts). */
+const exifText = z.string().trim().min(1).max(80);
+const positive = (max: number) => z.number().positive().max(max);
+export const photoExifSchema = z
+  .object({
+    make: exifText,
+    model: exifText,
+    lens: exifText,
+    focal_length: positive(5000),
+    focal_length_35mm: z.number().int().positive().max(5000),
+    aperture: positive(128),
+    exposure_time: positive(3600),
+    iso: z.number().int().positive().max(10000000),
+  })
+  .partial()
+  .strip();
+export const photoUploadMetaSchema = z.object({
+  width: z.number().int().min(1).max(100000),
+  height: z.number().int().min(1).max(100000),
+  taken_at: z.iso.datetime({ offset: true }).optional(),
+  exif: photoExifSchema.default({}),
+});
+export type PhotoUploadMeta = z.infer<typeof photoUploadMetaSchema>;

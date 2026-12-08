@@ -5,17 +5,6 @@
 .hero h1 {
   text-wrap: balance;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
 .price-panel,
 .essentials,
 .contact-panel,
@@ -66,8 +55,8 @@
   display: block;
   width: 74px;
   height: 94px;
-  border: 5px solid #edf0f6;
-  background: #edf0f6;
+  border: 5px solid #f0f0f0;
+  background: #f0f0f0;
   box-shadow: 0 10px 30px color-mix(in srgb, var(--mel-black) 33.33%, transparent);
   transform: rotate(-5deg);
   transition: transform var(--duration-fast);
@@ -93,13 +82,9 @@
   padding: 5px 11px;
   border: 1px solid var(--border-soft);
   border-radius: 99px;
-  color: var(--accent);
-  font-size: 11px;
-  line-height: 1.6;
 }
 .manifesto-copy > .location-badge {
   margin: 0 0 18px;
-  font-size: 11px;
 }
 .profile-availability {
   color: var(--accent);
@@ -107,13 +92,10 @@
 }
 .photo-credit {
   font-size: 11px;
-  color: #e4eafa;
+  color: #eaeaea;
 }
 
 /* Navigation and visitor-controlled motion. */
-.current-section {
-  display: none;
-}
 .motion-preference {
   display: flex;
   align-items: center;
@@ -360,7 +342,6 @@ a.package-row h4::after {
   padding: 5px 0;
   border: 0;
   color: var(--text-secondary);
-  background: none;
   font-size: 11px;
 }
 .checklist-item {
@@ -375,7 +356,6 @@ a.package-row h4::after {
   cursor: pointer;
 }
 .checklist-item input {
-  width: 18px;
   height: 18px;
   margin: 3px 0 0;
   accent-color: var(--accent);
@@ -386,9 +366,9 @@ a.package-row h4::after {
   color: var(--accent);
 }
 .checklist-item input:checked + span {
-  color: #a9bfcc;
+  color: #bbbbbb;
   text-decoration: line-through;
-  text-decoration-color: #accaff66;
+  text-decoration-color: #c7c7c766;
 }
 .preparation-checklist > .text-link {
   min-height: 44px;
@@ -520,8 +500,6 @@ h3,
 
 @media (max-width: 1099px) {
   .site-header {
-    display: flex;
-    flex-wrap: nowrap;
     align-items: center;
   }
   .brand-lockup,
@@ -529,9 +507,7 @@ h3,
     flex-shrink: 0;
   }
   .current-section {
-    display: block;
     flex: 1;
-    min-width: 0;
     text-align: right;
     font-size: 11px;
     line-height: 1.4;
@@ -564,9 +540,6 @@ h3,
   }
   .site-header {
     gap: 14px;
-  }
-  .location-badge {
-    max-width: 100%;
   }
   .manifesto-copy > .location-badge {
     margin-bottom: 12px;

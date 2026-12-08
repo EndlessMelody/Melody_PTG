@@ -1,5 +1,6 @@
 ---
 import GalleryLightbox from './GalleryLightbox.astro';
+import { photoAttrs } from '../lib/photo-size';
 const used = new Set(
   (Astro.locals.content?.projects || []).flatMap((p) => [
     p.cover,
@@ -53,7 +54,16 @@ const categories = [...new Set(photos.map((p) => p.category))];
               aria-label={`Mở ${p.alt}`}
             >
               <>
-                <img src={p.url} alt={p.alt} width="880" height="1100" loading="lazy" />
+                <img
+                  {...photoAttrs(
+                    Astro.locals.content?.photoMeta,
+                    p.url,
+                    { width: 880, height: 1100 },
+                    '(max-width: 760px) 92vw, 33vw',
+                  )}
+                  alt={p.alt}
+                  loading="lazy"
+                />
                 <span class="gallery-overlay">
                   <strong>{p.title}</strong>
                   {p.credit && <span class="photo-credit">{p.credit}</span>}

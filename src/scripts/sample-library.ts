@@ -82,8 +82,25 @@ if (library) {
     },
     true,
   );
+  // Frames without a stored size take their proportions from the file once it loads, so the
+  // archive rows never crop a photograph.
+  const takeRatio = (img: HTMLImageElement) => {
+    const card = img.closest<HTMLElement>('.sample-photo');
+    if (card && !card.dataset.ratio && img.naturalWidth && img.naturalHeight) {
+      card.style.setProperty('--ratio', String(img.naturalWidth / img.naturalHeight));
+      card.dataset.ratio = 'measured';
+    }
+  };
+  library.addEventListener(
+    'load',
+    (event) => {
+      if (event.target instanceof HTMLImageElement) takeRatio(event.target);
+    },
+    true,
+  );
   library.querySelectorAll<HTMLImageElement>('.sample-photo img').forEach((img) => {
     if (img.complete && !img.naturalWidth) imageUnavailable(img);
+    else if (img.complete) takeRatio(img);
   });
   update();
 }

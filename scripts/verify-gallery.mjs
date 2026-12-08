@@ -31,7 +31,7 @@ try {
       waitUntil: 'networkidle',
     });
     await expect(page.locator('.gallery-card')).toHaveCount(5);
-    await expect(page.locator('.hero-scene.has-photo img')).toBeVisible();
+    await expect(page.locator('.ex-hero--photo .ex-hero__photo img').first()).toBeVisible();
     await page.locator('#work').evaluate((element) => element.scrollIntoView());
     await expect(
       page.locator('.gallery-filters').getByRole('button', { name: 'Outdoor', exact: true }),

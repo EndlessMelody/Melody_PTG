@@ -1,13 +1,6 @@
-.header-cta {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
 .portal-link {
-  font-size: 12px;
   line-height: 1.5;
   color: var(--text-secondary);
-  white-space: nowrap;
   padding: 12px 0;
 }
 .portal-link:hover {
@@ -20,9 +13,9 @@
   transform: translateX(-50%);
   z-index: 100;
   padding: 12px 20px;
-  border: 1px solid #b7a9ff66;
+  border: 1px solid #b2b2b266;
   border-radius: 9px;
-  background: #252034;
+  background: #232323;
   box-shadow: 0 4px 30px color-mix(in srgb, var(--mel-black) 53.33%, transparent);
   font-size: 14px;
   max-width: 95vw;
@@ -36,12 +29,7 @@
 .brief-field select {
   width: 100%;
 }
-.brief-send {
-  margin-top: 10px;
-}
 .brief-request-status {
-  font-size: 14px;
-  line-height: 1.8;
   color: #d4caff;
   margin-top: 12px;
 }
@@ -51,9 +39,6 @@
   width: 1px;
   height: 1px;
   overflow: hidden;
-}
-.booking-brief {
-  margin: 0;
 }
 .brief-request {
   margin: 14px 0;
@@ -99,9 +84,6 @@
 .contact-panel .brief-fields {
   gap: 14px;
 }
-.portal-link {
-  font-size: 0.875rem;
-}
 [hidden] {
   display: none !important;
 }
@@ -117,7 +99,7 @@
   border: 0;
   border-bottom: 2px solid color-mix(in srgb, var(--mel-white) 14.12%, transparent);
   padding: 8px 4px;
-  color: #a9abc1;
+  color: #acacac;
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
@@ -156,7 +138,7 @@
   border: 1px solid color-mix(in srgb, var(--mel-white) 14.12%, transparent);
   border-radius: 8px;
   background: color-mix(in srgb, var(--mel-lavender-350) 3.14%, transparent);
-  color: #d4d1e4;
+  color: #d3d3d3;
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
@@ -200,7 +182,7 @@
   background: transparent;
   font: inherit;
   font-size: 0.875rem;
-  color: #b9b8cd;
+  color: #bababa;
   cursor: pointer;
 }
 .project-moods button[aria-pressed='true'] {
@@ -217,7 +199,6 @@
 .project-cover {
   display: block;
   color: var(--text-primary);
-  text-decoration: none;
 }
 .project-cover figure {
   margin: 0;
@@ -234,7 +215,7 @@
 .project-cover figcaption span,
 .project-cover figcaption p {
   font-size: 0.875rem;
-  color: #aba9c0;
+  color: #ababab;
 }
 .project-cover h3 {
   margin: 10px 0;
@@ -258,7 +239,7 @@
   white-space: pre-line;
   font-size: 1rem;
   line-height: 1.9;
-  color: #b9b5cc;
+  color: #b8b8b8;
   margin-top: 30px;
 }
 .project-page-cover {
@@ -294,7 +275,7 @@
 }
 .project-photo-story figcaption {
   font-size: 0.875rem;
-  color: #aaa5bd;
+  color: #a8a8a8;
   padding-top: 14px;
 }
 .project-feedback {
@@ -306,7 +287,7 @@
 }
 .project-feedback cite {
   font-size: 0.875rem;
-  color: #aaa5bd;
+  color: #a8a8a8;
 }
 .project-invitation {
   padding: 80px 0 30px;
@@ -326,18 +307,10 @@
   .project-photo-story {
     grid-template-columns: 1fr;
   }
-  .project-page {
-    padding-top: 110px;
-  }
   .project-page-heading {
     padding-top: 40px;
   }
   .brief-steps {
     gap: 4px;
-  }
-}
-@media (max-width: 1000px) {
-  .header-cta {
-    display: none;
   }
 }

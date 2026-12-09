@@ -131,6 +131,17 @@ The whole home page is one story in eleven chapters (00–10), told through one 
 - **Daylight ending:** from 08 the canvas is light (roll, band, last frame, contact); the menu and the booking card stay dark. On light, the story light is mixed toward the text, and the site's legacy colours follow the theme.
 - **Soft snap:** invisible hold marks (`Holds.astro`) with `scroll-snap-type: y proximity`, only with the stage; off with reduced motion and while keyboard focus is inside the journey. The verify scripts turn it off except in their snap check, because it also settles programmatic scrolls.
 
+### Smoothness pass (9 December 2026)
+
+Measured with `scripts/perf-journey.mjs [origin] [phone|desktop] [cpu-slowdown]` (signs in, scrolls the whole journey, reports per-chapter frames, jank, script/style/layout per frame and long animation frames). Phone at 4× CPU: jank frames ~130 → 11–21, style per frame 7–11 ms → 2–5 ms; no script-attributed long frame left. Rules that came out of it:
+
+- **Read layout outside frames.** `scrollY`, `innerHeight`, `scrollHeight` and element sizes are read in the scroll event or a ResizeObserver (`scroll-state.ts`, the stage's `canvasSize`, motion's cached section tops), never in a frame after other scripts wrote styles: that forces a style recalc per read.
+- **Write only what changed, only where used.** Per-frame custom properties are registered with `@property … inherits: false` (exhibition.css top) and set on the one element that reads them; inherited ones restyle the whole subtree.
+- **No rightmost `:is()` / `:where()` / `*` / bare `::view-transition-*`.** The browser tests those against every element on each recalc; expand them into class lists (and prefix view-transition rules with `html`). `:has(:focus-visible)` is replaced by focus events setting `html[data-snap-off]`.
+- **Don't animate `filter`.** A blur transition re-rasters on the GPU each frame (200+ ms frames on desktop in 04); fade opacity and switch the blur at once.
+- **Warm the GPU before the chapter.** `hero.warm()` compiles every material (`compileAsync`, hidden parts too, the rear screen's roll material, the fade scene) and sizes and allocates the roll target at idle; photo textures upload with `initTexture` at idle; the roll planes' render-target shader variant is compiled too (three.js builds a separate program for a render target).
+- **Load:** the logo is 480 px (was 2172 px, 751 KB → 22 KB); the moodboard's React mounts at idle.
+
 ## UI/UX v2 — 28 November 2026
 
 - Public discovery adds mood filters, owner-authored project stories with permanent URLs, hero focal controls, calmer background behind a photo hero, and a three-step inquiry wizard carrying the selected concept. Empty real-content collections stay empty.

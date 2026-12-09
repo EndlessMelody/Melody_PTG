@@ -33,8 +33,12 @@
   color: #c8c8c8;
   font-size: 13px;
 }
-body:not(.portal-body)
-  :is(button, .button, .text-link, .moodboard-pick, .sample-modes button, summary) {
+body:not(.portal-body) button,
+body:not(.portal-body) .button,
+body:not(.portal-body) .text-link,
+body:not(.portal-body) .moodboard-pick,
+body:not(.portal-body) .sample-modes button,
+body:not(.portal-body) summary {
   transition:
     background-color var(--motion-select),
     color var(--motion-select),
@@ -42,7 +46,9 @@ body:not(.portal-body)
     box-shadow var(--motion-select),
     transform var(--motion-press) var(--ease-settle);
 }
-body:not(.portal-body) :is(button, .button, .moodboard-pick):active {
+body:not(.portal-body) button:active,
+body:not(.portal-body) .button:active,
+body:not(.portal-body) .moodboard-pick:active {
   transform: scale(0.97);
 }
 .chooser-options {

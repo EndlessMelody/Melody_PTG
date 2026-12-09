@@ -1011,9 +1011,33 @@ export function createHero({
     return prerolling || moving || drifting;
   }
 
+  /**
+   * Compiles every material the chapters will use (hidden parts too: three.js compiles the whole
+   * scene) and allocates the rear screen's target, without drawing, so that no chapter's first
+   * frame stalls on a shader or an allocation. Shaders link in the background where the GPU
+   * allows it (KHR_parallel_shader_compile).
+   */
+  function warm() {
+    if (rollTarget) renderer.initRenderTarget(rollTarget);
+    const ready = [
+      renderer.compileAsync(scene, camera),
+      renderer.compileAsync(fadeScene, fadeCamera),
+    ];
+    // The rear screen's roll material is only on the display at the ending; compile it too
+    // (compileAsync gathers the materials synchronously, so the swap is never drawn).
+    if (display && rollScreen) {
+      const shown = display.material;
+      display.material = rollScreen;
+      ready.push(renderer.compileAsync(scene, camera));
+      display.material = shown;
+    }
+    return Promise.all(ready);
+  }
+
   return {
     render,
     pointer,
+    warm,
     source: model.source,
     get progress() {
       return progress;

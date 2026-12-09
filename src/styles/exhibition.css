@@ -1,3 +1,53 @@
+/* Frame-driven values (written by scripts while scrolling) are registered as non-inherited: an
+   inherited custom property restyles every descendant of the element it is written on, each
+   frame (the focus ring alone cost ~4 ms a frame on a mid-range phone). Each is written on the
+   one element that uses it. */
+@property --ring {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.5;
+}
+@property --sensor-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --sensor-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --sensor-scale {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --roll-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --roll-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --roll-s {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --focus {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --depth {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.86;
+}
+
 /* Exhibition: the public photo surfaces (home hero, stories, archive) on the neutral photo
    canvas from system/tokens.css. Loaded last on public pages. Selectors start with the page
    or section class so they win over the older promotion rules without !important. */
@@ -1685,22 +1735,30 @@ html[data-stage-camera] .ex-sensor__still {
 [data-stage-journey] [data-story-light] {
   --story-ink: color-mix(in oklab, var(--story-light) 70%, var(--photo-text));
 }
-[data-stage-journey] :is(.ex-hero, .ex-glass, .ex-optics, .ex-dials, .ex-through, .ex-sensor, .ex-darkroom, .ex-roll, .ex-last)[data-story-light] {
+/* Selectors here end in a class, never in :is(…): a rightmost :is() is tested against every
+   element on every style recalculation (the journey restyles a little every frame). */
+[data-stage-journey] .ex-hero[data-story-light],
+[data-stage-journey] .ex-glass[data-story-light],
+[data-stage-journey] .ex-optics[data-story-light],
+[data-stage-journey] .ex-dials[data-story-light],
+[data-stage-journey] .ex-through[data-story-light],
+[data-stage-journey] .ex-sensor[data-story-light],
+[data-stage-journey] .ex-darkroom[data-story-light],
+[data-stage-journey] .ex-roll[data-story-light],
+[data-stage-journey] .ex-last[data-story-light] {
   background-image: radial-gradient(
     120% 70% at 50% 0%,
     color-mix(in oklab, var(--story-light) 7%, transparent),
     transparent 70%
   );
 }
-[data-stage-journey] :is(
-    .ex-glass__eyebrow,
-    .ex-glass__index,
-    .ex-roll__eyebrow,
-    .ex-finder__label,
-    .ex-glass__line--title em,
-    .ex-last__line em,
-    .ex-ring__link[aria-current]
-  ) {
+[data-stage-journey] .ex-glass__eyebrow,
+[data-stage-journey] .ex-glass__index,
+[data-stage-journey] .ex-roll__eyebrow,
+[data-stage-journey] .ex-finder__label,
+[data-stage-journey] .ex-glass__line--title em,
+[data-stage-journey] .ex-last__line em,
+[data-stage-journey] .ex-ring__link[aria-current] {
   color: var(--story-ink);
 }
 [data-stage-journey] .ex-finder__corner {
@@ -1710,7 +1768,8 @@ html[data-stage-camera] .ex-sensor__still {
   background: var(--story-light);
 }
 /* The focus brackets draw with --photo-text; hand them the light instead. */
-[data-stage-journey] :is(.ex-af, .ex-roll__photo)::after {
+[data-stage-journey] .ex-af::after,
+[data-stage-journey] .ex-roll__photo::after {
   --photo-text: var(--story-light);
 }
 
@@ -1781,7 +1840,8 @@ html[data-stage-camera] .ex-sensor__still {
     font-size: var(--type-sm);
   }
   /* Optics and sensor fill a phone with photo and words; the lens rim would cross the line. */
-  :is(.ex-optics, .ex-sensor) .ex-story-line {
+  .ex-optics .ex-story-line,
+  .ex-sensor .ex-story-line {
     display: none;
   }
   .ex-roll__head h2 {
@@ -1839,9 +1899,9 @@ html[data-stage-camera] .ex-dials {
   grid-template-columns: auto 1fr;
   column-gap: 14px;
   align-items: baseline;
-  transition:
-    opacity 0.35s var(--ease-out, ease),
-    filter 0.35s var(--ease-out, ease);
+  /* Opacity only: an animated blur re-rasters the marks on the GPU every frame of the fade
+     (200+ ms frames on desktop). The blur switches at once, hidden under the fade. */
+  transition: opacity 0.35s var(--ease-out, ease);
 }
 .ex-dials__mark > :not(.ex-glass__index) {
   grid-column: 2;
@@ -2038,13 +2098,17 @@ html[data-stage-camera] .ex-roll[data-photo-theme='light'] {
   color: var(--photo-canvas);
   box-shadow: none;
 }
-[data-stage-journey] [data-photo-theme='light'] .button--primary:not([data-photo-theme='dark'] *):hover {
+[data-stage-journey]
+  [data-photo-theme='light']
+  .button--primary:not([data-photo-theme='dark'] *):hover {
   background: var(--photo-text-soft);
 }
 [data-stage-journey] [data-photo-theme='light'] .button--outline:not([data-photo-theme='dark'] *) {
   border-color: var(--photo-text-faint);
 }
-[data-stage-journey] [data-photo-theme='light'] .button--outline:not([data-photo-theme='dark'] *):hover {
+[data-stage-journey]
+  [data-photo-theme='light']
+  .button--outline:not([data-photo-theme='dark'] *):hover {
   background: var(--photo-raised);
 }
 
@@ -2057,7 +2121,14 @@ html[data-stage-camera] .ex-roll[data-photo-theme='light'] {
 .ex-hold {
   display: none;
 }
-html[data-stage-camera] :is(.ex-glass, .ex-optics, .ex-dials, .ex-through, .ex-sensor, .ex-darkroom, .ex-roll, .ex-last) {
+html[data-stage-camera] .ex-glass,
+html[data-stage-camera] .ex-optics,
+html[data-stage-camera] .ex-dials,
+html[data-stage-camera] .ex-through,
+html[data-stage-camera] .ex-sensor,
+html[data-stage-camera] .ex-darkroom,
+html[data-stage-camera] .ex-roll,
+html[data-stage-camera] .ex-last {
   position: relative;
 }
 html[data-stage-camera] .ex-hold {
@@ -2070,11 +2141,11 @@ html[data-stage-camera] .ex-hold {
   pointer-events: none;
   scroll-snap-align: start;
 }
+/* The stage only runs on the journey, so html[data-stage-camera] is enough (no :has(): it made
+   every style change on the page check the whole document). Keyboard focus inside the journey
+   turns it off through data-snap-off (src/scripts/stage/index.ts). */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-stage-camera]:has(main[data-stage-journey]) {
+  html[data-stage-camera]:not([data-snap-off]) {
     scroll-snap-type: y proximity;
-  }
-  html[data-stage-camera]:has(main[data-stage-journey] :focus-visible) {
-    scroll-snap-type: none;
   }
 }

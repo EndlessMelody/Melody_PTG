@@ -2,6 +2,7 @@
 // to `--story-live` on the chapters on screen for CSS, and keeps it for the WebGL stage
 // (storyLightRgb), which tints its rim and key lights with it. Like the focus ring, nothing here reads layout while
 // scrolling: chapter offsets are measured only when the page's size changes.
+import { scrollTop, viewHeight } from './scroll-state';
 import { LIGHTS, isLight, storyLightAt, type LightBox, type Rgb } from './story-light-timeline';
 
 let current: Rgb = LIGHTS.night;
@@ -12,8 +13,8 @@ export const storyLightRgb = (): Rgb => [current[0] / 255, current[1] / 255, cur
 const journey =
   typeof document === 'undefined' ? null : document.querySelector('[data-stage-journey]');
 if (journey) {
-  const chapters = [...document.querySelectorAll<HTMLElement>('[data-story-light]')].filter(
-    (el) => isLight(el.dataset.storyLight),
+  const chapters = [...document.querySelectorAll<HTMLElement>('[data-story-light]')].filter((el) =>
+    isLight(el.dataset.storyLight),
   );
   const ring = document.querySelector<HTMLElement>('[data-ring]');
   let boxes: (LightBox & { el: HTMLElement })[] = [];
@@ -28,10 +29,12 @@ if (journey) {
   };
   const update = () => {
     frame = 0;
-    const view = boxes.map((b) => ({ ...b, top: b.top - scrollY }));
-    current = storyLightAt(view, innerHeight);
+    const y = scrollTop();
+    const vh = viewHeight();
+    const view = boxes.map((b) => ({ ...b, top: b.top - y }));
+    current = storyLightAt(view, vh);
     const value = `rgb(${current[0]} ${current[1]} ${current[2]})`;
-    for (const b of view) if (b.top < innerHeight && b.top + b.height > 0) write(b.el, value);
+    for (const b of view) if (b.top < vh && b.top + b.height > 0) write(b.el, value);
     if (ring) write(ring, value);
   };
   const queue = () => (frame ||= requestAnimationFrame(update));

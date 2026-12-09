@@ -52,15 +52,25 @@ document.querySelectorAll<HTMLElement>('[data-work-views]').forEach((root) => {
 const root = document.querySelector<HTMLElement>('[data-moodboard-root]');
 const comparisons = document.querySelectorAll<HTMLElement>('[data-comparison-root]');
 for (const el of [root, ...comparisons]) el?.setAttribute('data-react-public', '');
+// The moodboard's floating button waits for the page to go quiet (it is never the first thing
+// anyone needs), so React's parse and first render don't compete with first paint or the stage.
+const whenQuiet = (run: () => void) =>
+  'requestIdleCallback' in window
+    ? requestIdleCallback(run, { timeout: 3000 })
+    : setTimeout(run, 600);
+if (root)
+  whenQuiet(
+    () =>
+      void (async () => {
+        const [{ createElement }, { createRoot }, { default: Panel }] = await Promise.all([
+          import('react'),
+          import('react-dom/client'),
+          import('../components/MoodboardPanel'),
+        ]);
+        createRoot(root).render(createElement(Panel));
+      })(),
+  );
 void (async () => {
-  if (root) {
-    const [{ createElement }, { createRoot }, { default: Panel }] = await Promise.all([
-      import('react'),
-      import('react-dom/client'),
-      import('../components/MoodboardPanel'),
-    ]);
-    createRoot(root).render(createElement(Panel));
-  }
   if (comparisons.length) {
     const [{ createElement }, { hydrateRoot }, { default: Compare }] = await Promise.all([
       import('react'),

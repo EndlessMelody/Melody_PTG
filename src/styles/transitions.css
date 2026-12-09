@@ -4,25 +4,25 @@
    Cross-document View Transitions (opted in by experience.css); browsers without them simply
    navigate. The keyframes are generated (10 steps; radius ∝ t^1.9 up to 165vmax, aperture turning 40°): polygons
    interpolate point by point, so the turn needs the in-between frames. */
-::view-transition-old(root),
-::view-transition-new(root) {
+html::view-transition-old(root),
+html::view-transition-new(root) {
   animation-duration: var(--iris-duration, 680ms);
   animation-timing-function: linear;
   mix-blend-mode: normal;
 }
-::view-transition-old(root) {
+html::view-transition-old(root) {
   animation-name: iris-page-close;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
-::view-transition-new(root) {
+html::view-transition-new(root) {
   animation-name: iris-page-open;
 }
 /* Shared photos (a project card becoming its story) move on the same clock. */
-::view-transition-group(*) {
+html::view-transition-group(*) {
   animation-duration: var(--iris-duration, 680ms);
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
-::view-transition-group(melody-navigation) {
+html::view-transition-group(melody-navigation) {
   animation-duration: 0s;
 }
 @keyframes iris-page-close {
@@ -34,15 +34,15 @@
 @keyframes iris-page-open {
   0% {
     clip-path: polygon(
-      calc(var(--iris-x, 50%) + 0.00vmax) calc(var(--iris-y, 50%) - 0.00vmax),
-      calc(var(--iris-x, 50%) + 0.00vmax) calc(var(--iris-y, 50%) - 0.00vmax),
-      calc(var(--iris-x, 50%) + 0.00vmax) calc(var(--iris-y, 50%) - 0.00vmax),
-      calc(var(--iris-x, 50%) + 0.00vmax) calc(var(--iris-y, 50%) + 0.00vmax),
-      calc(var(--iris-x, 50%) + 0.00vmax) calc(var(--iris-y, 50%) + 0.00vmax),
-      calc(var(--iris-x, 50%) - 0.00vmax) calc(var(--iris-y, 50%) + 0.00vmax),
-      calc(var(--iris-x, 50%) - 0.00vmax) calc(var(--iris-y, 50%) + 0.00vmax),
-      calc(var(--iris-x, 50%) - 0.00vmax) calc(var(--iris-y, 50%) - 0.00vmax),
-      calc(var(--iris-x, 50%) - 0.00vmax) calc(var(--iris-y, 50%) - 0.00vmax)
+      calc(var(--iris-x, 50%) + 0vmax) calc(var(--iris-y, 50%) - 0vmax),
+      calc(var(--iris-x, 50%) + 0vmax) calc(var(--iris-y, 50%) - 0vmax),
+      calc(var(--iris-x, 50%) + 0vmax) calc(var(--iris-y, 50%) - 0vmax),
+      calc(var(--iris-x, 50%) + 0vmax) calc(var(--iris-y, 50%) + 0vmax),
+      calc(var(--iris-x, 50%) + 0vmax) calc(var(--iris-y, 50%) + 0vmax),
+      calc(var(--iris-x, 50%) - 0vmax) calc(var(--iris-y, 50%) + 0vmax),
+      calc(var(--iris-x, 50%) - 0vmax) calc(var(--iris-y, 50%) + 0vmax),
+      calc(var(--iris-x, 50%) - 0vmax) calc(var(--iris-y, 50%) - 0vmax),
+      calc(var(--iris-x, 50%) - 0vmax) calc(var(--iris-y, 50%) - 0vmax)
     );
   }
   10% {
@@ -55,25 +55,25 @@
       calc(var(--iris-x, 50%) - 0.45vmax) calc(var(--iris-y, 50%) + 2.03vmax),
       calc(var(--iris-x, 50%) - 1.65vmax) calc(var(--iris-y, 50%) + 1.27vmax),
       calc(var(--iris-x, 50%) - 2.08vmax) calc(var(--iris-y, 50%) - 0.09vmax),
-      calc(var(--iris-x, 50%) - 1.53vmax) calc(var(--iris-y, 50%) - 1.40vmax)
+      calc(var(--iris-x, 50%) - 1.53vmax) calc(var(--iris-y, 50%) - 1.4vmax)
     );
   }
   20% {
     clip-path: polygon(
       calc(var(--iris-x, 50%) - 1.93vmax) calc(var(--iris-y, 50%) - 7.51vmax),
       calc(var(--iris-x, 50%) + 3.35vmax) calc(var(--iris-y, 50%) - 6.99vmax),
-      calc(var(--iris-x, 50%) + 7.06vmax) calc(var(--iris-y, 50%) - 3.20vmax),
+      calc(var(--iris-x, 50%) + 7.06vmax) calc(var(--iris-y, 50%) - 3.2vmax),
       calc(var(--iris-x, 50%) + 7.47vmax) calc(var(--iris-y, 50%) + 2.08vmax),
-      calc(var(--iris-x, 50%) + 4.38vmax) calc(var(--iris-y, 50%) + 6.40vmax),
+      calc(var(--iris-x, 50%) + 4.38vmax) calc(var(--iris-y, 50%) + 6.4vmax),
       calc(var(--iris-x, 50%) - 0.76vmax) calc(var(--iris-y, 50%) + 7.72vmax),
       calc(var(--iris-x, 50%) - 5.54vmax) calc(var(--iris-y, 50%) + 5.42vmax),
       calc(var(--iris-x, 50%) - 7.73vmax) calc(var(--iris-y, 50%) + 0.59vmax),
-      calc(var(--iris-x, 50%) - 6.30vmax) calc(var(--iris-y, 50%) - 4.51vmax)
+      calc(var(--iris-x, 50%) - 6.3vmax) calc(var(--iris-y, 50%) - 4.51vmax)
     );
   }
   30% {
     clip-path: polygon(
-      calc(var(--iris-x, 50%) - 5.84vmax) calc(var(--iris-y, 50%) - 15.70vmax),
+      calc(var(--iris-x, 50%) - 5.84vmax) calc(var(--iris-y, 50%) - 15.7vmax),
       calc(var(--iris-x, 50%) + 5.62vmax) calc(var(--iris-y, 50%) - 15.78vmax),
       calc(var(--iris-x, 50%) + 14.45vmax) calc(var(--iris-y, 50%) - 8.48vmax),
       calc(var(--iris-x, 50%) + 16.52vmax) calc(var(--iris-y, 50%) + 2.79vmax),
@@ -86,12 +86,12 @@
   }
   40% {
     clip-path: polygon(
-      calc(var(--iris-x, 50%) - 12.50vmax) calc(var(--iris-y, 50%) - 26.09vmax),
-      calc(var(--iris-x, 50%) + 7.20vmax) calc(var(--iris-y, 50%) - 28.02vmax),
+      calc(var(--iris-x, 50%) - 12.5vmax) calc(var(--iris-y, 50%) - 26.09vmax),
+      calc(var(--iris-x, 50%) + 7.2vmax) calc(var(--iris-y, 50%) - 28.02vmax),
       calc(var(--iris-x, 50%) + 23.53vmax) calc(var(--iris-y, 50%) - 16.84vmax),
       calc(var(--iris-x, 50%) + 28.85vmax) calc(var(--iris-y, 50%) + 2.22vmax),
       calc(var(--iris-x, 50%) + 20.67vmax) calc(var(--iris-y, 50%) + 20.24vmax),
-      calc(var(--iris-x, 50%) + 2.82vmax) calc(var(--iris-y, 50%) + 28.80vmax),
+      calc(var(--iris-x, 50%) + 2.82vmax) calc(var(--iris-y, 50%) + 28.8vmax),
       calc(var(--iris-x, 50%) - 16.35vmax) calc(var(--iris-y, 50%) + 23.87vmax),
       calc(var(--iris-x, 50%) - 27.87vmax) calc(var(--iris-y, 50%) + 7.78vmax),
       calc(var(--iris-x, 50%) - 26.35vmax) calc(var(--iris-y, 50%) - 11.95vmax)
@@ -102,7 +102,7 @@
       calc(var(--iris-x, 50%) - 22.11vmax) calc(var(--iris-y, 50%) - 38.29vmax),
       calc(var(--iris-x, 50%) + 7.68vmax) calc(var(--iris-y, 50%) - 43.54vmax),
       calc(var(--iris-x, 50%) + 33.87vmax) calc(var(--iris-y, 50%) - 28.42vmax),
-      calc(var(--iris-x, 50%) + 44.21vmax) calc(var(--iris-y, 50%) + 0.00vmax),
+      calc(var(--iris-x, 50%) + 44.21vmax) calc(var(--iris-y, 50%) + 0vmax),
       calc(var(--iris-x, 50%) + 33.87vmax) calc(var(--iris-y, 50%) + 28.42vmax),
       calc(var(--iris-x, 50%) + 7.68vmax) calc(var(--iris-y, 50%) + 43.54vmax),
       calc(var(--iris-x, 50%) - 22.11vmax) calc(var(--iris-y, 50%) + 38.29vmax),
@@ -116,9 +116,9 @@
       calc(var(--iris-x, 50%) + 6.97vmax) calc(var(--iris-y, 50%) - 62.12vmax),
       calc(var(--iris-x, 50%) + 45.27vmax) calc(var(--iris-y, 50%) - 43.11vmax),
       calc(var(--iris-x, 50%) + 62.39vmax) calc(var(--iris-y, 50%) - 3.93vmax),
-      calc(var(--iris-x, 50%) + 50.32vmax) calc(var(--iris-y, 50%) + 37.10vmax),
-      calc(var(--iris-x, 50%) + 14.70vmax) calc(var(--iris-y, 50%) + 60.76vmax),
-      calc(var(--iris-x, 50%) - 27.80vmax) calc(var(--iris-y, 50%) + 55.99vmax),
+      calc(var(--iris-x, 50%) + 50.32vmax) calc(var(--iris-y, 50%) + 37.1vmax),
+      calc(var(--iris-x, 50%) + 14.7vmax) calc(var(--iris-y, 50%) + 60.76vmax),
+      calc(var(--iris-x, 50%) - 27.8vmax) calc(var(--iris-y, 50%) + 55.99vmax),
       calc(var(--iris-x, 50%) - 57.28vmax) calc(var(--iris-y, 50%) + 25.03vmax),
       calc(var(--iris-x, 50%) - 59.97vmax) calc(var(--iris-y, 50%) - 17.65vmax)
     );
@@ -133,7 +133,7 @@
       calc(var(--iris-x, 50%) + 23.66vmax) calc(var(--iris-y, 50%) + 80.38vmax),
       calc(var(--iris-x, 50%) - 33.54vmax) calc(var(--iris-y, 50%) + 76.78vmax),
       calc(var(--iris-x, 50%) - 75.05vmax) calc(var(--iris-y, 50%) + 37.25vmax),
-      calc(var(--iris-x, 50%) - 81.44vmax) calc(var(--iris-y, 50%) - 19.70vmax)
+      calc(var(--iris-x, 50%) - 81.44vmax) calc(var(--iris-y, 50%) - 19.7vmax)
     );
   }
   80% {
@@ -144,7 +144,7 @@
       calc(var(--iris-x, 50%) + 106.82vmax) calc(var(--iris-y, 50%) - 15.77vmax),
       calc(var(--iris-x, 50%) + 91.97vmax) calc(var(--iris-y, 50%) + 56.58vmax),
       calc(var(--iris-x, 50%) + 34.08vmax) calc(var(--iris-y, 50%) + 102.46vmax),
-      calc(var(--iris-x, 50%) - 39.75vmax) calc(var(--iris-y, 50%) + 100.40vmax),
+      calc(var(--iris-x, 50%) - 39.75vmax) calc(var(--iris-y, 50%) + 100.4vmax),
       calc(var(--iris-x, 50%) - 94.99vmax) calc(var(--iris-y, 50%) + 51.36vmax),
       calc(var(--iris-x, 50%) - 105.78vmax) calc(var(--iris-y, 50%) - 21.71vmax)
     );
@@ -155,7 +155,7 @@
       calc(var(--iris-x, 50%) + 0.94vmax) calc(var(--iris-y, 50%) - 135.06vmax),
       calc(var(--iris-x, 50%) + 87.54vmax) calc(var(--iris-y, 50%) - 102.86vmax),
       calc(var(--iris-x, 50%) + 133.17vmax) calc(var(--iris-y, 50%) - 22.52vmax),
-      calc(var(--iris-x, 50%) + 116.50vmax) calc(var(--iris-y, 50%) + 68.35vmax),
+      calc(var(--iris-x, 50%) + 116.5vmax) calc(var(--iris-y, 50%) + 68.35vmax),
       calc(var(--iris-x, 50%) + 45.31vmax) calc(var(--iris-y, 50%) + 127.24vmax),
       calc(var(--iris-x, 50%) - 47.08vmax) calc(var(--iris-y, 50%) + 126.59vmax),
       calc(var(--iris-x, 50%) - 117.44vmax) calc(var(--iris-y, 50%) + 66.71vmax),
@@ -164,14 +164,14 @@
   }
   100% {
     clip-path: polygon(
-      calc(var(--iris-x, 50%) - 106.06vmax) calc(var(--iris-y, 50%) - 126.40vmax),
-      calc(var(--iris-x, 50%) + 0.00vmax) calc(var(--iris-y, 50%) - 165.00vmax),
-      calc(var(--iris-x, 50%) + 106.06vmax) calc(var(--iris-y, 50%) - 126.40vmax),
+      calc(var(--iris-x, 50%) - 106.06vmax) calc(var(--iris-y, 50%) - 126.4vmax),
+      calc(var(--iris-x, 50%) + 0vmax) calc(var(--iris-y, 50%) - 165vmax),
+      calc(var(--iris-x, 50%) + 106.06vmax) calc(var(--iris-y, 50%) - 126.4vmax),
       calc(var(--iris-x, 50%) + 162.49vmax) calc(var(--iris-y, 50%) - 28.65vmax),
-      calc(var(--iris-x, 50%) + 142.89vmax) calc(var(--iris-y, 50%) + 82.50vmax),
+      calc(var(--iris-x, 50%) + 142.89vmax) calc(var(--iris-y, 50%) + 82.5vmax),
       calc(var(--iris-x, 50%) + 56.43vmax) calc(var(--iris-y, 50%) + 155.05vmax),
       calc(var(--iris-x, 50%) - 56.43vmax) calc(var(--iris-y, 50%) + 155.05vmax),
-      calc(var(--iris-x, 50%) - 142.89vmax) calc(var(--iris-y, 50%) + 82.50vmax),
+      calc(var(--iris-x, 50%) - 142.89vmax) calc(var(--iris-y, 50%) + 82.5vmax),
       calc(var(--iris-x, 50%) - 162.49vmax) calc(var(--iris-y, 50%) - 28.65vmax)
     );
   }
@@ -181,8 +181,8 @@ html[data-motion='reduced']::view-transition-new(root) {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  html::view-transition-old(root),
+  html::view-transition-new(root) {
     animation: none !important;
   }
 }

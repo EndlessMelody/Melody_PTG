@@ -5,11 +5,11 @@
 .site-header {
   view-transition-name: melody-navigation;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
+html::view-transition-old(root),
+html::view-transition-new(root) {
   animation-duration: 180ms;
 }
-::view-transition-group(melody-navigation) {
+html::view-transition-group(melody-navigation) {
   animation-duration: 0s;
 }
 .sr-only {
@@ -848,9 +848,9 @@ html[data-motion='reduced']::view-transition-new(*) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  html::view-transition-group(*),
+  html::view-transition-old(*),
+  html::view-transition-new(*) {
     animation: none !important;
   }
   .spotlight-panel:not([hidden]),

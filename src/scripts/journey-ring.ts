@@ -3,6 +3,7 @@
 // at the index mark; each number is a real link, so every chapter is reachable by link and
 // keyboard. Understated by rule: it steps aside whenever it would sit over a photograph, and
 // outside the journey; keyboard focus always brings it back.
+import { scrollTop, viewHeight } from './scroll-state';
 
 interface Box {
   top: number;
@@ -41,6 +42,8 @@ const ring =
   typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-ring]');
 if (ring) {
   const links = [...ring.querySelectorAll<HTMLAnchorElement>('[data-ring-link]')];
+  // --ring is non-inherited (exhibition.css): written on the scale, the one element it moves.
+  const scale = ring.querySelector<HTMLElement>('.ex-ring__scale');
   // A chapter may span a 3D scene and the flat section after it (data-ring-to: its last one).
   const sections = links
     .map((link) => ({
@@ -59,10 +62,10 @@ if (ring) {
   const update = () => {
     frame = 0;
     const { x, active: now } = ringPosition(
-      boxes.map((b) => ({ top: b.top - scrollY, height: b.height })),
-      innerHeight,
+      boxes.map((b) => ({ top: b.top - scrollTop(), height: b.height })),
+      viewHeight(),
     );
-    ring.style.setProperty('--ring', x.toFixed(3));
+    scale?.style.setProperty('--ring', x.toFixed(3));
     if (now !== active) {
       active = now;
       for (const [i, link] of links.entries())
@@ -110,8 +113,7 @@ if (ring) {
         },
         { rootMargin: margin },
       );
-      for (const img of document.querySelectorAll('main img'))
-        observer.observe(img);
+      for (const img of document.querySelectorAll('main img')) observer.observe(img);
     }
     queue();
   };

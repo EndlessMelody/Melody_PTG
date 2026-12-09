@@ -23,14 +23,7 @@ import { buildStandIn } from './camera-standin';
 import { loadCameraModel, type CameraModel } from './camera-model';
 import { CAMERA_MODEL } from './model-manifest';
 import { keepPlace } from './anchor';
-import {
-  cellAt,
-  chapterProgress,
-  darkroomAt,
-  rollAt,
-  screenRegion,
-  sensorAt,
-} from './timeline';
+import { cellAt, chapterProgress, darkroomAt, rollAt, screenRegion, sensorAt } from './timeline';
 
 /** GLB to load for this tier, if any. In dev, `?stageModel=/stage/x.glb` overrides (tests). */
 function modelUrl(tier: 'high' | 'low') {
@@ -124,11 +117,21 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
     zIndex: '30',
   });
   document.body.append(canvas);
+  // Its size in CSS px, kept here so frames never read layout for it (see render()).
+  const canvasSize = { width: canvas.clientWidth, height: canvas.clientHeight };
+  const canvasObserver = new ResizeObserver(([entry]) => {
+    if (!entry) return;
+    canvasSize.width = entry.contentRect.width;
+    canvasSize.height = entry.contentRect.height;
+  });
+  canvasObserver.observe(canvas);
 
   // The story interleaves flat sections (pricing, rules, process…) with the 3D chapters. The
   // canvas never draws over them: each frame it is clipped to the view minus the flat bands, so
   // a chapter's exit (the lens interior, the sensor photo covering the view) ends at its edge.
-  const flats = [...document.querySelectorAll<HTMLElement>('main > section:not([data-stage-scene])')];
+  const flats = [
+    ...document.querySelectorAll<HTMLElement>('main > section:not([data-stage-scene])'),
+  ];
   let clip = '';
   const clipFlats = (width: number, height: number) => {
     let bands = '';
@@ -237,6 +240,8 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
     return texture;
   }
 
+  const idle: (run: () => void, options?: { timeout: number }) => void =
+    window.requestIdleCallback?.bind(window) ?? ((run) => setTimeout(run, 200));
   async function upload(plane: Plane) {
     const texture = await photoTexture(plane.img);
     if (!texture) return;
@@ -245,6 +250,33 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
     plane.texture = texture;
     plane.mesh.material.map = texture;
     plane.mesh.material.needsUpdate = true;
+    // Upload ahead of the chapter and compile the plane's shader in the background: otherwise
+    // both happen in the chapter's first frame, measured at ~100 ms on a mid-range phone. In
+    // idle time, so the upload never lands in a frame busy scrolling; if the chapter draws
+    // first, three.js uploads it then and this is a no-op.
+    idle(
+      () => {
+        if (disposed || plane.texture !== texture) return;
+        renderer.initTexture(texture);
+        void renderer.compileAsync(scene, camera).catch(() => {});
+        if (plane.kind === 'roll') compileForRollTarget();
+      },
+      { timeout: 500 },
+    );
+  }
+
+  /**
+   * The roll's planes are also drawn into the rear screen's target, which three.js renders with
+   * its own shader variant (linear output, no tone mapping): compile that one too, or it links
+   * synchronously in the ending's first frame (~70 ms measured on desktop).
+   */
+  function compileForRollTarget() {
+    const ending = hero?.ending;
+    if (!ending) return;
+    const shown = renderer.getRenderTarget();
+    renderer.setRenderTarget(ending.target);
+    void renderer.compileAsync(scene, rollCamera).catch(() => {});
+    renderer.setRenderTarget(shown);
   }
 
   async function track(img: HTMLImageElement, kind: PlaneKind) {
@@ -306,9 +338,10 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
     : null;
   // Without a hero photo the camera still comes: it frames itself in the standby box and its
   // rear screen stays dark until the owner publishes one.
-  const standby = cameraMode && !heroPhoto
-    ? document.querySelector<HTMLElement>('[data-stage-hero] [data-stage-standby]')
-    : null;
+  const standby =
+    cameraMode && !heroPhoto
+      ? document.querySelector<HTMLElement>('[data-stage-hero] [data-stage-standby]')
+      : null;
   if (heroPhoto || standby) {
     const host = heroPhoto ? (heroPhoto.closest<HTMLElement>('.ex-frame') ?? heroPhoto) : standby!;
     const section = host.closest<HTMLElement>('section') ?? document.body;
@@ -369,6 +402,15 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
         'img[data-stage-develop-photo]',
       ))
         void track(img, 'develop');
+      // Warm every chapter's shaders once the page is idle (see hero.warm).
+      idle(
+        () => {
+          sizeRollTarget(canvasSize.width, canvasSize.height);
+          void hero?.warm().catch(() => {});
+          compileForRollTarget();
+        },
+        { timeout: 1500 },
+      );
       state.hero = { progress: 0, frames: [], source: ready.source };
       schedule();
     });
@@ -508,6 +550,19 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
   }
 
   /**
+   * Sizes the rear screen's target as sharp as the canvas at the handoff (where the screen covers
+   * the view), within budget. Done at warm-up too, so the first capture doesn't reallocate it.
+   */
+  function sizeRollTarget(width: number, height: number) {
+    const ending = hero?.ending;
+    if (!ending) return;
+    const region = screenRegion(width, height, ending.aspect);
+    const want = Math.min(2048, Math.ceil(region.width * renderer.getPixelRatio()));
+    if (Math.abs(ending.target.width - want) > 64)
+      ending.target.setSize(want, Math.round(want / ending.aspect));
+  }
+
+  /**
    * Draws the roll's photo planes into the rear screen's texture: the region of the stage that
    * the screen covers at the handoff, wherever the stage is now (even scrolled away).
    */
@@ -528,10 +583,7 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
     rollCamera.top = -top;
     rollCamera.bottom = -(top + region.height);
     rollCamera.updateProjectionMatrix();
-    // As sharp as the canvas at the handoff (where the screen covers the view), within budget.
-    const want = Math.min(2048, Math.ceil(region.width * renderer.getPixelRatio()));
-    if (Math.abs(ending.target.width - want) > 64)
-      ending.target.setSize(want, Math.round(want / ending.aspect));
+    sizeRollTarget(width, height);
     for (const plane of planes) {
       plane.mesh.visible = plane.kind === 'roll' && !!plane.texture;
       if (plane.mesh.visible) fit(plane, plane.img.getBoundingClientRect());
@@ -554,8 +606,9 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
     frame = 0;
     state.renders++;
     if (document.hidden) return;
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
+    // The canvas's size, kept by a ResizeObserver: reading it here would force a style
+    // recalculation after the frame's earlier writes (see scroll-state.ts).
+    const { width, height } = canvasSize;
     if (canvas.width !== Math.round(width * renderer.getPixelRatio()))
       renderer.setSize(width, height, false);
     clipFlats(width, height);
@@ -805,6 +858,7 @@ export function mountStage({ tier, debug, camera: cameraMode, onLost: notifyLost
     (state as StageDebug & { disposeSteps?: string[] }).disposeSteps = steps;
     renderer.dispose();
     renderer.forceContextLoss();
+    canvasObserver.disconnect();
     canvas.remove();
     style?.remove();
     delete root.dataset.stageDebug;

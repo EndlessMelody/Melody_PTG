@@ -97,3 +97,19 @@ motionPreference.subscribe(() => {
     root.dataset.stageReason = 'reduced-motion';
   } else whenIdle();
 });
+
+// Soft snap stays out of a keyboard user's way: while focus is visibly inside the journey, the
+// page scrolls exactly where focus moves (exhibition.css reads data-snap-off). Focus events, not
+// a `:has(:focus-visible)` rule, so the page's style is never re-matched on each frame.
+addEventListener('focusin', (event) => {
+  const target = event.target;
+  const keyboard =
+    target instanceof Element &&
+    !!target.closest('main[data-stage-journey]') &&
+    target.matches(':focus-visible');
+  if (keyboard) root.dataset.snapOff = '';
+  else delete root.dataset.snapOff;
+});
+addEventListener('focusout', (event) => {
+  if (!event.relatedTarget) delete root.dataset.snapOff;
+});

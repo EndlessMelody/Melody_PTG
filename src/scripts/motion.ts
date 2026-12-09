@@ -1,5 +1,6 @@
 // Progressive enhancement: content remains visible when motion or JavaScript is unavailable.
 import { motionPreference as reduced } from './motion-preference';
+import { pageHeight, scrollTop, viewHeight } from './scroll-state';
 const root = document.documentElement;
 const sections = document.querySelectorAll<HTMLElement>('main > section');
 const header = document.querySelector<HTMLElement>('.site-header');
@@ -14,13 +15,33 @@ let headerScrolled = false;
 let currentSection = '';
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
+// Section offsets, measured only when sizes change: reading layout in the frame, after other
+// scripts have written styles, forces a style recalculation (see scroll-state.ts).
+let sectionTops: number[] = [];
+let workflowBox = { top: 0, height: 0 };
+let progressShown = '';
+let workflowShown = '';
+function measure() {
+  const y = scrollY;
+  sectionTops = [...sections].map((section) => section.getBoundingClientRect().top + y);
+  if (workflowSection) {
+    const r = workflowSection.getBoundingClientRect();
+    workflowBox = { top: r.top + y, height: r.height };
+  }
+}
+
 function updateFrame() {
   frame = 0;
   if (document.hidden) return;
-  const distance = root.scrollHeight - window.innerHeight;
-  if (progressBar)
-    progressBar.style.transform = `scaleX(${distance > 0 ? clamp(window.scrollY / distance) : 0})`;
-  const nextHeaderScrolled = window.scrollY > 24;
+  const y = scrollTop();
+  const vh = viewHeight();
+  const distance = pageHeight() - vh;
+  const scaled = `scaleX(${distance > 0 ? clamp(y / distance).toFixed(4) : 0})`;
+  if (progressBar && scaled !== progressShown) {
+    progressShown = scaled;
+    progressBar.style.transform = scaled;
+  }
+  const nextHeaderScrolled = y > 24;
   if (header && nextHeaderScrolled !== headerScrolled) {
     headerScrolled = nextHeaderScrolled;
     header.dataset.scrolled = String(headerScrolled);
@@ -28,8 +49,8 @@ function updateFrame() {
   // Use a viewport-height reading line. IntersectionObserver percentage margins
   // are based on width, which selected the wrong chapter on wide screens.
   let chapter = sections[0];
-  for (const section of sections) {
-    if (section.getBoundingClientRect().top <= window.innerHeight * 0.3) chapter = section;
+  for (const [i, section] of sections.entries()) {
+    if (sectionTops[i]! - y <= vh * 0.3) chapter = section;
     else break;
   }
   if (chapter && chapter.id !== currentSection) {
@@ -49,14 +70,17 @@ function updateFrame() {
     });
   }
   if (workflow && workflowSection && steps) {
-    const rect = workflowSection.getBoundingClientRect();
-    const progress = reduced.matches
-      ? 1
-      : clamp((window.innerHeight * 0.85 - rect.top) / (rect.height * 0.85));
-    workflow.style.setProperty('--workflow-progress', String(progress));
-    steps.forEach((step, index) =>
-      step.classList.toggle('is-reached', progress > index / steps.length),
-    );
+    const top = workflowBox.top - y;
+    const progress = reduced.matches ? 1 : clamp((vh * 0.85 - top) / (workflowBox.height * 0.85));
+    // Written only when it changes (it is 0 or 1 everywhere but the process section).
+    const value = progress.toFixed(3);
+    if (value !== workflowShown) {
+      workflowShown = value;
+      workflow.style.setProperty('--workflow-progress', value);
+      steps.forEach((step, index) =>
+        step.classList.toggle('is-reached', progress > index / steps.length),
+      );
+    }
   }
 }
 function requestFrame() {
@@ -89,8 +113,12 @@ const activeObserver = new IntersectionObserver(
 );
 sections.forEach((section) => activeObserver.observe(section));
 
-const chapterResizeObserver = new ResizeObserver(requestFrame);
+const chapterResizeObserver = new ResizeObserver(() => {
+  measure();
+  requestFrame();
+});
 sections.forEach((section) => chapterResizeObserver.observe(section));
+chapterResizeObserver.observe(document.body);
 
 const revealObserver = new IntersectionObserver(
   (entries) => {

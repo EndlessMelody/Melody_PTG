@@ -75,7 +75,8 @@
   .hero .hero-actions {
     margin-top: 18px;
   }
-  .hero :is(.hero-links, .hero-reassurance) {
+  .hero .hero-links,
+  .hero .hero-reassurance {
     margin-top: 10px;
   }
 }
@@ -129,7 +130,8 @@
     flex: 1;
     min-height: 0;
   }
-  .work .project-collection > .project-cover :is(figure, .project-image-pair) {
+  .work .project-collection > .project-cover figure,
+  .work .project-collection > .project-cover .project-image-pair {
     height: 100%;
   }
   .work .project-collection > .project-cover .project-image-pair {
@@ -157,10 +159,8 @@
     z-index: 1;
     margin: 0;
   }
-  .work
-    [data-work-controls]
-    ~ [data-work-panel]
-    :is(.project-discovery > .project-moods, .gallery-toolbar) {
+  .work [data-work-controls] ~ [data-work-panel] .project-discovery > .project-moods,
+  .work [data-work-controls] ~ [data-work-panel] .gallery-toolbar {
     margin-top: 0;
     padding-right: 260px;
   }

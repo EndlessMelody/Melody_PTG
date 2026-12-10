@@ -25,6 +25,7 @@ export async function preflightContent(input: unknown): Promise<PreflightIssue[]
             heroTitle: 'general',
             heroDescription: 'general',
             heroFocal: 'general',
+            background: 'general',
             introduction: 'general',
             banner: 'general',
           } as Record<string, string>

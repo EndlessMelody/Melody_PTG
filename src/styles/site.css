@@ -4412,7 +4412,13 @@ body {
 .site-atmosphere {
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(at 75% 30%, #28436370, transparent 65%), #101419;
+  background:
+    radial-gradient(
+      at 75% 30%,
+      color-mix(in srgb, var(--atmosphere-glow, #5c4f54) 44%, transparent),
+      transparent 65%
+    ),
+    var(--atmosphere-base, #121011);
   position: fixed;
   inset: 0;
 }
@@ -4426,8 +4432,8 @@ body {
 }
 .atmosphere-shade {
   background:
-    linear-gradient(90deg, #090b1626, #090b160a 50%, #090b161a),
-    linear-gradient(transparent 76%, #10122226);
+    linear-gradient(90deg, #0d0b0c26, #0d0b0c0a 50%, #0d0b0c1a),
+    linear-gradient(transparent 76%, #12101126);
 }
 .hero,
 .fees,
@@ -6105,7 +6111,11 @@ html.accordion-interacting {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--mel-navy-950) 82%, transparent));
+  background: linear-gradient(
+    180deg,
+    transparent 30%,
+    color-mix(in srgb, var(--mel-navy-950) 82%, transparent)
+  );
   pointer-events: none;
 }
 .portfolio-tile.has-photo::before,
@@ -6124,7 +6134,10 @@ html.accordion-interacting {
   border: calc(1px * var(--drive-label-scale, 1)) dashed var(--mel-white);
   background: color-mix(in srgb, var(--mel-navy-950) 78%, transparent);
   color: var(--mel-white);
-  font: 600 calc(12px * var(--drive-label-scale, 1)) / 1.4 ui-monospace, SFMono-Regular, Menlo,
+  font:
+    600 calc(12px * var(--drive-label-scale, 1)) / 1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
     monospace;
   letter-spacing: 0.02em;
   cursor: pointer;
@@ -6141,4 +6154,3 @@ html.accordion-interacting {
   outline: 2px solid var(--mel-white);
   outline-offset: 2px;
 }
-

@@ -51,6 +51,8 @@ export interface PromotionContent {
   introduction: string;
   heroImage: string;
   heroFocal: { x: number; y: number };
+  /** Ghost Fibers background colours (#RRGGBB); missing means the default palette. */
+  background?: { base: string; line: string; glow: string };
   /** Filled at request time from Drive spot files (never saved): focus per spot name. */
   driveFocus?: Record<string, { x: number; y: number }>;
   /** Filled at request time: background photo for the home placeholder cards. */

@@ -12,6 +12,7 @@ import { api } from './ui';
 import DrivePicker from './DrivePicker';
 import EnglishEditor from './EnglishEditor';
 import WebsiteImages from './WebsiteImages';
+import BackgroundColorsEditor from './BackgroundColorsEditor';
 import type { PreflightIssue } from '../../lib/portal/operations';
 const contentSections = [
   'images',
@@ -420,6 +421,14 @@ export default function ContentEditor({
         ) : null}
         {tab === 'general' ? (
           <section className="p-card p-stack">
+            <BackgroundColorsEditor
+              value={draft.background}
+              onChange={(colors) =>
+                change((c) => {
+                  c.background = colors;
+                })
+              }
+            />
             <h3>Trang promotion</h3>
             <div className="p-form-grid">
               {(['x', 'y'] as const).map((axis) => (

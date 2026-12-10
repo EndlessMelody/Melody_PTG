@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { statuses } from './types';
+import { BACKGROUND_DEFAULT, HEX_COLOR } from './background';
 import { upgradeSchemas, upgradeClientActions } from './client-upgrade';
 import {
   campaignConfigSchema,
@@ -200,6 +201,13 @@ const makeContentSchema = (required: (max?: number) => z.ZodString, draft = fals
         ),
       heroImage: photoUrl,
       heroFocal: focal.default({ x: 50, y: 50 }),
+      background: z
+        .object({
+          base: z.string().regex(HEX_COLOR, 'Màu phải có dạng #RRGGBB.'),
+          line: z.string().regex(HEX_COLOR, 'Màu phải có dạng #RRGGBB.'),
+          glow: z.string().regex(HEX_COLOR, 'Màu phải có dạng #RRGGBB.'),
+        })
+        .default({ ...BACKGROUND_DEFAULT }),
       projects: z
         .array(
           z.object({

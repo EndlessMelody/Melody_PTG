@@ -1,6 +1,12 @@
 // Load the decorative React island after the static page is ready.
 import { motionPreference } from './motion-preference';
+import { backgroundColors } from '../lib/portal/background';
 const mount = document.getElementById('ghost-background');
+const colors = backgroundColors({
+  base: mount?.dataset.base,
+  line: mount?.dataset.line,
+  glow: mount?.dataset.glow,
+});
 const photoHero =
   !!document.querySelector('.hero-scene.has-photo') ||
   document.body.classList.contains('editorial-surface');
@@ -39,11 +45,13 @@ async function mountBackground() {
       const dpr = economy ? 0.5 : mobile ? 0.75 : 1;
       root.render(
         createElement(GhostFibers, {
-          lineColor: '#140E35',
-          glowColor: '#3437A0',
+          // Chosen in Studio → Giới thiệu → Màu nền (see Atmosphere.astro).
+          lineColor: colors.line,
+          glowColor: colors.glow,
+          backdropColor: colors.base,
           brightness: photoHero ? 1.4 : 2,
           glowIntensity: photoHero ? 1.1 : 1.6,
-          blueBoost: 1.25,
+          blueBoost: 1,
           speed: photoHero ? 0.14 : 0.2,
           scale: 2,
           rotation: 65,

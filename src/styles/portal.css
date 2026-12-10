@@ -2325,3 +2325,36 @@ dialog::backdrop {
   .website-images__panel { max-height: none; }
 }
 
+
+/* Studio → Giới thiệu → Màu nền website */
+.studio-background-sample {
+  height: 72px;
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+}
+.studio-background-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studio-background-presets [aria-pressed='true'] {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.studio-background-dots {
+  display: inline-flex;
+  margin-right: 6px;
+}
+.studio-background-dots i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 50%;
+  margin-left: -3px;
+}
+.studio-background input[type='color'] {
+  width: 100%;
+  height: 40px;
+  padding: 2px;
+  cursor: pointer;
+}

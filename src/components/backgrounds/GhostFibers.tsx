@@ -58,6 +58,7 @@ uniform float uRotationSpeed;
 uniform float uLightMode;
 uniform vec3 uLineColor;
 uniform vec3 uGlowColor;
+uniform vec3 uBackdrop;
 
 out vec4 fragColor;
 
@@ -91,7 +92,7 @@ void main() {
   vec2 resolution = max(uResolution, vec2(1.0));
   vec2 uv = (2.0 * gl_FragCoord.xy - resolution) / resolution.y;
   float time = uTime * uSpeed;
-  vec3 backdrop = mix(vec3(0.070588, 0.058824, 0.090196), vec3(1.0), step(0.5, uLightMode));
+  vec3 backdrop = mix(uBackdrop, vec3(1.0), step(0.5, uLightMode));
   vec3 centerTone = max(uLineColor * 0.85567 - uGlowColor * 0.06186, vec3(0.0));
   vec3 cloudTone = uLineColor * 0.19588 + uGlowColor * 0.2268;
   vec2 p = uv;
@@ -161,6 +162,7 @@ type GhostFibersContext = {
 export interface GhostFibersProps {
   lineColor?: string;
   glowColor?: string;
+  backdropColor?: string;
   speed?: number;
   scale?: number;
   rotation?: number;
@@ -193,6 +195,7 @@ const contexts = new WeakMap<HTMLDivElement, GhostFibersContext>();
 const GhostFibers: FC<GhostFibersProps> = ({
   lineColor = '#140E35',
   glowColor = '#3437A0',
+  backdropColor = '#120F17',
   speed = 0.2,
   scale = 2,
   rotation = 0,
@@ -281,6 +284,7 @@ const GhostFibers: FC<GhostFibersProps> = ({
         uLightMode: { value: 0 },
         uLineColor: { value: new Float32Array(hexToRgb('#140E35')) },
         uGlowColor: { value: new Float32Array(hexToRgb('#3437A0')) },
+        uBackdrop: { value: new Float32Array(hexToRgb('#120F17')) },
       },
     });
     const mesh = new Mesh(gl, { geometry, program });
@@ -411,6 +415,7 @@ const GhostFibers: FC<GhostFibersProps> = ({
     const uniforms = context.program.uniforms;
     setColor(uniforms.uLineColor, lineColor);
     setColor(uniforms.uGlowColor, glowColor);
+    setColor(uniforms.uBackdrop, backdropColor);
     uniforms.uSpeed.value = speed;
     uniforms.uScale.value = scale;
     uniforms.uRotation.value = rotation;
@@ -439,6 +444,7 @@ const GhostFibers: FC<GhostFibersProps> = ({
   }, [
     lineColor,
     glowColor,
+    backdropColor,
     speed,
     scale,
     rotation,

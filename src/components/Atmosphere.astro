@@ -1,4 +1,21 @@
-<div class="site-atmosphere" aria-hidden="true">
-  <div id="ghost-background"></div>
+---
+import { backgroundColors } from '../lib/portal/background';
+
+// Colours come from Studio → Giới thiệu → Màu nền; values are checked against #RRGGBB.
+const colors = backgroundColors(Astro.locals.content?.background);
+---
+
+<div
+  class="site-atmosphere"
+  aria-hidden="true"
+  style={`--atmosphere-base:${colors.base};--atmosphere-glow:${colors.glow}`}
+>
+  <div
+    id="ghost-background"
+    data-base={colors.base}
+    data-line={colors.line}
+    data-glow={colors.glow}
+  >
+  </div>
   <div class="atmosphere-shade"></div>
 </div>

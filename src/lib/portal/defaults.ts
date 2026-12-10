@@ -4,6 +4,7 @@ import { faqs } from '../../content/faq';
 import { profile, clientQuotes } from '../../content/profile';
 import { site } from '../../content/site';
 import type { PromotionContent, Mode, Quote } from './types';
+import { BACKGROUND_DEFAULT } from './background';
 
 export function defaultContent(): PromotionContent {
   return structuredClone<PromotionContent>({
@@ -18,6 +19,7 @@ export function defaultContent(): PromotionContent {
     introduction: profile.introduction,
     heroImage: '',
     heroFocal: { x: 50, y: 50 },
+    background: { ...BACKGROUND_DEFAULT },
     projects: [],
     pricing,
     catalog: {

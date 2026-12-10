@@ -86,6 +86,25 @@ describe('Drive gallery boundary', () => {
     const { contents, engine } = fixture();
     contents.sample_folder_123 = [];
     await expect(engine.snapshot()).rejects.toMatchObject({ code: 'DRIVE_FOLDER_STRUCTURE' });
+    // `Sample` and `SAMPLE` are the same folder name, so two of them still count as a duplicate.
+    await expect(
+      fixture([folder('upper_sample_123', 'SAMPLE')]).engine.snapshot(),
+    ).rejects.toMatchObject({ code: 'DRIVE_FOLDER_STRUCTURE' });
+  });
+  it('matches folder names regardless of capital letters or stray spaces', async () => {
+    const { contents, engine } = fixture();
+    contents.root_folder_123 = [
+      folder('sample_folder_123', 'Sample'),
+      folder('promo_folder_123', 'Promotion '),
+    ];
+    contents.sample_folder_123 = [
+      folder('fes_folder_123', 'Fes'),
+      folder('studio_folder_123', 'STUDIO'),
+      folder('outdoor_folder_123', 'Outdoor'),
+    ];
+    const snapshot = await engine.snapshot();
+    expect(snapshot.sample).toHaveLength(4);
+    expect(snapshot.promotion.map((p) => p.id)).toEqual(['hero_photo_123']);
   });
   it('paginates and fails on repeated tokens', async () => {
     let count = 0;

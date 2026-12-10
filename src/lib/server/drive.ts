@@ -93,8 +93,12 @@ export class DriveEngine {
     );
   }
   folder(files: DriveFile[], name: string) {
+    // Folder names match regardless of capitals or stray spaces: `Fes`, `fes ` and `FES` all count.
+    const wanted = name.toLowerCase();
     const matches = files.filter(
-      (f) => f.mimeType === 'application/vnd.google-apps.folder' && f.name === name,
+      (f) =>
+        f.mimeType === 'application/vnd.google-apps.folder' &&
+        f.name.trim().toLowerCase() === wanted,
     );
     if (matches.length !== 1)
       throw new AppError(

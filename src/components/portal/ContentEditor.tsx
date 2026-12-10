@@ -11,8 +11,10 @@ import { ActionButton, Field, Form, Notice, Tabs, uploadPhoto } from './ui';
 import { api } from './ui';
 import DrivePicker from './DrivePicker';
 import EnglishEditor from './EnglishEditor';
+import WebsiteImages from './WebsiteImages';
 import type { PreflightIssue } from '../../lib/portal/operations';
 const contentSections = [
+  'images',
   'general',
   'about',
   'pricing',
@@ -103,6 +105,23 @@ export default function ContentEditor({
   const [viewport, setViewport] = useState('desktop');
   const [previewProject, setPreviewProject] = useState('');
   const [previewVersion, setPreviewVersion] = useState(0);
+  const [showSlots, setShowSlots] = useState(false);
+  const [requestedSlot, setRequestedSlot] = useState('');
+  // A spot label clicked inside the preview (see slot-labels.ts) opens that spot in Ảnh website.
+  useEffect(() => {
+    const open = (e: MessageEvent) => {
+      if (e.origin !== location.origin) return;
+      const data = e.data as { type?: string; slot?: string };
+      if (data?.type !== 'melody:drive-slot' || typeof data.slot !== 'string') return;
+      setTab('images');
+      setRequestedSlot(data.slot);
+      const url = new URL(location.href);
+      url.searchParams.set('section', 'images');
+      history.replaceState({}, '', url);
+    };
+    window.addEventListener('message', open);
+    return () => window.removeEventListener('message', open);
+  }, []);
   const [preflight, setPreflight] = useState<{ revision: number; issues: PreflightIssue[] } | null>(
     null,
   );
@@ -329,6 +348,7 @@ export default function ContentEditor({
             window.dispatchEvent(new Event('melody:studio-tab'));
           }}
           items={[
+            { id: 'images', label: 'Ảnh website' },
             { id: 'general', label: 'Giới thiệu' },
             { id: 'about', label: 'Về Melody & thiết bị' },
             { id: 'pricing', label: 'Gói chụp' },
@@ -341,6 +361,12 @@ export default function ContentEditor({
             { id: 'drive', label: 'Google Drive' },
           ]}
         />
+        {tab === 'images' ? (
+          <WebsiteImages
+            requestedSlot={requestedSlot}
+            onChanged={() => setPreviewVersion((v) => v + 1)}
+          />
+        ) : null}
         {tab === 'english' ? (
           <EnglishEditor
             content={draft}
@@ -1139,6 +1165,14 @@ export default function ContentEditor({
             <option value="mobile">Mobile</option>
           </select>
         </Field>
+        <label className="website-labels-toggle">
+          <input
+            type="checkbox"
+            checked={showSlots}
+            onChange={(e) => setShowSlots(e.target.checked)}
+          />
+          Hiện nhãn ảnh (tên file của từng vị trí)
+        </label>
         <Field label="Trang đang preview">
           <select value={previewProject} onChange={(e) => setPreviewProject(e.target.value)}>
             <option value="">Trang chủ</option>
@@ -1154,6 +1188,7 @@ export default function ContentEditor({
         <PreviewFrame
           viewport={viewport}
           revision={previewVersion}
+          slots={showSlots}
           page={
             previewProject.startsWith('page:')
               ? (previewProject.slice(5) as 'about' | 'sample')

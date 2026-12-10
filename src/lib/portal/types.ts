@@ -51,6 +51,10 @@ export interface PromotionContent {
   introduction: string;
   heroImage: string;
   heroFocal: { x: number; y: number };
+  /** Filled at request time from Drive spot files (never saved): focus per spot name. */
+  driveFocus?: Record<string, { x: number; y: number }>;
+  /** Filled at request time: background photo for the home placeholder cards. */
+  driveCards?: Partial<Record<'cosplay' | 'portrait' | 'outdoor', string>>;
   projects: PortfolioProject[];
   pricing: typeof pricing;
   catalog: Record<Mode, [CatalogPackage, CatalogPackage]>;

@@ -2,10 +2,15 @@
 import PortalLayout from '../layouts/PortalLayout.astro';
 import DemoPortal from '../components/DemoPortal';
 import { publishedContent } from '../lib/server/content';
+import { withDriveSlots } from '../lib/server/drive';
+import { focusPosition } from '../lib/portal/drive-slots';
 import '../styles/comparison.css';
-const content = await publishedContent();
+const content = await withDriveSlots(await publishedContent());
 const props = {
-  photos: content.demoPhotos,
+  photos: content.demoPhotos.map((photo, i) => ({
+    ...photo,
+    position: focusPosition(content.driveFocus?.[`demo-${i + 1}`]).replace('object-position:', ''),
+  })),
   amount: content.catalog.studio[0].amount,
   solo: content.catalog.studio[0].solo,
   extraRate: content.extraRate,

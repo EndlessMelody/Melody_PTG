@@ -70,6 +70,8 @@ Trang ảnh mẫu và ảnh giới thiệu đọc từ một thư mục Drive **
 3. Trên Vercel đặt `MELODY_DRIVE_API_KEY` (Google Cloud → Credentials → API key, **giới hạn chỉ dùng Google Drive API**) và `MELODY_DRIVE_ROOT_ID` = ID thư mục Studio hiển thị (có nút **Chép ID**). Triển khai lại.
 4. Mở lại mục này: bốn bước đều có dấu ✓ khi website đã đọc được thư viện.
 
+Từ đó tải ảnh trong **Nội dung website → Ảnh website** (kéo-thả, chọn điểm nét); Studio chỉ ghi được vào thư mục do chính nó tạo (quyền `drive.file`), nên `MELODY_DRIVE_ROOT_ID` phải là thư mục `Melody Website` này — thư mục tạo tay trên Drive chỉ đọc được, không tải lên được.
+
 Website **không** đọc `_mau-thu/`. Muốn thử, kéo một ảnh thử vào `Sample/...` hoặc `promotion/` (ví dụ `about-portrait.jpg`), đợi khoảng 5 phút, rồi kéo ra lại. Không để ảnh riêng tư hay ảnh của khách trong `Melody Website/`: ai có ID thư mục cũng xem được danh sách file.
 
 ## Vận hành

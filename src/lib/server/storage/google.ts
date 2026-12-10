@@ -57,6 +57,13 @@ export interface DriveAbout {
   limit?: number;
   usage?: number;
 }
+export interface DriveListItem {
+  id: string;
+  name: string;
+  mimeType: string;
+  modifiedTime?: string;
+  properties?: Record<string, string>;
+}
 export interface DriveObject {
   id: string;
   size?: string;
@@ -273,6 +280,8 @@ export class DriveStorageClient {
     size: number;
     origin: string;
     appProperties: Record<string, string>;
+    /** Public custom properties: readable by the website's API key (e.g. melodyFocus). */
+    properties?: Record<string, string>;
   }) {
     const r = await this.call(
       'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,size,md5Checksum',
@@ -289,6 +298,7 @@ export class DriveStorageClient {
           mimeType: input.contentType,
           parents: [input.parent],
           appProperties: input.appProperties,
+          ...(input.properties ? { properties: input.properties } : {}),
         }),
       },
     );
@@ -297,10 +307,42 @@ export class DriveStorageClient {
       throw unavailable(502);
     return location;
   }
+  /** Files directly inside a folder that this app can see (drive.file: the ones it created). */
+  async listFiles(parent: string) {
+    if (!validId.test(parent)) throw new AppError(404, 'NOT_FOUND');
+    const q = `'${parent}' in parents and trashed = false`;
+    const r = await this.call(
+      `https://www.googleapis.com/drive/v3/files?${new URLSearchParams({ q, fields: 'files(id,name,mimeType,modifiedTime,properties)', pageSize: '1000' })}`,
+    );
+    return ((await r.json()) as { files?: DriveListItem[] }).files || [];
+  }
+  /** Renames, moves or sets public properties on an app-created file. */
+  async updateFile(
+    id: string,
+    change: {
+      name?: string;
+      properties?: Record<string, string | null>;
+      addParents?: string;
+      removeParents?: string;
+    },
+  ) {
+    if (!validId.test(id)) throw new AppError(404, 'NOT_FOUND');
+    const params = new URLSearchParams({ fields: 'id' });
+    if (change.addParents) params.set('addParents', change.addParents);
+    if (change.removeParents) params.set('removeParents', change.removeParents);
+    const body: Record<string, unknown> = {};
+    if (change.name) body.name = change.name;
+    if (change.properties) body.properties = change.properties;
+    await this.call(`https://www.googleapis.com/drive/v3/files/${id}?${params}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  }
   async metadata(id: string) {
     if (!validId.test(id)) throw new AppError(404, 'NOT_FOUND');
     const r = await this.call(
-      `https://www.googleapis.com/drive/v3/files/${id}?fields=id,size,mimeType,md5Checksum,trashed,parents,appProperties`,
+      `https://www.googleapis.com/drive/v3/files/${id}?fields=id,name,size,mimeType,md5Checksum,trashed,parents,appProperties,properties`,
     );
     return (await r.json()) as {
       id: string;
@@ -308,8 +350,10 @@ export class DriveStorageClient {
       mimeType?: string;
       md5Checksum?: string;
       trashed?: boolean;
+      name?: string;
       parents?: string[];
       appProperties?: Record<string, string>;
+      properties?: Record<string, string>;
     };
   }
   /** First bytes of a file, to check its real type without downloading it. */

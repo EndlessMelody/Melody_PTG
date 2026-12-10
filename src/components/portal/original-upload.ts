@@ -49,6 +49,52 @@ const nextOffset = (range: string | null) => {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * Sends a file to a Google Drive resumable upload session in chunks, resuming after network
+ * errors. Returns the new Drive file id.
+ */
+export async function sendResumable(
+  sessionUrl: string,
+  file: Blob,
+  chunkSize: number,
+  onProgress?: (fraction: number) => void,
+): Promise<string> {
+  const total = file.size;
+  let offset = 0,
+    fileId = '',
+    failures = 0;
+  while (!fileId) {
+    const end = Math.min(offset + chunkSize, total);
+    try {
+      const r = await put(
+        sessionUrl,
+        file.slice(offset, end),
+        `bytes ${offset}-${end - 1}/${total}`,
+        (sent) => onProgress?.((offset + sent) / total),
+      );
+      if (r.status === 200 || r.status === 201) {
+        fileId = (JSON.parse(r.body) as { id?: string }).id || '';
+        if (!fileId) throw new Error('Google Drive không trả về mã tệp.');
+      } else if (r.status === 308) {
+        offset = nextOffset(r.range) ?? end;
+        failures = 0;
+      } else if (r.status === 404 || r.status === 410) {
+        throw new Error('Phiên upload đã hết hạn. Hãy thử lại.');
+      } else throw new Error(`Google Drive báo lỗi ${r.status}.`);
+    } catch (e) {
+      if (++failures > 4 || (e instanceof Error && /hết hạn|mã tệp/.test(e.message))) throw e;
+      await wait(1000 * 2 ** failures);
+      // Ask Google how much it already has, then continue from there.
+      const status = await put(sessionUrl, null, `bytes */${total}`).catch(() => null);
+      if (status && (status.status === 200 || status.status === 201))
+        fileId = (JSON.parse(status.body) as { id?: string }).id || '';
+      else if (status?.status === 308) offset = nextOffset(status.range) ?? 0;
+    }
+  }
+  onProgress?.(1);
+  return fileId;
+}
+
+/**
  * Sends a full-resolution original straight to Google Drive in resumable chunks, then asks the
  * server to verify and link it. Returns 'skipped' when Drive storage is not active.
  */
@@ -74,39 +120,7 @@ export async function uploadOriginal(
     if (e instanceof ApiError && e.code === 'DUPLICATE') return 'saved';
     throw e;
   }
-  const total = file.size;
-  let offset = 0,
-    fileId = '',
-    failures = 0;
-  while (!fileId) {
-    const end = Math.min(offset + session.chunkSize, total);
-    try {
-      const r = await put(
-        session.sessionUrl,
-        file.slice(offset, end),
-        `bytes ${offset}-${end - 1}/${total}`,
-        (sent) => onProgress?.((offset + sent) / total),
-      );
-      if (r.status === 200 || r.status === 201) {
-        fileId = (JSON.parse(r.body) as { id?: string }).id || '';
-        if (!fileId) throw new Error('Google Drive không trả về mã tệp.');
-      } else if (r.status === 308) {
-        offset = nextOffset(r.range) ?? end;
-        failures = 0;
-      } else if (r.status === 404 || r.status === 410) {
-        throw new Error('Phiên upload đã hết hạn. Hãy thử lại.');
-      } else throw new Error(`Google Drive báo lỗi ${r.status}.`);
-    } catch (e) {
-      if (++failures > 4 || (e instanceof Error && /hết hạn|mã tệp/.test(e.message))) throw e;
-      await wait(1000 * 2 ** failures);
-      // Ask Google how much it already has, then continue from there.
-      const status = await put(session.sessionUrl, null, `bytes */${total}`).catch(() => null);
-      if (status && (status.status === 200 || status.status === 201))
-        fileId = (JSON.parse(status.body) as { id?: string }).id || '';
-      else if (status?.status === 308) offset = nextOffset(status.range) ?? 0;
-    }
-  }
-  onProgress?.(1);
+  const fileId = await sendResumable(session.sessionUrl, file, session.chunkSize, onProgress);
   await api('/api/admin/originals/finish', {
     bookingId: target.bookingId,
     uploadId: session.uploadId,

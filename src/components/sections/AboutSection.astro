@@ -8,17 +8,22 @@ import { profile } from '../../content/profile';
 import { site } from '../../content/site';
 import ClientQuotes from '../ClientQuotes.astro';
 import EditorialFrame from '../EditorialFrame.astro';
+import { focusPosition } from '../../lib/portal/drive-slots';
 interface Props {
   logoPath?: string;
 }
 const { logoPath } = Astro.props;
 const portrait = Astro.locals.content?.about.portrait;
+const portraitFocus = focusPosition(Astro.locals.content?.driveFocus?.['about-portrait']);
 ---
 
 <SectionShell class="manifesto" id="about" aria-labelledby="manifesto-title">
   <div class="about-portrait" data-reveal>
     <span class="eyebrow">Behind the lens / 01</span>
-    <EditorialFrame class:list={['about-frame', { 'has-photo': !!aboutImage || !!portrait }]}>
+    <EditorialFrame
+      class:list={['about-frame', { 'has-photo': !!aboutImage || !!portrait }]}
+      data-drive-slot="about-portrait"
+    >
       {
         portrait ? (
           <img
@@ -27,6 +32,7 @@ const portrait = Astro.locals.content?.about.portrait;
             width="800"
             height="1000"
             loading="lazy"
+            style={portraitFocus}
           />
         ) : aboutImage ? (
           <Picture

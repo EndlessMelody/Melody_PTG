@@ -1,6 +1,14 @@
 import { env, AppError } from './config';
 import type { PromotionContent, Mode } from '../portal/types';
-import { BEHIND_SCENES_SLOTS, matchDriveSlots } from '../portal/drive-slots';
+import {
+  BEHIND_SCENES_SLOTS,
+  DEMO_SLOTS,
+  GEAR_SLOTS,
+  SETUP_SLOTS,
+  matchDriveSlots,
+  parseFocus,
+  type Focus,
+} from '../portal/drive-slots';
 
 export interface DriveFile {
   id: string;
@@ -9,6 +17,8 @@ export interface DriveFile {
   modifiedTime?: string;
   size?: string;
   resourceKey?: string;
+  /** Public custom properties (readable with the API key), e.g. melodyFocus. */
+  properties?: Record<string, string>;
 }
 export interface DrivePhoto {
   id: string;
@@ -25,9 +35,14 @@ export interface DriveSnapshot {
   folders: Record<string, string>;
   sample: (DriveFile & { mode: Mode })[];
   promotion: DriveFile[];
+  /** Images the website cannot serve (over 20 MB): shown to Studio, never to visitors. */
+  tooLarge?: (DriveFile & { folder: string })[];
   checkedAt: number;
 }
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+/** The media route refuses bigger downloads, so such files never reach a page. */
+export const DRIVE_IMAGE_MAX = 20_000_000;
+const oversized = (f: DriveFile) => Number(f.size || 0) > DRIVE_IMAGE_MAX;
 export const driveConfigured = () => !!(env('MELODY_DRIVE_API_KEY') && env('MELODY_DRIVE_ROOT_ID'));
 const validId = /^[\w-]{10,200}$/;
 
@@ -74,7 +89,7 @@ export class DriveEngine {
         {
           q: `'${parent}' in parents and trashed = false`,
           pageSize: '1000',
-          fields: 'nextPageToken,files(id,name,mimeType,modifiedTime,size,resourceKey)',
+          fields: 'nextPageToken,files(id,name,mimeType,modifiedTime,size,resourceKey,properties)',
           ...(pageToken ? { pageToken } : {}),
         },
         { id: parent, key: this.resourceKeys.get(parent) },
@@ -126,7 +141,10 @@ export class DriveEngine {
       this.list(folders.outdoor),
       this.list(promotion),
     ]);
-    const usable = (f: DriveFile) => imageTypes.has(f.mimeType);
+    const image = (f: DriveFile) => imageTypes.has(f.mimeType);
+    const usable = (f: DriveFile) => image(f) && !oversized(f);
+    const big = (files: DriveFile[], folder: string) =>
+      files.filter((f) => image(f) && oversized(f)).map((f) => ({ ...f, folder }));
     return {
       folders,
       sample: [
@@ -135,6 +153,12 @@ export class DriveEngine {
         ...outdoor.filter(usable).map((f) => ({ ...f, mode: 'outdoor' as const })),
       ],
       promotion: promos.filter(usable),
+      tooLarge: [
+        ...big(fes, 'Sample/fes'),
+        ...big(studio, 'Sample/studio'),
+        ...big(outdoor, 'Sample/outdoor'),
+        ...big(promos, 'promotion'),
+      ],
       checkedAt: Date.now(),
     };
   }
@@ -145,7 +169,7 @@ export class DriveEngine {
       { alt: 'media' },
       { id, key: resourceKey || this.resourceKeys.get(id) },
     );
-    if (Number(response.headers.get('content-length') || 0) > 20000000)
+    if (Number(response.headers.get('content-length') || 0) > DRIVE_IMAGE_MAX)
       throw new AppError(413, 'DRIVE_IMAGE_TOO_LARGE');
     const reader = response.body?.getReader();
     if (!reader) throw new AppError(503, 'DRIVE_UNAVAILABLE');
@@ -155,7 +179,7 @@ export class DriveEngine {
       const { done, value } = await reader.read();
       if (done) break;
       total += value.length;
-      if (total > 20000000) {
+      if (total > DRIVE_IMAGE_MAX) {
         await reader.cancel();
         throw new AppError(413, 'DRIVE_IMAGE_TOO_LARGE');
       }
@@ -228,27 +252,65 @@ export const driveSlotFiles = (snapshot: DriveSnapshot) =>
   matchDriveSlots(snapshot.promotion).chosen;
 
 /**
- * Drive files named after a spot win over photos picked in Studio: `about-portrait` replaces the
- * portrait, `behind-N` replaces the Nth behind-the-scenes photo (keeping its text) or adds one.
+ * Drive files named after a spot win over photos picked in Studio (see drive-slots.ts):
+ * `hero`, `card-*`, `about-portrait`, `behind-N`, `gear-N`, `setup-N`, `demo-N`. A numbered
+ * spot replaces the Nth item's photo and keeps its text; `behind-N` and `demo-N` add an item
+ * when there is none yet. Focus points saved on the files go to `content.driveFocus`.
  */
-export function applyAboutDriveSlots(
+export function applyDriveSlots(
   content: PromotionContent,
   snapshot: DriveSnapshot,
 ): PromotionContent {
   const chosen = driveSlotFiles(snapshot);
   if (!Object.keys(chosen).length) return content;
-  const about = { ...content.about, behindScenes: [...content.about.behindScenes] };
-  if (chosen['about-portrait']) about.portrait = drivePhotoUrl(chosen['about-portrait'].id);
-  for (let n = 1; n <= BEHIND_SCENES_SLOTS; n += 1) {
-    const file = chosen[`behind-${n}`];
-    if (!file) continue;
-    const url = drivePhotoUrl(file.id);
-    const existing = about.behindScenes[n - 1];
-    if (existing) about.behindScenes[n - 1] = { ...existing, url };
-    else about.behindScenes.push({ id: `drive-behind-${n}`, url, alt: '', caption: '' });
+  const url = (name: string) => (chosen[name] ? drivePhotoUrl(chosen[name]!.id) : '');
+  const driveFocus: Record<string, Focus> = { ...content.driveFocus };
+  for (const [name, file] of Object.entries(chosen)) {
+    const focus = parseFocus(file.properties?.melodyFocus);
+    if (focus) driveFocus[name] = focus;
   }
-  return { ...content, about };
+  const next: PromotionContent = { ...content, driveFocus };
+  if (url('hero')) {
+    next.heroImage = url('hero');
+    next.heroFocal = driveFocus.hero || { x: 50, y: 50 };
+  }
+  const cards = ['cosplay', 'portrait', 'outdoor'].filter((c) => url(`card-${c}`));
+  if (cards.length) next.driveCards = Object.fromEntries(cards.map((c) => [c, url(`card-${c}`)]));
+  const about = {
+    ...content.about,
+    behindScenes: [...content.about.behindScenes],
+    setups: [...content.about.setups],
+  };
+  if (url('about-portrait')) about.portrait = url('about-portrait');
+  for (let n = 1; n <= BEHIND_SCENES_SLOTS; n += 1) {
+    const photo = url(`behind-${n}`);
+    if (!photo) continue;
+    const existing = about.behindScenes[n - 1];
+    if (existing) about.behindScenes[n - 1] = { ...existing, url: photo };
+    else about.behindScenes.push({ id: `drive-behind-${n}`, url: photo, alt: '', caption: '' });
+  }
+  for (let n = 1; n <= SETUP_SLOTS; n += 1) {
+    const photo = url(`setup-${n}`);
+    if (photo && about.setups[n - 1])
+      about.setups[n - 1] = { ...about.setups[n - 1]!, image: photo };
+  }
+  next.about = about;
+  next.gear = content.gear.map((item, i) =>
+    i < GEAR_SLOTS && url(`gear-${i + 1}`) ? { ...item, image: url(`gear-${i + 1}`) } : item,
+  );
+  const demo = [...content.demoPhotos];
+  for (let n = 1; n <= DEMO_SLOTS; n += 1) {
+    const photo = url(`demo-${n}`);
+    if (!photo) continue;
+    if (demo[n - 1]) demo[n - 1] = { ...demo[n - 1]!, url: photo };
+    else demo[n - 1] = { url: photo, alt: `Ảnh demo ${n}` };
+  }
+  // demo-N keeps its place (the demo page shows a placeholder frame for any gap).
+  next.demoPhotos = Array.from(demo, (photo, i) => photo || { url: '', alt: `Ảnh demo ${i + 1}` });
+  return next;
 }
+/** @deprecated use applyDriveSlots */
+export const applyAboutDriveSlots = applyDriveSlots;
 
 /** Never lets a slow or broken Drive hold up a page: falls back to the content as saved. */
 export async function withDriveSlots(content: PromotionContent, waitMs = 2500) {
@@ -261,7 +323,7 @@ export async function withDriveSlots(content: PromotionContent, waitMs = 2500) {
         timer = setTimeout(() => resolve(null), waitMs);
       }),
     ]);
-    return snapshot ? applyAboutDriveSlots(content, snapshot) : content;
+    return snapshot ? applyDriveSlots(content, snapshot) : content;
   } catch {
     return content;
   } finally {

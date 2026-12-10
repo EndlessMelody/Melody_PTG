@@ -118,6 +118,7 @@ const moods = usingDrive ? [] : [...new Set(content.projects.map((p) => p.mood).
                   type="button"
                   class="sample-photo"
                   data-sample-item
+                  data-drive-slot={usingDrive ? `Sample/${p.modes[0]}` : undefined}
                   data-sample-modes={JSON.stringify(p.modes)}
                   data-sample-moods={JSON.stringify(p.moods)}
                   data-gallery-index={index}

@@ -39,7 +39,7 @@ beforeEach(() => {
     folders: {},
     sample: [{ id: 'sample_photo_123', name: 'sample.jpg', mimeType: 'image/jpeg', mode: 'fes' }],
     promotion: [
-      { id: 'promo_photo_123', name: 'hero.jpg', mimeType: 'image/jpeg' },
+      { id: 'promo_photo_123', name: 'holiday.jpg', mimeType: 'image/jpeg' },
       { id: 'portrait_photo_123', name: 'about-portrait.jpg', mimeType: 'image/jpeg' },
     ],
     checkedAt: Date.now(),

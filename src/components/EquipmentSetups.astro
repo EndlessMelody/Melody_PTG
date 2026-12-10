@@ -24,6 +24,7 @@ const setups = content?.about.setups || [];
         </>
       </div>
       {setups
+        .map((setup, i) => ({ ...setup, slot: `setup-${i + 1}` }))
         .filter((s) => s.image)
         .map((setup) => {
           const points = setup.points
@@ -34,7 +35,7 @@ const setups = content?.about.setups || [];
             .filter((p) => p);
           return (
             <article class="equipment-setup" data-equipment-setup>
-              <div class="setup-photo">
+              <div class="setup-photo" data-drive-slot={setup.slot}>
                 <img src={setup.image} alt={setup.alt} width="1200" height="900" loading="lazy" />
                 {points.map((point, i) => (
                   <button

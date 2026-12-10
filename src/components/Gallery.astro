@@ -8,6 +8,31 @@ import GalleryLightbox from './GalleryLightbox.astro';
 const categories = photoCategories.filter((category) =>
   photos.some((photo) => photo.category === category),
 );
+import { focusPosition } from '../lib/portal/drive-slots';
+const cards = Astro.locals.content?.driveCards || {};
+const emptyTiles = [
+  {
+    key: 'cosplay',
+    code: '01 / In character',
+    glyph: 'C.',
+    title: 'Cosplay',
+    text: 'Mang thế giới của nhân vật đến gần hơn.',
+  },
+  {
+    key: 'portrait',
+    code: '02 / In your element',
+    glyph: 'P.',
+    title: 'Portrait',
+    text: 'Một góc nhìn, một dấu ấn riêng.',
+  },
+  {
+    key: 'outdoor',
+    code: '03 / Into the open',
+    glyph: 'O.',
+    title: 'Outdoor',
+    text: 'Ánh sáng tự nhiên. Câu chuyện tự do.',
+  },
+].map((tile) => ({ ...tile, photo: cards[tile.key as keyof typeof cards] || '' }));
 ---
 
 {
@@ -82,48 +107,36 @@ const categories = photoCategories.filter((category) =>
   ) : (
     <div class="portfolio-preview" data-reveal>
       <div class="portfolio-empty">
-        <div class="portfolio-tile">
-          <>
-            <span class="technical-copy">01 / In character</span>
-            <span class="portfolio-glyph" aria-hidden="true">
-              C.
-            </span>
-            <div>
-              <>
-                <h3>Cosplay</h3>
-                <p>Mang thế giới của nhân vật đến gần hơn.</p>
-              </>
-            </div>
-          </>
-        </div>
-        <div class="portfolio-tile">
-          <>
-            <span class="technical-copy">02 / In your element</span>
-            <span class="portfolio-glyph" aria-hidden="true">
-              P.
-            </span>
-            <div>
-              <>
-                <h3>Portrait</h3>
-                <p>Một góc nhìn, một dấu ấn riêng.</p>
-              </>
-            </div>
-          </>
-        </div>
-        <div class="portfolio-tile">
-          <>
-            <span class="technical-copy">03 / Into the open</span>
-            <span class="portfolio-glyph" aria-hidden="true">
-              O.
-            </span>
-            <div>
-              <>
-                <h3>Outdoor</h3>
-                <p>Ánh sáng tự nhiên. Câu chuyện tự do.</p>
-              </>
-            </div>
-          </>
-        </div>
+        {emptyTiles.map((tile) => (
+          <div
+            class:list={['portfolio-tile', { 'has-photo': !!tile.photo }]}
+            data-drive-slot={`card-${tile.key}`}
+          >
+            <>
+              {tile.photo && (
+                <img
+                  class="portfolio-tile-photo"
+                  src={tile.photo}
+                  alt=""
+                  width="900"
+                  height="720"
+                  loading="lazy"
+                  style={focusPosition(Astro.locals.content?.driveFocus?.[`card-${tile.key}`])}
+                />
+              )}
+              <span class="technical-copy">{tile.code}</span>
+              <span class="portfolio-glyph" aria-hidden="true">
+                {tile.glyph}
+              </span>
+              <div>
+                <>
+                  <h3>{tile.title}</h3>
+                  <p>{tile.text}</p>
+                </>
+              </div>
+            </>
+          </div>
+        ))}
       </div>
       <div class="portfolio-notice">
         <>

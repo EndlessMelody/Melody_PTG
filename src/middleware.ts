@@ -72,8 +72,11 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
       ctx.locals.content = await publishedContent();
       publicContentPage = true;
     }
-    // About photos named after their spot in Drive promotion/ (about-portrait, behind-N).
-    if (path === '/' || /^\/about\/?$/.test(path) || /^\/admin\/preview(\/about)?\/?$/.test(path))
+    // Photos named after their spot in Drive promotion/ (hero, about-portrait, behind-N, …).
+    if (
+      /^\/(en\/)?((about|demo)\/?)?$/.test(path) ||
+      /^\/admin\/preview(\/(about|demo))?\/?$/.test(path)
+    )
       ctx.locals.content = await withDriveSlots(ctx.locals.content);
   }
   const response = await next();

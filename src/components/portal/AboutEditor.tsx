@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import type { GearItem, PromotionContent } from '../../lib/portal/types';
 import { gearCategoryLabels } from '../../lib/promotion';
-import { Field } from './ui';
+import { Field, Notice } from './ui';
 import SetupEditor from './SetupEditor';
-import DriveSlots from './DriveSlots';
 
 export default function AboutEditor({
   content,
@@ -22,7 +21,11 @@ export default function AboutEditor({
   }
   return (
     <>
-      <DriveSlots />
+      <Notice>
+        Ảnh chân dung, hậu trường, thiết bị và setup giờ tải lên ở tab <strong>Ảnh website</strong>:
+        kéo-thả là ảnh tự lên Google Drive đúng vị trí. Ảnh chọn ở đây chỉ dùng khi vị trí đó chưa
+        có ảnh Drive.
+      </Notice>
       <section className="p-card p-stack">
         <h3>Về Melody</h3>
         <p>Lời giới thiệu được dùng chung trên trang chủ và trang Behind the lens.</p>

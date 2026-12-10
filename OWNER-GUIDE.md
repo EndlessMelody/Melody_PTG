@@ -21,11 +21,10 @@ Melody's Visual Works/
 4. Ảnh Sample tự xuất hiện sau tối đa khoảng 5 phút khi website được truy cập lại. Đổi tên không làm mất ID đã lưu trong ý tưởng. Chuyển thư mục đổi thể loại; gỡ ảnh sẽ làm ảnh đó không còn chọn được sau khi cache hết hạn.
 5. Vào **Admin → Nội dung website → Google Drive** để xem trạng thái, làm mới và sửa tên, mô tả, credit cho ảnh Sample. Những mô tả này cần lưu và xuất bản như nội dung khác.
 6. Đặt ảnh dùng cho trang giới thiệu trong `promotion`. Mỗi ô upload trong admin có mục **Google Drive → Chọn từ promotion**. Chọn ảnh cho hero, chân dung, thiết bị, bộ ảnh hoặc trước/sau, xem nháp rồi xuất bản. Thêm ảnh vào Drive chưa tự đổi vị trí promotion.
-7. **Ảnh trang giới thiệu theo tên file (tự động).** Đặt ảnh trong `promotion` với **đúng tên** sau thì website tự hiển thị, không cần chọn trong admin:
-   - `about-portrait` → ảnh chân dung (trang chủ và Behind the lens)
-   - `behind-1` … `behind-12` → ảnh hậu trường thứ 1–12 (giữ mô tả và câu chuyện đã nhập trong Studio)
-
-   Đuôi `.jpg`, `.png`, `.webp`, `.avif` đều được, không phân biệt hoa thường (`About-Portrait.JPG` vẫn khớp). Ảnh theo tên được ưu tiên hơn ảnh upload trong Studio; đổi tên hoặc xoá file trên Drive để gỡ. Website cập nhật trong khoảng 5 phút. Studio Desk → **Về Melody** có bảng **Ảnh từ Google Drive theo tên file**: xem vị trí nào đã có ảnh, chép đúng tên, và cảnh báo khi hai file trùng tên (website dùng file sửa gần nhất).
+7. **Ảnh website bằng kéo-thả (Studio → Nội dung website → Ảnh website).** Mỗi vị trí ảnh trên trang giới thiệu là một ô: kéo ảnh vào ô (hoặc bấm **Chọn ảnh**), bấm/kéo để đặt **điểm nét** (website luôn giữ điểm này trong khung ở mọi màn hình), rồi **Lưu lên Drive**. Studio tải ảnh thẳng lên thư mục `Melody Website` với đúng tên vị trí, website đổi ngay. Ảnh cũ của vị trí đó được chuyển vào `promotion/_cu/`, không bị xoá. Tab **Ảnh mẫu** nhận nhiều ảnh một lần cho `Sample/fes|studio|outdoor`, tự đánh số `01-…`.
+   - Tên vị trí: `hero`, `card-cosplay`, `card-portrait`, `card-outdoor`, `about-portrait`, `behind-1…12`, `gear-1…12` (món thiết bị thứ N), `setup-1…6` (setup thứ N), `demo-1…12`.
+   - Ở khung preview, bật **Hiện nhãn ảnh** để thấy tên vị trí trên từng ảnh; bấm nhãn để mở đúng ô.
+   - Vẫn có thể tự thả file đúng tên vào `promotion/` trên Drive (đuôi `.jpg`, `.png`, `.webp`, `.avif`, không phân biệt hoa thường); file đó hiện sau khoảng 5 phút, nhưng Studio không đổi điểm nét hay gỡ được file thả tay. Ảnh theo tên được ưu tiên hơn ảnh chọn trong admin.
 
 Ảnh được đọc từ Drive qua máy chủ của website, tối ưu thành WebP và cache ngắn; không sao chép lâu dài sang Supabase. Google Drive vẫn là nguồn ảnh. Khi chưa cấu hình Drive, thư viện hiện tại vẫn hoạt động. Khi đã cấu hình, Sample dùng ảnh Drive; các trang câu chuyện đã biên tập vẫn giữ nguyên. Nếu Drive lỗi hoặc bị giới hạn, website hiện trạng thái phù hợp và các kênh liên hệ vẫn sử dụng được.
 

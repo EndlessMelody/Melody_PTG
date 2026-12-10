@@ -78,7 +78,7 @@ const heroStartingPrices = shootModes.map((mode) => ({
       aria-label="Hướng dẫn cho buổi chụp cùng Melody"
     >
       <div class="scene-outline" aria-hidden="true" data-parallax-layer></div>
-      <EditorialFrame class="scene-photo" data-parallax-layer>
+      <EditorialFrame class="scene-photo" data-parallax-layer data-drive-slot="hero">
         {
           spotlight.length ? (
             <ConceptSpotlight projects={spotlight} />

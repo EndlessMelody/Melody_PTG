@@ -2,7 +2,8 @@ import { t, publicHref } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { money } from '../lib/portal/types';
 export interface DemoProps {
-  photos: { url: string; alt: string }[];
+  /** `position` is a CSS object-position from the Drive focus point (empty = centre). */
+  photos: { url: string; alt: string; position?: string }[];
   amount: number;
   solo: number;
   extraRate: number;
@@ -24,9 +25,9 @@ export default function DemoPortal({ photos, amount, solo, extraRate }: DemoProp
     [ab, setAb] = useState(0);
   const modal = useRef<HTMLDialogElement>(null);
   const frames = Array.from({ length: 12 }, (_, i) =>
-    photos[i]
+    photos[i]?.url
       ? { ...photos[i]!, alt: t(photos[i]!.alt) }
-      : { url: demoFrame(i), alt: t(`Khung minh họa ${i + 1}`) },
+      : { url: demoFrame(i), alt: t(`Khung minh họa ${i + 1}`), position: '' },
   );
   useEffect(() => {
     if (focus !== null || review || comparing) modal.current?.showModal();
@@ -105,7 +106,15 @@ export default function DemoPortal({ photos, amount, solo, extraRate }: DemoProp
                 aria-label={t(`Xem demo ${p.i + 1}`)}
                 onClick={() => setFocus(p.i)}
               >
-                <img src={p.url} alt={p.alt} width="640" height="800" loading="lazy" />
+                <img
+                  src={p.url}
+                  alt={p.alt}
+                  width="640"
+                  height="800"
+                  loading="lazy"
+                  data-drive-slot={`demo-${p.i + 1}`}
+                  style={p.position ? { objectPosition: p.position } : undefined}
+                />
               </button>
               <div className="p-photo-caption">
                 <button

@@ -5,12 +5,15 @@ export default function PreviewFrame({
   snapshotId,
   projectSlug,
   page,
+  slots = false,
 }: {
   viewport: string;
   revision: number;
   snapshotId?: string;
   projectSlug?: string;
   page?: 'about' | 'sample';
+  /** Show the Drive spot name on every photo spot (Studio → Ảnh website). */
+  slots?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 500, height: 700 });
@@ -25,6 +28,16 @@ export default function PreviewFrame({
   }, []);
   const width = viewport === 'mobile' ? 390 : viewport === 'tablet' ? 768 : 1440;
   const scale = Math.min(1, size.width / width);
+  const frame = useRef<HTMLIFrameElement>(null);
+  // Spot labels inside the scaled-down preview stay readable: tell the page how small it is.
+  const sendScale = () =>
+    frame.current?.contentWindow?.postMessage(
+      { type: 'melody:label-scale', scale: 1 / scale },
+      location.origin,
+    );
+  useEffect(() => {
+    if (slots) sendScale();
+  });
   return (
     <div
       ref={ref}
@@ -34,9 +47,11 @@ export default function PreviewFrame({
       aria-label={`Preview ${viewport}. Dùng Tab để vào nội dung.`}
     >
       <iframe
-        key={revision}
+        ref={frame}
+        onLoad={() => slots && sendScale()}
+        key={`${revision}-${slots}`}
         title="Bản nháp website chỉ để xem"
-        src={`/admin/preview/${projectSlug ? `work/${encodeURIComponent(projectSlug)}/` : page ? `${page}/` : ''}?v=${revision}${snapshotId ? `&revision=${snapshotId}` : ''}`}
+        src={`/admin/preview/${projectSlug ? `work/${encodeURIComponent(projectSlug)}/` : page ? `${page}/` : ''}?v=${revision}${snapshotId ? `&revision=${snapshotId}` : ''}${slots ? '&slots=1' : ''}`}
         sandbox="allow-same-origin allow-scripts"
         style={{
           width,

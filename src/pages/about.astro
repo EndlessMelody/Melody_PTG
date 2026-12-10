@@ -9,9 +9,11 @@ import { gearCategoryLabels } from '../lib/promotion';
 import { aboutImage } from '../lib/media';
 import { site } from '../content/site';
 import EquipmentSetups from '../components/EquipmentSetups.astro';
+import { focusPosition } from '../lib/portal/drive-slots';
 const content = Astro.locals.content || defaultContent();
 const { about, gear } = content;
 const portrait = about.portrait || aboutImage?.src;
+const focus = (slot: string) => focusPosition(content.driveFocus?.[slot]);
 ---
 
 <BaseLayout
@@ -37,7 +39,10 @@ const portrait = about.portrait || aboutImage?.src;
           >Một chút về cách mình chụp <span aria-hidden="true">↓</span></a
         >
       </div>
-      <figure class:list={['about-opening-visual', { 'has-photo': !!portrait }]}>
+      <figure
+        class:list={['about-opening-visual', { 'has-photo': !!portrait }]}
+        data-drive-slot="about-portrait"
+      >
         {
           portrait ? (
             <img
@@ -46,6 +51,7 @@ const portrait = about.portrait || aboutImage?.src;
               width="800"
               height="1000"
               fetchpriority="high"
+              style={focus('about-portrait')}
             />
           ) : (
             <div class="about-opening-art" aria-hidden="true">
@@ -124,13 +130,17 @@ const portrait = about.portrait || aboutImage?.src;
                       return (
                         <article class="equipment-item" id={`gear-${item.id}`}>
                           {item.image && (
-                            <div class="equipment-photo">
+                            <div
+                              class="equipment-photo"
+                              data-drive-slot={`gear-${gear.indexOf(item) + 1}`}
+                            >
                               <img
                                 src={item.image}
                                 alt={item.name}
                                 width="800"
                                 height="600"
                                 loading="lazy"
+                                style={focus(`gear-${gear.indexOf(item) + 1}`)}
                               />
                             </div>
                           )}
@@ -174,10 +184,18 @@ const portrait = about.portrait || aboutImage?.src;
             </div>
             <div class="behind-scenes-grid">
               {about.behindScenes
+                .map((p, i) => ({ ...p, slot: `behind-${i + 1}` }))
                 .filter((p) => p.url)
                 .map((p) => (
-                  <figure>
-                    <img src={p.url} alt={p.alt} width="1000" height="750" loading="lazy" />
+                  <figure data-drive-slot={p.slot}>
+                    <img
+                      src={p.url}
+                      alt={p.alt}
+                      width="1000"
+                      height="750"
+                      loading="lazy"
+                      style={focus(p.slot)}
+                    />
                     {p.caption && <figcaption>{p.caption}</figcaption>}
                   </figure>
                 ))}

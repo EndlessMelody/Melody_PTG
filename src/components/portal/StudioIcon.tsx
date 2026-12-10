@@ -19,6 +19,7 @@ const paths: Record<string, string> = {
   down: 'M6 9l6 6 6-6',
   dashboard: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   inbox: 'M4 4h16l2 10v6H2v-6zM2 14h6l2 3h4l2-3h6',
+  chat: 'M12 3C6.5 3 2 7 2 12c0 2.4 1 4.6 2.8 6.2L4 22l4.2-2c1.2.4 2.5.6 3.8.6 5.5 0 10-4 10-9s-4.5-9-10-9M8 11h.01M12 11h.01M16 11h.01',
   bookings: 'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4',
   calendar: 'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h3M14 14h2',
   customers:

@@ -17,6 +17,7 @@ import '../styles/experience.css';
 import '../styles/interactions.css';
 import '../styles/lobby.css';
 import '../styles/content-protection.css';
+import '../styles/chat.css';
 import BookingDrawer from '../components/BookingDrawer.astro';
 import Atmosphere from '../components/Atmosphere.astro';
 import PageHead from '../components/PageHead.astro';
@@ -59,7 +60,7 @@ const bookingEnabled =
       ).replace(/</g, '\\u003c')}
     />
     {bookingEnabled && <BookingDrawer />}
-    {!Astro.locals.preview && <div data-moodboard-root />}
+    {!Astro.locals.preview && <div data-chat-root />}
     <script>
       import '../scripts/motion';
       import '../scripts/content-protection';

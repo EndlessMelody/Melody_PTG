@@ -1,6 +1,5 @@
 import { pricing as originalPricing, type ShootMode } from '../content/pricing';
 import type { PromotionContent } from '../lib/portal/types';
-import { getMoodboard, moodboardRequest, setMoodboard } from '../lib/portal/moodboard';
 import { t } from '../lib/i18n';
 
 const brief = document.querySelector<HTMLFormElement>('[data-booking-brief]');
@@ -140,11 +139,6 @@ function updateBrief() {
           `Preferred date: ${date?.value.trim() || 'to be discussed'}.`,
           `Location: ${locationField?.value.trim() || "Ho Chi Minh City — I'd like some advice"}.`,
           "I'll send reference photos too. Could you help me with availability and the total cost?",
-          ...(getMoodboard().note ? [`Overall inspiration: ${getMoodboard().note}`] : []),
-          ...getMoodboard().items.map(
-            (p, i) =>
-              `Reference ${i + 1}: ${new URL(p.url, location.origin).href}${p.note ? ` — ${p.note}` : ''}`,
-          ),
         ]
       : [
           t('Chào Melody, mình muốn trao đổi về một buổi chụp.'),
@@ -153,11 +147,6 @@ function updateBrief() {
           `Ngày dự kiến: ${date?.value.trim() || t('mình sẽ trao đổi thêm')}.`,
           `Địa điểm: ${locationField?.value.trim() || t('TP. Hồ Chí Minh, mình cần tư vấn thêm')}.`,
           t('Mình sẽ gửi kèm ảnh tham khảo. Melody tư vấn giúp mình lịch và tổng chi phí nhé!'),
-          ...(getMoodboard().note ? [`Cảm hứng chung: ${getMoodboard().note}`] : []),
-          ...getMoodboard().items.map(
-            (p, i) =>
-              `Ảnh tham khảo ${i + 1}: ${new URL(p.url, location.origin).href}${p.note ? ` — ${p.note}` : ''}`,
-          ),
         ]
   ).join('\n');
   const summary = brief?.querySelector<HTMLElement>('[data-brief-review]');
@@ -167,10 +156,6 @@ function updateBrief() {
       ? `${packageText}\n${concept?.value.trim() || "I'd like concept advice"} · ${date?.value.trim() || 'Date to be confirmed'}\n${allowance ? `Includes ${allowance.solo} solo photos + ${allowance.couple} couple photos. ` : ''}Studio, location, makeup, travel, and agreed extras are charged separately. Your date is reserved only after Melody confirms the deposit and time.`
       : `${packageText}\n${concept?.value.trim() || t('Concept cần tư vấn')} · ${date?.value.trim() || t('Chưa chốt ngày')}\n${allowance ? `Trong gói: ${allowance.solo} ảnh solo + ${allowance.couple} ảnh couple. ` : ''}Chưa gồm studio, địa điểm, makeup, di chuyển và khoản ngoài gói đã thỏa thuận. Lịch chỉ được giữ khi Melody xác nhận đủ cọc và thời gian.`;
   if (status) status.textContent = '';
-  if (summary && getMoodboard().items.length)
-    summary.textContent += english
-      ? `\nMoodboard: ${getMoodboard().items.length} photos with notes.`
-      : `\nMoodboard: ${getMoodboard().items.length} ảnh kèm ghi chú.`;
 }
 
 if (brief && mode && message && copy && status) {
@@ -197,7 +182,6 @@ if (brief && mode && message && copy && status) {
   );
   copy.hidden = false;
   brief.addEventListener('input', updateBrief);
-  window.addEventListener('melody:moodboard-update', updateBrief);
   brief.addEventListener('change', updateBrief);
   document.addEventListener('melody:booking-context', (event) => {
     const detail = (event as CustomEvent<{ mode?: string; people?: string; concept?: string }>)
@@ -281,7 +265,6 @@ if (brief && mode && message && copy && status) {
           reference: String(fields.get('reference') || '').trim(),
           website: String(fields.get('website') || ''),
           request_key: requestKey,
-          moodboard: moodboardRequest(),
         }),
       });
       const result = await response.json();
@@ -295,7 +278,6 @@ if (brief && mode && message && copy && status) {
       } catch {
         /* Optional storage. */
       }
-      setMoodboard({ items: [], note: '' });
       send.textContent = t('Đã gửi yêu cầu');
       requestStatus.textContent = t(
         'Melody đã nhận được yêu cầu và sẽ liên hệ qua thông tin bạn để lại. Lịch chưa được giữ ở bước này.',

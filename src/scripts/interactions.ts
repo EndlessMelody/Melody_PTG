@@ -43,17 +43,13 @@ document.addEventListener('change', (event) => {
 });
 document.addEventListener('click', (event) => {
   const target = (event.target as Element).closest(
-    '[data-sample-mode], [data-sample-view], [data-work-view], [data-moodboard-pick]',
+    '[data-sample-mode], [data-sample-view], [data-work-view]',
   );
   if (!target) return;
   requestAnimationFrame(() => {
-    if (target.matches('[data-moodboard-pick]')) revealChange(target, 0);
-    else
-      revealChange(
-        document.querySelector(
-          '[data-sample-panel]:not([hidden]), [data-work-panel]:not([hidden])',
-        ),
-      );
+    revealChange(
+      document.querySelector('[data-sample-panel]:not([hidden]), [data-work-panel]:not([hidden])'),
+    );
   });
 });
 document.querySelectorAll<HTMLDialogElement>('dialog').forEach((dialog) => {

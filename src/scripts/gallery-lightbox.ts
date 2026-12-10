@@ -1,6 +1,5 @@
 import { t } from '../lib/i18n';
 export {};
-import { addMoodboard, getMoodboard } from '../lib/portal/moodboard';
 import { publicHref } from '../lib/i18n';
 
 type Selection = { cards: HTMLElement[]; position: number };
@@ -15,7 +14,6 @@ const next = dialog?.querySelector<HTMLButtonElement>('[data-lightbox-next]');
 const zoom = dialog?.querySelector<HTMLButtonElement>('[data-lightbox-zoom]');
 const closeButton = dialog?.querySelector<HTMLButtonElement>('[data-lightbox-close]');
 const filmstrip = dialog?.querySelector<HTMLElement>('[data-lightbox-filmstrip]');
-const saveButton = dialog?.querySelector<HTMLButtonElement>('[data-lightbox-moodboard]');
 let selection: Selection | null = null;
 let opener: HTMLElement | null = null;
 let previousOverflow = '';
@@ -63,15 +61,6 @@ function render() {
     if (card.dataset.inquiryMode) url.searchParams.set('mode', card.dataset.inquiryMode);
     inquiry.href = url.href;
   }
-  updateSaved();
-}
-
-function updateSaved() {
-  if (!saveButton) return;
-  const key = selection?.cards[selection.position]?.dataset.moodboardKey;
-  const saved = getMoodboard().items.some((p) => p.key === key);
-  saveButton.setAttribute('aria-pressed', String(saved));
-  saveButton.textContent = saved ? t('Đã lưu vào ý tưởng ✓') : t('Lưu vào ý tưởng');
 }
 
 function buildFilmstrip() {
@@ -157,7 +146,6 @@ if (dialog) {
   next?.addEventListener('click', () => move(1));
   zoom?.addEventListener('click', () => setZoomed(stage?.dataset.zoomed !== 'true'));
   closeButton?.addEventListener('click', close);
-  window.addEventListener('melody:moodboard-update', updateSaved);
   let start: { x: number; y: number } | null = null;
   stage?.addEventListener(
     'touchstart',
@@ -193,17 +181,4 @@ if (dialog) {
     },
     { passive: true },
   );
-  dialog.querySelector('[data-lightbox-moodboard]')?.addEventListener('click', () => {
-    const card = selection?.cards[selection.position];
-    if (!card?.dataset.moodboardKey) return;
-    const img = card.querySelector('img')!;
-    const status = addMoodboard({
-      key: card.dataset.moodboardKey,
-      url: card.dataset.moodboardUrl!,
-      title: card.dataset.moodboardTitle!,
-      alt: img.alt,
-    });
-    const label = dialog.querySelector('[data-lightbox-moodboard-status]');
-    if (label) label.textContent = status;
-  });
 }

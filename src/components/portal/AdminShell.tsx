@@ -18,6 +18,7 @@ export const studioNavigation = [
       ['calendar', 'Lịch chụp'],
       ['reports', 'Thu nhập & chi phí'],
       ['inbox', 'Inbox'],
+      ['chat', 'Tin nhắn khách'],
     ],
   },
   {
@@ -42,6 +43,7 @@ const titles: Record<string, string> = {
   facebook: 'Bài Facebook',
   dashboard: 'Hôm nay',
   inbox: 'Inbox',
+  chat: 'Tin nhắn khách',
   inquiries: 'Yêu cầu mới',
   bookings: 'Booking',
   calendar: 'Lịch chụp',
@@ -50,6 +52,37 @@ const titles: Record<string, string> = {
   content: 'Nội dung website',
   settings: 'Cài đặt & nhật ký',
 };
+/** Unread guest conversations, refreshed every 30 s and whenever Tin nhắn khách reads one. */
+function useChatUnread() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let stopped = false;
+    let timer = 0;
+    const load = async () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) {
+        try {
+          const response = await fetch('/api/admin/chat?unread=1', { credentials: 'same-origin' });
+          if (response.ok && !stopped) setCount(Number((await response.json()).unread) || 0);
+        } catch {
+          /* keep the last count */
+        }
+      }
+      if (!stopped) timer = window.setTimeout(load, 30000);
+    };
+    void load();
+    const refresh = () => void load();
+    window.addEventListener('melody:chat-read', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('melody:chat-read', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  return count;
+}
 export default function AdminShell({
   children,
   view,
@@ -71,6 +104,7 @@ export default function AdminShell({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [utility, setUtility] = useState<'workspace' | 'notifications' | null>(null);
+  const chatUnread = useChatUnread();
   const workspace = useWorkspacePreferences();
   const { preferences } = workspace;
   const menu = useRef<HTMLDialogElement>(null);
@@ -129,6 +163,11 @@ export default function AdminShell({
                   <StudioIcon name={id!} />
                   <span>{label}</span>
                   {id === 'inbox' && !!pending ? <b>{pending > 99 ? '99+' : pending}</b> : null}
+                  {id === 'chat' && !!chatUnread ? (
+                    <b aria-label={`${chatUnread} cuộc trò chuyện chưa đọc`}>
+                      {chatUnread > 99 ? '99+' : chatUnread}
+                    </b>
+                  ) : null}
                 </a>
               ))}
             </div>

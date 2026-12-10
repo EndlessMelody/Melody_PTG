@@ -8,6 +8,7 @@ import { adminIdentity } from '../../lib/server/auth';
 if (!(await adminIdentity(Astro))) return Astro.redirect('/admin/login/');
 const allowed = [
   'inbox',
+  'chat',
   'dashboard',
   'inquiries',
   'bookings',

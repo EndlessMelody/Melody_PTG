@@ -1,36 +1,4 @@
-import { t } from '../lib/i18n';
 import '@vitejs/plugin-react/preamble';
-import { addMoodboard, getMoodboard } from '../lib/portal/moodboard';
-
-function updateSavedButtons() {
-  const keys = new Set(getMoodboard().items.map((p) => p.key));
-  document.querySelectorAll<HTMLButtonElement>('[data-moodboard-pick]').forEach((button) => {
-    const saved = keys.has(button.dataset.key!);
-    button.setAttribute('aria-pressed', String(saved));
-    button.textContent = saved ? t('Đã lưu vào ý tưởng ✓') : t('Lưu vào ý tưởng');
-  });
-}
-window.addEventListener('melody:moodboard-update', updateSavedButtons);
-window.addEventListener('pageshow', updateSavedButtons);
-updateSavedButtons();
-document.addEventListener('click', (e) => {
-  const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-moodboard-pick]');
-  if (!button) return;
-  const status = addMoodboard({
-    key: button.dataset.key!,
-    url: button.dataset.url!,
-    title: button.dataset.title!,
-    alt: button.dataset.alt!,
-  });
-  let hint = button.nextElementSibling as HTMLElement | null;
-  if (!hint?.matches('[data-moodboard-status]')) {
-    hint = document.createElement('p');
-    hint.dataset.moodboardStatus = '';
-    hint.setAttribute('role', 'status');
-    button.after(hint);
-  }
-  hint.textContent = status;
-});
 document.querySelectorAll<HTMLElement>('[data-work-views]').forEach((root) => {
   const buttons = root.querySelectorAll<HTMLButtonElement>('[data-work-view]');
   root.querySelector<HTMLElement>('[data-work-controls]')?.removeAttribute('hidden');
@@ -49,7 +17,7 @@ document.querySelectorAll<HTMLElement>('[data-work-views]').forEach((root) => {
 // React (and its ~190 KB runtime) loads only for the islands below, so the rest of the page's
 // scripts never wait for it (no top-level await: later layout scripts would block on it).
 // Islands are marked right away so language.ts leaves their text to React.
-const root = document.querySelector<HTMLElement>('[data-moodboard-root]');
+const root = document.querySelector<HTMLElement>('[data-chat-root]');
 const comparisons = document.querySelectorAll<HTMLElement>('[data-comparison-root]');
 for (const el of [root, ...comparisons]) el?.setAttribute('data-react-public', '');
 void (async () => {
@@ -57,7 +25,7 @@ void (async () => {
     const [{ createElement }, { createRoot }, { default: Panel }] = await Promise.all([
       import('react'),
       import('react-dom/client'),
-      import('../components/MoodboardPanel'),
+      import('../components/ChatBubble'),
     ]);
     createRoot(root).render(createElement(Panel));
   }

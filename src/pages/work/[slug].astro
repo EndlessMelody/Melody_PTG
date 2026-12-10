@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import MoodboardPick from '../../components/MoodboardPick.astro';
 import ImageComparison from '../../components/ImageComparison';
 import GalleryLightbox from '../../components/GalleryLightbox.astro';
 const project = Astro.locals.content?.projects.find((p) => p.slug === Astro.params.slug);
@@ -54,12 +53,6 @@ const inquiry = project
             height="1000"
             fetchpriority="high"
           />
-          <MoodboardPick
-            keyId={project.cover}
-            url={project.cover}
-            title={project.title}
-            alt={project.title}
-          />
           {project.preparation.length > 0 && (
             <section class="project-preparation">
               <h2>Chuẩn bị cho câu chuyện này</h2>
@@ -89,12 +82,6 @@ const inquiry = project
                   <img src={photo.url} alt={photo.alt} width="1000" height="1250" loading="lazy" />
                 </button>
                 <figcaption>{photo.alt}</figcaption>
-                <MoodboardPick
-                  keyId={photo.url}
-                  url={photo.url}
-                  title={project.title}
-                  alt={photo.alt}
-                />
               </figure>
             ))}
           </div>

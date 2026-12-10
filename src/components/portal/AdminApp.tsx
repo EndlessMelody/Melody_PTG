@@ -1,3 +1,4 @@
+import GuestChatDesk from './GuestChatDesk';
 import AdminShell from './AdminShell';
 import StudioDashboard from './StudioDashboard';
 import { BookingTable, CreateBooking, Calendar } from './AdminViews';
@@ -26,6 +27,7 @@ import { prepareStudioNavigation } from './studio-navigation';
 import { clearDrafts } from '../../lib/portal/draft-storage';
 const bookingHref = (id: string) => `/admin/?view=bookings&booking=${id}`;
 
+const announceChatRead = () => window.dispatchEvent(new Event('melody:chat-read'));
 export default function AdminApp({
   view: initialView = 'dashboard',
   bookingId: initialBookingId,
@@ -314,6 +316,7 @@ export default function AdminApp({
                 refresh={refresh}
               />
             ) : null}
+            {view === 'chat' ? <GuestChatDesk onUnreadChange={announceChatRead} /> : null}
             {view === 'inbox' ? (
               <>
                 <section className="p-card studio-inbox-facebook">

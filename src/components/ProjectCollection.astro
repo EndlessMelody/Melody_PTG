@@ -12,7 +12,6 @@ const featured = (Astro.locals.content?.featuredProjectIds || [])
 const ordered = all
   ? [...featured, ...projects.filter((p) => !featured.some((f) => f.id === p.id))]
   : (featured.length ? featured : projects).slice(0, limit);
-import MoodboardPick from './MoodboardPick.astro';
 const moods = [...new Set(ordered.map((p) => p.mood).filter(Boolean))];
 ---
 
@@ -79,7 +78,6 @@ const moods = [...new Set(ordered.map((p) => p.mood).filter(Boolean))];
                 </figcaption>
               </figure>
             </a>
-            <MoodboardPick keyId={p.cover} url={p.cover} title={p.title} alt={p.title} />
           </article>
         ))}
       </div>

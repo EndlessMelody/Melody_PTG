@@ -1,6 +1,11 @@
 import sharp from 'sharp';
 import { endpoint } from '../../../../../lib/server/http';
-import { driveSnapshot, driveEngine, drivePhotoUrl } from '../../../../../lib/server/drive';
+import {
+  driveSnapshot,
+  driveEngine,
+  drivePhotoUrl,
+  driveSlotFiles,
+} from '../../../../../lib/server/drive';
 import { publishedContent } from '../../../../../lib/server/content';
 import { requireAdmin } from '../../../../../lib/server/auth';
 import { AppError } from '../../../../../lib/server/config';
@@ -11,7 +16,11 @@ export const GET = endpoint(async (ctx) => {
   const snapshot = await driveSnapshot();
   const file = [...snapshot.sample, ...snapshot.promotion].find((f) => f.id === id);
   if (!file) throw new AppError(404, 'NOT_FOUND');
-  let isPublic = snapshot.sample.some((f) => f.id === id);
+  // Public: every Sample photo, promotion files named after a website spot, and promotion
+  // files the published content links to. Anything else stays visible to Studio only.
+  let isPublic =
+    snapshot.sample.some((f) => f.id === id) ||
+    Object.values(driveSlotFiles(snapshot)).some((f) => f.id === id);
   if (!isPublic)
     isPublic = JSON.stringify(await publishedContent(true)).includes(drivePhotoUrl(id));
   if (!isPublic) await requireAdmin(ctx);

@@ -204,7 +204,17 @@ export class DriveStorageClient {
     if (!id || !validId.test(id)) throw unavailable(502);
     return id;
   }
-  private async findFolder(name: string, parent: string) {
+  /** Lets anyone with the link view this file or folder (and, for a folder, what is inside). */
+  async shareWithAnyone(id: string) {
+    if (!validId.test(id)) throw new AppError(404, 'NOT_FOUND');
+    await this.call(`https://www.googleapis.com/drive/v3/files/${id}/permissions?fields=id`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'reader', type: 'anyone', allowFileDiscovery: false }),
+    });
+  }
+  /** Finds an app-created folder by name; `root` means the top of My Drive. */
+  async findFolder(name: string, parent: string) {
     const q = `name = '${name.replace(/['\\]/g, '\\$&')}' and '${parent}' in parents and mimeType = '${FOLDER}' and trashed = false`;
     const r = await this.call(
       `https://www.googleapis.com/drive/v3/files?${new URLSearchParams({ q, fields: 'files(id)', pageSize: '1', orderBy: 'createdTime' })}`,

@@ -3,6 +3,7 @@ import type { GearItem, PromotionContent } from '../../lib/portal/types';
 import { gearCategoryLabels } from '../../lib/promotion';
 import { Field } from './ui';
 import SetupEditor from './SetupEditor';
+import DriveSlots from './DriveSlots';
 
 export default function AboutEditor({
   content,
@@ -21,6 +22,7 @@ export default function AboutEditor({
   }
   return (
     <>
+      <DriveSlots />
       <section className="p-card p-stack">
         <h3>Về Melody</h3>
         <p>Lời giới thiệu được dùng chung trên trang chủ và trang Behind the lens.</p>

@@ -4,7 +4,7 @@
 // after removing literals, lower BUDGET to the new count.
 import { readdir, readFile } from 'node:fs/promises';
 
-const BUDGET = 679;
+const BUDGET = 673;
 const dir = new URL('../src/styles/', import.meta.url);
 const hex = /:[^;{}]*?#[0-9a-fA-F]{3,8}\b/g;
 const counts = {};

@@ -2884,21 +2884,6 @@ main > section[data-active='true']:not(.hero):before {
     transform: scaleX(1) translateY(0);
   }
 }
-img,
-[data-protected-media] {
-  -webkit-touch-callout: none;
-  -webkit-user-drag: none;
-}
-h1,
-h2,
-h3,
-.brand-wordmark,
-.eyebrow,
-.technical-copy,
-[data-copy-protected] {
-  -webkit-user-select: none;
-  user-select: none;
-}
 .gallery-card {
   appearance: none;
   width: 100%;
@@ -2942,31 +2927,6 @@ h3,
   bottom: 14px;
   right: 16px;
 }
-.content-protection-status {
-  z-index: 300;
-  left: 50%;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  color: var(--white);
-  opacity: 0;
-  transition:
-    opacity 0.18s ease,
-    transform 0.24s var(--ease-out);
-  pointer-events: none;
-  background: #0a1019ed;
-  border: 1px solid #7194bd66;
-  border-radius: 999px;
-  padding: 10px 14px;
-  font-size: 10px;
-  position: fixed;
-  transform: translate(-50%, 12px);
-  box-shadow: 0 14px 40px color-mix(in srgb, var(--mel-black) 53.33%, transparent);
-}
-.content-protection-status[data-visible='true'] {
-  opacity: 1;
-  transform: translate(-50%);
-}
 @media (max-width: 959px) {
   .site-header[data-scrolled='true'] {
     width: calc(100% - 24px);
@@ -2993,9 +2953,6 @@ h3,
   .site-header,
   main > section:not(.hero):before,
   .section-shell > .ambient,
-  .content-protection-status {
-    transition: none;
-  }
   main > section:not(.hero):before {
     animation: none;
   }
@@ -4039,8 +3996,6 @@ input::placeholder {
 .booking-brief textarea {
   resize: vertical;
   color: #c4cfdb;
-  -webkit-user-select: text;
-  user-select: text;
   min-height: 180px;
   font-size: 13px;
   line-height: 1.85;

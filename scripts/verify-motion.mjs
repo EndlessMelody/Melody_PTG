@@ -77,7 +77,10 @@ try {
     await page.locator('.site-header').evaluate((el) => Math.round(el.getBoundingClientRect().top)),
   ).toBeLessThan(0);
   await expect(page.locator('[data-navigation-island]')).toBeVisible();
-  expect((await page.locator('[data-navigation-island]').boundingBox()).width).toBe(1392);
+  // Dynamic island: 30% of the viewport, growing only as far as its icon row needs.
+  const islandWidth = (await page.locator('[data-navigation-island]').boundingBox()).width;
+  expect(islandWidth).toBeGreaterThanOrEqual(Math.floor(1440 * 0.3) - 20);
+  expect(islandWidth).toBeLessThan(1440 * 0.5);
   expect(
     await page
       .locator('[data-navigation-island]')

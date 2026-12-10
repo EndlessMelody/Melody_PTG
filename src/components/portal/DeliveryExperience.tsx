@@ -32,6 +32,8 @@ export default function DeliveryExperience({
         <section className="ui-card p-delivery-cover">
           {cover ? (
             <img
+              data-protected-media
+              draggable={false}
               src={media(cover.id)}
               alt={b.delivery_title || b.concept || 'Bộ ảnh đã hoàn thiện'}
               loading="lazy"
@@ -151,6 +153,8 @@ export default function DeliveryExperience({
               return (
                 <article className="p-consent-item" key={`${p.id}:${c?.version || 0}`}>
                   <img
+                    data-protected-media
+                    draggable={false}
                     src={media(p.id)}
                     alt={`${name} · bản ${p.version}`}
                     width="180"

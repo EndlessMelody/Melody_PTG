@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { dateTime } from '../../lib/portal/types';
 import { ActionButton, CopyButton, Notice, api } from './ui';
+import WebsiteLibrarySetup from './WebsiteLibrarySetup';
 
 interface DriveStatus {
   configured: boolean;
@@ -210,6 +211,7 @@ export default function DriveStorageSettings() {
               </ActionButton>
             </details>
           </div>
+          <WebsiteLibrarySetup />
         </>
       ) : null}
     </section>

@@ -169,8 +169,9 @@ export default function ProofReview({
             </Notice>
           ) : null}
           <div className={`p-proof-scroll ${zoom ? 'is-zoomed' : ''}`}>
-            <div className="p-proof-canvas">
+            <div className="p-proof-canvas" data-protected-media>
               <img
+                draggable={false}
                 src={`/api/${admin ? 'admin' : 'client'}/media/${active.id}?proof=1&booking=${b.id}`}
                 alt={`${frame?.filename || 'Ảnh retouch'} · bản ${active.version}`}
                 onClick={(e) => {

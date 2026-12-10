@@ -10,6 +10,7 @@ import { z } from 'zod';
 import type { ContentHistory } from './lib/portal/types';
 import { languageFromPath, publicPath } from './lib/i18n';
 import { localizeHtml } from './lib/server/localize-html';
+import { withDriveSlots } from './lib/server/drive';
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   ctx.locals.language = languageFromPath(ctx.url.pathname);
@@ -71,6 +72,9 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
       ctx.locals.content = await publishedContent();
       publicContentPage = true;
     }
+    // About photos named after their spot in Drive promotion/ (about-portrait, behind-N).
+    if (path === '/' || /^\/about\/?$/.test(path) || /^\/admin\/preview(\/about)?\/?$/.test(path))
+      ctx.locals.content = await withDriveSlots(ctx.locals.content);
   }
   const response = await next();
   if (localEnabled()) response.headers.set('X-Melody-Development', 'local');

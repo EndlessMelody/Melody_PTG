@@ -122,8 +122,9 @@ export default function SampleReview({ detail, admin, command }: UpgradeProps) {
             </select>
           </Field>
           {active ? (
-            <div className="p-sample-canvas">
+            <div className="p-sample-canvas" data-protected-media>
               <img
+                draggable={false}
                 src={`/api/${admin ? 'admin' : 'client'}/media/${active.id}?proof=1&booking=${b.id}`}
                 alt={`Ảnh mẫu bản ${active.version}`}
                 width="1000"

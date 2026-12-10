@@ -3,11 +3,19 @@ import '../styles/system/tokens.css';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '../styles/guide.css';
+import '../styles/content-protection.css';
 import PageHead from '../components/PageHead.astro';
 import { site, workflow, workflowResponsibilities } from '../content/site';
 import { defaultContent } from '../lib/portal/defaults';
 import { profile } from '../content/profile';
+import { englishDictionary } from '../lib/i18n-english';
+import { protectionMessages } from '../lib/content-protection-messages';
 const content = Astro.locals.content || defaultContent();
+// The guide is localized on the server; only the protection toast needs a client dictionary.
+const english = englishDictionary(Astro.locals.content?.english);
+const toastDictionary = Object.fromEntries(
+  Object.values(protectionMessages).map((text) => [text, english[text] || text]),
+);
 const { pricing, essentials, rules: ruleGroups, faqs, preparation: preparationTasks } = content;
 const policyDate = profile.policyEffectiveDate
   ? new Date(`${profile.policyEffectiveDate}T00:00:00`).toLocaleDateString('vi-VN')
@@ -180,7 +188,18 @@ const policyDate = profile.policyEffectiveDate
         </p>
       </footer>
     </main>
+    <p class="content-protection-status" role="status" aria-live="polite"></p>
+    {
+      Astro.locals.language === 'en' && (
+        <script
+          type="application/json"
+          data-english-dictionary
+          set:html={JSON.stringify(toastDictionary).replace(/</g, '\\u003c')}
+        />
+      )
+    }
     <script>
+      import '../scripts/content-protection';
       document.querySelector<HTMLButtonElement>('[data-print-guide]')!.hidden = false;
       document.querySelector('[data-print-guide]')?.addEventListener('click', () => window.print());
     </script>

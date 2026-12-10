@@ -1,0 +1,58 @@
+/* Content protection: a deterrent, not DRM (see src/scripts/content-protection.ts).
+   Shared by the promotion pages, the session guide and the client portal; the Studio Desk
+   (.studio-admin) is left untouched. */
+html[data-area='promotion'] body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html[data-area='promotion']
+  :is(input, textarea, select, [contenteditable]:not([contenteditable='false'])) {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+html[data-area='promotion'] :is(img, picture, video, canvas, [data-protected-media]),
+.portal-body:not(.studio-admin) :is(img, picture, video, canvas, [data-protected-media]) {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media print {
+  html[data-area='promotion']
+    :is(img, picture, video, canvas, [data-protected-media], .media-watermark),
+  .portal-body:not(.studio-admin) :is(img, picture, video, canvas, [data-protected-media]) {
+    visibility: hidden !important;
+  }
+}
+.content-protection-status {
+  z-index: 300;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  color: white;
+  opacity: 0;
+  transition:
+    opacity 0.18s ease,
+    transform 0.24s var(--ease-out);
+  pointer-events: none;
+  background: #0a1019ed;
+  border: 1px solid #7194bd66;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-size: 10px;
+  position: fixed;
+  transform: translate(-50%, 12px);
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--mel-black) 53.33%, transparent);
+}
+.content-protection-status[data-visible='true'] {
+  opacity: 1;
+  transform: translate(-50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .content-protection-status {
+    transition: none;
+  }
+}

@@ -1,5 +1,6 @@
 import { env, AppError } from './config';
 import type { PromotionContent, Mode } from '../portal/types';
+import { BEHIND_SCENES_SLOTS, matchDriveSlots } from '../portal/drive-slots';
 
 export interface DriveFile {
   id: string;
@@ -216,4 +217,50 @@ export async function validateDriveReferences(content: PromotionContent) {
       'PHOTO_UNAVAILABLE',
       'Một ảnh Drive đã bị gỡ hoặc chuyển khỏi thư mục. Hãy chọn lại ảnh trước khi xuất bản.',
     );
+}
+
+/** Files in promotion/ that currently fill a named website spot (see drive-slots.ts). */
+export const driveSlotFiles = (snapshot: DriveSnapshot) =>
+  matchDriveSlots(snapshot.promotion).chosen;
+
+/**
+ * Drive files named after a spot win over photos picked in Studio: `about-portrait` replaces the
+ * portrait, `behind-N` replaces the Nth behind-the-scenes photo (keeping its text) or adds one.
+ */
+export function applyAboutDriveSlots(
+  content: PromotionContent,
+  snapshot: DriveSnapshot,
+): PromotionContent {
+  const chosen = driveSlotFiles(snapshot);
+  if (!Object.keys(chosen).length) return content;
+  const about = { ...content.about, behindScenes: [...content.about.behindScenes] };
+  if (chosen['about-portrait']) about.portrait = drivePhotoUrl(chosen['about-portrait'].id);
+  for (let n = 1; n <= BEHIND_SCENES_SLOTS; n += 1) {
+    const file = chosen[`behind-${n}`];
+    if (!file) continue;
+    const url = drivePhotoUrl(file.id);
+    const existing = about.behindScenes[n - 1];
+    if (existing) about.behindScenes[n - 1] = { ...existing, url };
+    else about.behindScenes.push({ id: `drive-behind-${n}`, url, alt: '', caption: '' });
+  }
+  return { ...content, about };
+}
+
+/** Never lets a slow or broken Drive hold up a page: falls back to the content as saved. */
+export async function withDriveSlots(content: PromotionContent, waitMs = 2500) {
+  if (!driveConfigured()) return content;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const snapshot = await Promise.race([
+      driveSnapshot(),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), waitMs);
+      }),
+    ]);
+    return snapshot ? applyAboutDriveSlots(content, snapshot) : content;
+  } catch {
+    return content;
+  } finally {
+    clearTimeout(timer);
+  }
 }

@@ -6,11 +6,16 @@ import { publishedContent } from './content';
 import { requireAdmin } from './auth';
 import { AppError } from './config';
 import { defaultContent } from '../portal/defaults';
-vi.mock('./drive', () => ({
-  driveSnapshot: vi.fn(),
-  driveEngine: vi.fn(),
-  drivePhotoUrl: (id: string) => `/api/public/drive/media/${id}.webp`,
-}));
+vi.mock('./drive', async () => {
+  const { matchDriveSlots } = await import('../portal/drive-slots');
+  return {
+    driveSnapshot: vi.fn(),
+    driveEngine: vi.fn(),
+    drivePhotoUrl: (id: string) => `/api/public/drive/media/${id}.webp`,
+    driveSlotFiles: (snapshot: { promotion: { id: string; name: string }[] }) =>
+      matchDriveSlots(snapshot.promotion).chosen,
+  };
+});
 vi.mock('./content', () => ({ publishedContent: vi.fn() }));
 vi.mock('./auth', async (original) => ({
   ...(await original<typeof import('./auth')>()),
@@ -33,7 +38,10 @@ beforeEach(() => {
   vi.mocked(driveSnapshot).mockResolvedValue({
     folders: {},
     sample: [{ id: 'sample_photo_123', name: 'sample.jpg', mimeType: 'image/jpeg', mode: 'fes' }],
-    promotion: [{ id: 'promo_photo_123', name: 'hero.jpg', mimeType: 'image/jpeg' }],
+    promotion: [
+      { id: 'promo_photo_123', name: 'hero.jpg', mimeType: 'image/jpeg' },
+      { id: 'portrait_photo_123', name: 'about-portrait.jpg', mimeType: 'image/jpeg' },
+    ],
     checkedAt: Date.now(),
   });
   vi.mocked(driveEngine).mockReturnValue({
@@ -68,6 +76,12 @@ describe('Drive media publication boundary', () => {
       heroImage: '/api/public/drive/media/promo_photo_123.webp',
     });
     expect((await GET(ctx('promo_photo_123.webp'))).status).toBe(200);
+    expect(requireAdmin).not.toHaveBeenCalled();
+  });
+  it('serves a promotion file named after a website spot without a visitor login', async () => {
+    const response = await GET(ctx('portrait_photo_123.webp'));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('public, max-age=0, s-maxage=300');
     expect(requireAdmin).not.toHaveBeenCalled();
   });
   it('returns an image error for malformed content without crashing the route', async () => {

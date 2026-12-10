@@ -509,15 +509,6 @@ a.package-row h4::after {
 .quote-grid figcaption strong {
   color: var(--accent);
 }
-h1,
-h2,
-h3,
-.eyebrow,
-.technical-copy {
-  user-select: text;
-  -webkit-user-select: text;
-}
-
 @media (max-width: 1099px) {
   .site-header {
     display: flex;

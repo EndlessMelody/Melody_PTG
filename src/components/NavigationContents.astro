@@ -61,18 +61,23 @@ const { logoPath, rootLink, otherLanguage, language, isCurrent, floating = false
         aria-hidden="true">/</span
       ><span lang="en" class:list={{ 'is-current': language === 'en' }}>EN</span></a
     >
-    <a class="portal-link" href="/client/">Khu vực khách hàng</a>
-    <a class="button button--primary" href={rootLink(site.bookingHref)} aria-label="Gửi yêu cầu">
+    <a
+      class="portal-link"
+      href="/client/"
+      aria-label="Khu vực khách hàng"
+      title="Khu vực khách hàng"
+    >
+      <NavIcon index={6} />
+      <span class="nav-label">Khu vực khách hàng</span>
+    </a>
+    <a
+      class="button button--primary"
+      href={rootLink(site.bookingHref)}
+      aria-label="Gửi yêu cầu"
+      title="Gửi yêu cầu"
+    >
+      <NavIcon index={7} />
       <span>Gửi yêu cầu</span>
-      <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
-        <path
-          d="M3 10h13M11 4l6 6-6 6"
-          fill="none"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.5"></path>
-      </svg>
     </a>
   </div>
 

@@ -47,7 +47,10 @@ try {
       await page.locator('#fees').scrollIntoViewIfNeeded();
       await expect(page.locator('[data-navigation-island]')).toBeVisible();
       const islandWidth = (await page.locator('[data-navigation-island]').boundingBox()).width;
-      assert.equal(islandWidth, Math.min(width - (width <= 480 ? 24 : 48), 1560));
+      // Dynamic island: 30% of the viewport, growing only as far as its icon row needs.
+      assert.ok(islandWidth >= Math.floor(width * 0.3) - 20, `${width}: island narrower than 30%`);
+      assert.ok(islandWidth <= Math.max(width * 0.3, 600) + 1, `${width}: island too wide`);
+      assert.ok(islandWidth <= width - 24, `${width}: island wider than the viewport`);
       const island = page.locator('[data-navigation-island]');
       const islandGeometry = await island.evaluate((el) => ({
         width: el.clientWidth,

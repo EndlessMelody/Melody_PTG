@@ -61,6 +61,17 @@ Nếu ảnh xem trước đã lưu mà bản gốc lỗi: trong album bấm **Th
 
 Hiện bản gốc chỉ dành cho Studio; khách chưa tải được bản gốc trong portal. Bản gốc của ảnh đã xóa khỏi album vẫn còn trên Drive cho tới khi có bước dọn dẹp (B6).
 
+## Thư viện ảnh website (công khai) — tạo bằng một nút
+
+Trang ảnh mẫu và ảnh giới thiệu đọc từ một thư mục Drive **công khai** bằng API key chỉ đọc. API key không tạo được thư mục, nên Studio dùng kết nối Google Drive ở trên để dựng sẵn:
+
+1. Kết nối Google Drive (mục 4 ở trên).
+2. Studio Desk → **Cài đặt & nhật ký** → **Thư viện ảnh website (công khai)** → bấm **Tạo thư mục website**. Studio tạo `Melody Website/` với `Sample/fes`, `Sample/studio`, `Sample/outdoor`, `promotion/`, tệp `HUONG-DAN.txt` và vài ảnh thử trong `_mau-thu/`, rồi chia sẻ “Bất kỳ ai có đường liên kết đều xem được”. Bấm lại an toàn: không tạo trùng, không thêm ảnh thử lần hai.
+3. Trên Vercel đặt `MELODY_DRIVE_API_KEY` (Google Cloud → Credentials → API key, **giới hạn chỉ dùng Google Drive API**) và `MELODY_DRIVE_ROOT_ID` = ID thư mục Studio hiển thị (có nút **Chép ID**). Triển khai lại.
+4. Mở lại mục này: bốn bước đều có dấu ✓ khi website đã đọc được thư viện.
+
+Website **không** đọc `_mau-thu/`. Muốn thử, kéo một ảnh thử vào `Sample/...` hoặc `promotion/` (ví dụ `about-portrait.jpg`), đợi khoảng 5 phút, rồi kéo ra lại. Không để ảnh riêng tư hay ảnh của khách trong `Melody Website/`: ai có ID thư mục cũng xem được danh sách file.
+
 ## Vận hành
 
 - **Ứng dụng chỉ thấy file do chính nó tạo.** Không đọc được các file khác trong Drive của Melody.
